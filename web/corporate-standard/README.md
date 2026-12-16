@@ -23,6 +23,5 @@ routes, section/template conventions, and frontend directory layout.
 
 `template.yaml` declares `leadForm` and `aiSupport` as required capabilities.
 These declarations only drive compatibility checks and UI rendering; they never
-enable backend features or grant permissions. See `docs/starter-publishing.md`
-in the `klozon-ai/klozon-starter` repository for the release and registry
-procedure.
+enable backend features or grant permissions. Run `node scripts/pack.ts --all`
+in the `klozon-ai/klozon-templates` repository to package and refresh `templates.json`.

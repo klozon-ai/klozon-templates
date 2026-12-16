@@ -16,8 +16,8 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/klozon-ai/klozon-starter.git",
-    "directory": "packages/corporate-standard"
+    "url": "git+https://github.com/klozon-ai/klozon-templates.git",
+    "directory": "web/corporate-standard"
   },
   "publishConfig": {
     "access": "public"

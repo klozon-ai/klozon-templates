@@ -26,7 +26,7 @@ import { loadStarterRegistry } from "./fixtures.mjs";
  */
 
 const registryDirectory = dirname(fileURLToPath(import.meta.url));
-// registry/ -> klozon-starter/ -> GolandProjects/ -> sibling checkouts.
+// registry/ -> klozon-templates/ -> GolandProjects/ -> sibling checkouts.
 const defaultEngineRepo = resolve(registryDirectory, "../../klozon");
 const defaultSdkRepo = resolve(registryDirectory, "../../klozon-sdk");
 

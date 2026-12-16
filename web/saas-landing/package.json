@@ -15,8 +15,8 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/klozon-ai/klozon-starter.git",
-    "directory": "packages/saas-landing"
+    "url": "git+https://github.com/klozon-ai/klozon-templates.git",
+    "directory": "web/saas-landing"
   },
   "publishConfig": {
     "access": "public"
