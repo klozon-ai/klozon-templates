@@ -1,0 +1,33 @@
+type: collection
+description: Curated seasonal or thematic product collection
+singleton: false
+fields:
+  slug:
+    type: string
+    required: true
+    filterable: true
+    sortable: true
+    description: URL-safe unique identifier within the site
+  title:
+    type: string
+    required: true
+    description: Collection display title
+  summary:
+    type: text
+    description: Short campaign summary
+  badge:
+    type: string
+    description: Campaign label (e.g. Autumn Drop, Staff Picks)
+  coverImage:
+    type: string
+    media: true
+    description: Relative media key for collection banner
+  body:
+    type: text
+    description: Editorial story for the collection
+  i18n:
+    type: json
+    description: Optional locale overrides
+fieldSets:
+  card: ["id", "slug", "title", "summary", "badge", "coverImage", "i18n"]
+  detail: ["id", "slug", "title", "summary", "badge", "coverImage", "body", "published_at", "i18n"]

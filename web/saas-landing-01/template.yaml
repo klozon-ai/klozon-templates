@@ -1,0 +1,20 @@
+schemaVersion: 1
+name: saas-landing-01
+version: 1.0.0
+title: Klozon Dev
+industries:
+  - saas
+frameworks:
+  astro:
+    version: 1.0.0
+    directory: astro
+    engine: ">=0.1.0 <1.0.0"
+    sdk: "0.1.0"
+styles:
+  - klozon-dark
+manifest: astro/template.manifest.json
+capabilities:
+  auth: false
+  commerce: false
+  leadForm: true
+  aiSupport: true

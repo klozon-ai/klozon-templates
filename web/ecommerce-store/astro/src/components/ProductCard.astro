@@ -1,0 +1,114 @@
+---
+import { Plus, ShoppingBag } from "@lucide/astro";
+import type { Product } from "../klozon-types";
+import { getMessages, localizePath, type Locale } from "../lib/i18n";
+import { formatMoney, getMediaUrl } from "../lib/klozon";
+
+interface Props {
+  product: Product;
+  locale: Locale;
+  showAddButton?: boolean;
+}
+
+const { product, locale, showAddButton = true } = Astro.props;
+const t = getMessages(locale);
+const href = localizePath(`/products/${product.slug}.html`, locale);
+const coverUrl = product.coverImage ? getMediaUrl(product.coverImage) : "";
+const currency = product.currency || "CNY";
+const hasDiscount = typeof product.compareAtPrice === "number" && product.compareAtPrice > product.price;
+const discountPct = hasDiscount && product.compareAtPrice
+  ? Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100)
+  : 0;
+const inStock = product.stock === undefined || product.stock > 0;
+const variants = Array.isArray(product.variants) ? product.variants.map(String).filter(Boolean) : [];
+const defaultVariant = variants[0] || "";
+---
+
+<article class="group flex flex-col overflow-hidden rounded-2xl border border-line/75 bg-card transition-all duration-200 hover:border-line-strong/60 hover:shadow-md">
+  <div class="relative aspect-square overflow-hidden bg-media">
+    <a href={href} class="block h-full w-full">
+      {coverUrl ? (
+        <img
+          src={coverUrl}
+          alt={product.title}
+          loading="lazy"
+          class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+        />
+      ) : (
+        <div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-surface to-media text-muted/40">
+          <ShoppingBag size={44} stroke-width={1.25} aria-hidden="true" />
+        </div>
+      )}
+    </a>
+
+    <div class="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-1.5">
+      {product.badge && (
+        <span class="rounded-full bg-paper/95 px-2.5 py-1 font-mono text-[11px] font-semibold tracking-wider uppercase text-ink shadow-xs backdrop-blur-xs">
+          {product.badge}
+        </span>
+      )}
+      {discountPct > 0 && (
+        <span class="rounded-full bg-accent px-2.5 py-1 font-mono text-[11px] font-semibold text-accent-text shadow-xs">
+          -{discountPct}%
+        </span>
+      )}
+    </div>
+
+    {!inStock && (
+      <span class="absolute top-3 right-3 rounded-full bg-ink/85 px-2.5 py-1 font-mono text-[11px] font-medium text-paper">
+        {t.outOfStock}
+      </span>
+    )}
+
+    {showAddButton && inStock && (
+      <button
+        type="button"
+        class="absolute right-3 bottom-3 inline-flex h-9 items-center gap-1.5 rounded-full bg-paper/95 px-3.5 text-xs font-semibold text-ink shadow-sm backdrop-blur-xs transition-all duration-200 hover:bg-accent hover:text-accent-text sm:translate-y-1 sm:opacity-95 sm:group-hover:translate-y-0 sm:group-hover:opacity-100"
+        data-quick-add
+        data-slug={product.slug}
+        data-sku={product.sku || product.slug}
+        data-title={product.title}
+        data-variant={defaultVariant}
+        data-price={String(product.price)}
+        data-currency={currency}
+        data-cover={product.coverImage || ""}
+        data-added-label={t.addedToCart}
+        data-default-label={t.addToCart}
+        aria-label={`${t.addToCart} - ${product.title}`}
+      >
+        <Plus size={14} stroke-width={2.2} aria-hidden="true" />
+        <span>{t.addToCart}</span>
+      </button>
+    )}
+  </div>
+
+  <div class="flex flex-1 flex-col p-4 sm:p-5">
+    <div class="mb-1 flex items-center justify-between gap-2">
+      {product.category && (
+        <span class="font-mono text-[11px] font-medium tracking-wider uppercase text-muted">
+          {product.category}
+        </span>
+      )}
+      {variants.length > 1 && (
+        <span class="text-[11px] text-muted">{t.variantCountLabel(variants.length)}</span>
+      )}
+    </div>
+
+    <h3 class="mt-0 mb-1.5 text-base font-semibold tracking-tight text-ink">
+      <a href={href} class="transition-colors hover:text-accent-strong">{product.title}</a>
+    </h3>
+
+    {product.summary && (
+      <p class="mt-0 mb-3 line-clamp-2 text-xs leading-relaxed text-muted">{product.summary}</p>
+    )}
+
+    <div class="mt-auto flex items-baseline gap-2 pt-2">
+      <span class="font-mono text-base font-bold text-ink">{formatMoney(product.price, currency)}</span>
+      {hasDiscount && (
+        <span class="font-mono text-xs text-muted line-through">
+          {formatMoney(product.compareAtPrice, currency)}
+        </span>
+      )}
+    </div>
+  </div>
+</article>

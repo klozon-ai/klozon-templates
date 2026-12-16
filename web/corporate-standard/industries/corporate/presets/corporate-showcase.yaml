@@ -1,0 +1,142 @@
+siteType: corporate-showcase
+description: Corporate showcase / B2B brand website with lead intake and AI support
+capabilities:
+  auth: false
+  commerce: false
+  leadForm: true
+  aiSupport: true
+headerNav:
+  - id: nav_home
+    label: Home
+    href: /
+  - id: nav_products
+    label: Products
+    href: /products
+  - id: nav_news
+    label: News
+    href: /news
+  - id: nav_about
+    label: About
+    href: /about
+  - id: nav_contact
+    label: Contact
+    href: /contact
+footerNav:
+  - id: footer_privacy
+    label: Privacy Policy
+    href: /privacy
+  - id: footer_terms
+    label: Terms of Service
+    href: /terms
+defaultPages:
+  - slug: home
+    title: Home
+    summary: Welcome to our official website
+    template: landing
+    body: Official corporate showcase home page.
+  - slug: about
+    title: About Us
+    summary: Company overview and mission
+    template: standard
+    body: Learn more about our company and capabilities.
+  - slug: contact
+    title: Contact Us
+    summary: Request a quote or get in touch
+    template: contact
+    body: Reach out to our team via the inquiry form.
+rolePermissions:
+  reader:
+    - schema:read
+    - content:*:read
+    - stats:read
+    - view:read
+    - template:read
+    - search:read
+  drafter:
+    - schema:read
+    - content:*:read
+    - content:*:write
+    - media:upload
+    - stats:read
+    - view:read
+    - template:read
+    - search:read
+defaultAgents:
+  - name: content-drafter
+    role: drafter
+    allowedTypes:
+      - product
+      - news
+      - page
+  - name: support-agent
+    role: reader
+    extraPermissions:
+      - intake:lead
+capabilityUpgrades:
+  auth:
+    headerNav:
+      - id: nav_account
+        label: Account
+        href: /account
+    footerNav:
+      - id: footer_account
+        label: My Account
+        href: /account
+    defaultPages:
+      - slug: login
+        title: Sign In
+        summary: Member and customer sign in
+        template: auth
+        body: Sign in to access your account.
+      - slug: account
+        title: My Account
+        summary: Manage your profile and settings
+        template: account
+        body: Manage your account details.
+    rolePermissions:
+      reader:
+        - auth:session:read
+  commerce:
+    headerNav:
+      - id: nav_cart
+        label: Cart
+        href: /cart
+    footerNav:
+      - id: footer_orders
+        label: Orders
+        href: /orders
+    defaultPages:
+      - slug: cart
+        title: Shopping Cart
+        summary: Review items in your cart
+        template: cart
+        body: Review your selected products before checkout.
+      - slug: checkout
+        title: Checkout
+        summary: Complete your order
+        template: checkout
+        body: Enter shipping and payment details to place your order.
+    rolePermissions:
+      operator:
+        - schema:read
+        - content:*:read
+        - order:read
+        - order:write
+        - stats:read
+        - view:read
+      auditor:
+        - schema:read
+        - content:*:read
+        - order:read
+        - payment:read
+        - audit:read
+        - stats:read
+        - view:read
+    agents:
+      - name: order-operator
+        role: operator
+      - name: finance-auditor
+        role: auditor
+    grantToExisting:
+      support-agent:
+        - order:read

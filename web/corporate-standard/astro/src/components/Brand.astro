@@ -1,0 +1,32 @@
+---
+import type { SiteConfig } from "../klozon-types";
+import { getLocale, getMessages, localizePath } from "../lib/i18n";
+import { getBrandName } from "../lib/klozon";
+
+interface Props {
+  siteConfig: SiteConfig;
+  inverse?: boolean;
+}
+
+const { siteConfig, inverse = false } = Astro.props;
+const brandName = getBrandName(siteConfig);
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
+---
+
+<a
+  class:list={[
+    "brand group inline-flex max-w-full min-w-0 items-center gap-2 font-sans text-lg font-extrabold tracking-tight leading-none transition-opacity duration-150 hover:opacity-85 sm:gap-2.5 sm:text-xl",
+    inverse ? "text-paper" : "text-ink",
+  ]}
+  href={localizePath("/", locale)}
+  aria-label={t.homeAria(brandName)}
+>
+  <svg aria-hidden="true" viewBox="0 0 40 40" class="h-6 w-6 shrink-0 sm:h-7 sm:w-7">
+    <path d="M6 6h10v10L27 5h10L23 21l14 14H25L16 26v10H6z" fill="currentColor" />
+    <path class="fill-accent" d="M27 5h10v10z" />
+  </svg>
+  <span class="truncate">
+    {brandName}<span class="text-accent">.</span>
+  </span>
+</a>

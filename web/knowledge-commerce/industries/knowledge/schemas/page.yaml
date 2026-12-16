@@ -1,0 +1,42 @@
+type: page
+description: Custom static or landing page
+singleton: false
+fields:
+  slug:
+    type: string
+    required: true
+    filterable: true
+    description: URL path slug for the page
+  title:
+    type: string
+    required: true
+    description: Page display title
+  summary:
+    type: text
+    description: Short page summary
+  template:
+    type: string
+    filterable: true
+    description: Frontend layout template key (e.g. home, landing, legal)
+  seoTitle:
+    type: string
+    description: Custom SEO meta title override
+  seoDescription:
+    type: text
+    description: Custom SEO meta description override
+  coverImage:
+    type: string
+    media: true
+    description: Relative media key for page hero or social share image
+  sections:
+    type: array
+    description: Ordered list of structured page section blocks
+  body:
+    type: text
+    description: Rich text or Markdown body content
+  i18n:
+    type: json
+    description: Optional locale overrides for page content and structured sections
+fieldSets:
+  card: ["id", "slug", "title", "summary", "template"]
+  detail: ["id", "slug", "title", "summary", "template", "seoTitle", "seoDescription", "coverImage", "sections", "body", "i18n"]

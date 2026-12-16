@@ -1,0 +1,32 @@
+type: doc_page
+description: Structured documentation or knowledge base page
+singleton: false
+fields:
+  slug:
+    type: string
+    required: true
+    filterable: true
+    description: URL slug for the documentation page
+  title:
+    type: string
+    required: true
+    description: Documentation page title
+  summary:
+    type: text
+    description: Brief page summary for search and AI indexing
+  section:
+    type: string
+    filterable: true
+    description: Sidebar section group (e.g. Getting Started, Guides, API)
+  order:
+    type: number
+    description: Numeric sort order within the section
+  body:
+    type: text
+    description: Documentation content in Markdown or plain text
+  i18n:
+    type: json
+    description: Optional locale overrides for documentation content
+fieldSets:
+  card: ["id", "slug", "title", "summary", "section", "order", "i18n"]
+  detail: ["id", "slug", "title", "summary", "section", "order", "body", "i18n"]

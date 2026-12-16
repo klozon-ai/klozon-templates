@@ -1,0 +1,55 @@
+---
+import { ArrowUpRight } from "@lucide/astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import type { ChangelogEntry } from "../../klozon-types";
+import { getLocale, getMessages, localizeList, localizePath } from "../../lib/i18n";
+import { fetchSiteConfig, getBrandName, getKlozonClient, getSiteUrl } from "../../lib/klozon";
+
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
+const [siteConfig, listRes] = await Promise.all([
+  fetchSiteConfig(locale),
+  getKlozonClient().list("changelog", { fields: "@card", pageSize: 50, fallback: [] }),
+]);
+const entries = localizeList(listRes.data, locale);
+const brand = getBrandName(siteConfig);
+---
+
+<BaseLayout title={`${t.footerChangelog} · ${brand}`} canonical={`${getSiteUrl(Astro.url)}${localizePath("/changelog", locale)}`} siteConfig={siteConfig}>
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">RELEASE NOTES</p>
+      <h1>{t.footerChangelog}</h1>
+    </div>
+  </section>
+
+  <section class="py-16 md:py-24">
+    <div class="container max-w-4xl">
+      <div class="divide-y divide-line/80 border-y border-line/80">
+        {entries.map((entry: ChangelogEntry) => (
+          <article class="group py-7">
+            <div class="mb-3 flex flex-wrap items-center gap-2">
+              {entry.versionTag && (
+                <span class="rounded-full bg-accent-soft px-3 py-0.5 font-mono text-xs font-medium text-accent-strong">
+                  {entry.versionTag}
+                </span>
+              )}
+              {entry.releaseType && (
+                <span class="rounded-full bg-surface px-2.5 py-0.5 font-mono text-xs text-muted">
+                  {entry.releaseType}
+                </span>
+              )}
+            </div>
+            <h2 class="mt-0 mb-2 text-2xl font-semibold tracking-tight text-ink transition-colors group-hover:text-accent-strong">
+              <a class="inline-flex items-center gap-2" href={localizePath(`/changelog/${entry.slug}.html`, locale)}>
+                <span>{entry.title}</span>
+                <ArrowUpRight size={18} stroke-width={1.65} aria-hidden="true" class="opacity-60 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
+              </a>
+            </h2>
+            {entry.summary && <p class="m-0 max-w-2xl text-sm leading-relaxed text-muted">{entry.summary}</p>}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

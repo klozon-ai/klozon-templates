@@ -1,0 +1,30 @@
+{
+  "name": "@klozon-ai/starter-agency-services",
+  "version": "1.0.0",
+  "description": "Official self-contained B2B Consulting, Agency & Legal Services Astro starter for Klozon",
+  "license": "Apache-2.0",
+  "type": "module",
+  "files": [
+    "template.yaml",
+    "template.manifest.json",
+    "astro",
+    "industries",
+    "styles",
+    "LICENSE",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/klozon-ai/klozon-starter.git",
+    "directory": "packages/agency-services"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "klozonStarter": {
+    "schemaVersion": 1,
+    "id": "agency-services",
+    "industry": "industries/agency/industry.yaml",
+    "styles": "styles"
+  }
+}

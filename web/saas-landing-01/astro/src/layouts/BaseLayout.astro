@@ -1,0 +1,267 @@
+---
+import type { SiteConfig } from "../klozon-types";
+import { ArrowUpRight, Menu } from "@lucide/astro";
+import Brand from "../components/Brand.astro";
+import LanguageSwitcher from "../components/LanguageSwitcher.astro";
+import LocaleBanner from "../components/LocaleBanner.astro";
+import MobileNavDrawer from "../components/MobileNavDrawer.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
+import { getBasePath, getDefaultLocale, getLocale, getMessages, localizeNav, localizePath, SUPPORTED_LOCALES } from "../lib/i18n";
+import { getBrandName, getCapabilities, getNav, getSiteUrl } from "../lib/klozon";
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description?: string;
+  canonical?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  siteConfig: SiteConfig;
+}
+
+const { title, description, canonical, jsonLd, siteConfig } = Astro.props;
+const resolvedDescription = description ?? siteConfig.seoDefaultDescription;
+const serializedJsonLd = jsonLd ? JSON.stringify(jsonLd) : "";
+const brandName = getBrandName(siteConfig);
+const capabilities = getCapabilities(siteConfig);
+const locale = getLocale(Astro.locals);
+const basePath = getBasePath(Astro.url, Astro.locals);
+const siteUrl = getSiteUrl(Astro.url);
+const defaultLocale = getDefaultLocale();
+const nav = localizeNav(getNav(siteConfig, "headerNav"), locale);
+const footerNav = localizeNav(getNav(siteConfig, "footerNav"), locale);
+const t = getMessages(locale);
+const resolvedCanonical = canonical ?? `${siteUrl}${localizePath(basePath, locale)}`;
+const isDenseNav = nav.length >= 6;
+
+function isCurrent(href: string) {
+  const homePath = localizePath("/", locale);
+  return href === homePath ? Astro.url.pathname === homePath || basePath === "/" : Astro.url.pathname.startsWith(href);
+}
+
+const mobileNavItems = nav.map((item) => ({
+  label: item.label,
+  href: item.href,
+  active: isCurrent(item.href),
+}));
+---
+
+<!doctype html>
+<html lang={locale} data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="var(--color-paper)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline>
+      (function () {
+        var theme = "dark";
+        try {
+          var stored = window.localStorage.getItem("klozon-theme");
+          if (stored === "light" || stored === "dark") theme = stored;
+        } catch (error) {}
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+    <style is:inline>
+      :root[data-theme="light"] {
+        color-scheme: light;
+        --color-paper: #fafafa;
+        --color-ink: #18181b;
+        --color-muted: #52525b;
+        --color-line: #e4e4e7;
+        --color-accent: #6d5ef0;
+        --color-accent-text: #ffffff;
+        --color-accent-hover: #5a4be0;
+        --color-accent-soft: #ece9fd;
+        --color-accent-strong: #5446d6;
+        --color-error: #b91c1c;
+        --color-success: #15803d;
+      }
+    </style>
+    <title>{title}</title>
+    {resolvedDescription && <meta name="description" content={resolvedDescription} />}
+    {resolvedCanonical && <link rel="canonical" href={resolvedCanonical} />}
+    {SUPPORTED_LOCALES.map((loc) => <link rel="alternate" hreflang={loc} href={`${siteUrl}${localizePath(basePath, loc)}`} />)}
+    <link rel="alternate" hreflang="x-default" href={`${siteUrl}${localizePath(basePath, defaultLocale)}`} />
+    {serializedJsonLd && <script type="application/ld+json" set:html={serializedJsonLd} />}
+  </head>
+  <body>
+    <a
+      class="fixed top-0 left-4 z-50 -translate-y-full rounded-b-lg bg-accent px-4 py-2 text-sm font-medium text-accent-text transition-transform focus:translate-y-0"
+      href="#content"
+    >
+      {t.skipToContent}
+    </a>
+    <LocaleBanner locale={locale} />
+
+    <header class="site-header is-wide sticky top-0 z-30 border-b border-line/80 bg-paper/88 backdrop-blur-md transition-all duration-200">
+      <div class="container header-inner flex h-[72px] items-center justify-between gap-3 lg:gap-6">
+        <div class="brand-wrap shrink-0">
+          <Brand siteConfig={siteConfig} />
+        </div>
+
+        <nav class="site-nav flex shrink-0 items-center" aria-label={t.mainNavLabel}>
+          <ul
+            class:list={[
+              "site-menu m-0 flex list-none items-center p-0",
+              isDenseNav ? "gap-0.5 xl:gap-1" : "gap-1 lg:gap-1.5",
+            ]}
+          >
+            {nav.map((item) => {
+              const active = isCurrent(item.href);
+              return (
+                <li>
+                  <a
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    class:list={[
+                      "inline-flex items-center whitespace-nowrap rounded-full font-medium transition-colors duration-150",
+                      isDenseNav ? "px-2.5 py-1.5 text-[13.5px] xl:px-3" : "px-3.5 py-2 text-sm",
+                      active ? "bg-surface text-ink" : "text-muted hover:bg-surface/80 hover:text-ink",
+                    ]}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+
+        <div class="flex shrink-0 items-center gap-2">
+          <LanguageSwitcher locale={locale} />
+          <ThemeToggle />
+          {capabilities.leadForm && (
+            <a
+              class="header-cta group inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-accent px-4 text-[13.5px] font-medium text-accent-text shadow-xs transition-all duration-200 hover:bg-accent-hover hover:shadow-sm"
+              href={localizePath("/contact", locale)}
+            >
+              <span>{t.bookDemo}</span>
+              <ArrowUpRight
+                size={15}
+                stroke-width={1.8}
+                aria-hidden="true"
+                class="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              />
+            </a>
+          )}
+          <button
+            class="menu-button hidden h-9 w-9 items-center justify-center rounded-full border border-line/90 text-ink transition-colors duration-150 hover:bg-surface"
+            type="button"
+            aria-label={t.menu}
+            aria-controls="mobile-nav-drawer"
+            aria-expanded="false"
+            data-mobile-nav-open
+          >
+            <Menu size={18} stroke-width={1.7} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <MobileNavDrawer
+      siteConfig={siteConfig}
+      locale={locale}
+      items={mobileNavItems}
+      ctaLabel={capabilities.leadForm ? t.bookDemo : undefined}
+      ctaHref={capabilities.leadForm ? localizePath("/contact", locale) : undefined}
+    />
+
+    <main id="content" tabindex="-1"><slot /></main>
+
+    <footer class="border-t border-line/80 bg-paper pt-16 pb-10">
+      <div class="container grid grid-cols-2 gap-10 sm:grid-cols-3 md:grid-cols-5 md:gap-8">
+        <div class="col-span-2 flex flex-col gap-3">
+          <Brand siteConfig={siteConfig} />
+          <span class="font-mono text-[0.7rem] tracking-wider text-muted uppercase">{t.footerTagline}</span>
+        </div>
+        <div class="flex flex-col gap-2.5">
+          <h2 class="m-0 mb-1 font-mono text-xs font-medium tracking-[0.1em] uppercase text-muted">{t.footerProductHeading}</h2>
+          <a class="w-fit text-sm text-ink/80 transition-colors hover:text-ink" href={localizePath("/features", locale)}>{t.footerFeatures}</a>
+          <a class="w-fit text-sm text-ink/80 transition-colors hover:text-ink" href={localizePath("/pricing", locale)}>{t.footerPricing}</a>
+          <a class="w-fit text-sm text-ink/80 transition-colors hover:text-ink" href={localizePath("/changelog", locale)}>{t.footerChangelog}</a>
+        </div>
+        <div class="flex flex-col gap-2.5">
+          <h2 class="m-0 mb-1 font-mono text-xs font-medium tracking-[0.1em] uppercase text-muted">{t.footerResourcesHeading}</h2>
+          <a class="w-fit text-sm text-ink/80 transition-colors hover:text-ink" href={localizePath("/docs", locale)}>{t.footerDocs}</a>
+          <a class="w-fit text-sm text-ink/80 transition-colors hover:text-ink" href={localizePath("/status", locale)}>{t.footerStatus}</a>
+          <a class="w-fit text-sm text-ink/80 transition-colors hover:text-ink" href="/llms.txt">llms.txt</a>
+        </div>
+        <div class="flex flex-col gap-2.5">
+          <h2 class="m-0 mb-1 font-mono text-xs font-medium tracking-[0.1em] uppercase text-muted">{t.footerContactHeading}</h2>
+          {capabilities.leadForm && (
+            <a class="w-fit text-sm text-ink/80 transition-colors hover:text-ink" href={localizePath("/contact", locale)}>{t.bookDemo}</a>
+          )}
+          {footerNav.map((item) => (
+            <a class="w-fit text-sm text-ink/80 transition-colors hover:text-ink" href={item.href}>{item.label}</a>
+          ))}
+        </div>
+      </div>
+      <div class="container mt-14 flex flex-col items-start justify-between gap-3 border-t border-line/70 pt-6 text-xs text-muted sm:flex-row sm:items-center">
+        <span>© {new Date().getFullYear()} {brandName}. {t.footerRights}</span>
+        <span>Powered by Klozon.</span>
+      </div>
+    </footer>
+
+    <script>
+      const header = document.querySelector(".site-header");
+      const inner = document.querySelector(".header-inner");
+      const drawer = document.querySelector("#mobile-nav-drawer");
+      const openBtn = document.querySelector("[data-mobile-nav-open]");
+      const closeBtn = document.querySelector("[data-mobile-nav-close]");
+
+      if (header instanceof HTMLElement && inner instanceof HTMLElement) {
+        const setDrawerOpen = (open: boolean) => {
+          if (!(drawer instanceof HTMLElement)) return;
+          drawer.dataset.open = open ? "true" : "false";
+          drawer.setAttribute("aria-hidden", open ? "false" : "true");
+          openBtn?.setAttribute("aria-expanded", open ? "true" : "false");
+          document.body.style.overflow = open ? "hidden" : "";
+          if (open && closeBtn instanceof HTMLElement) closeBtn.focus();
+          else if (!open && openBtn instanceof HTMLElement) openBtn.focus();
+        };
+
+        openBtn?.addEventListener("click", () => setDrawerOpen(true));
+        closeBtn?.addEventListener("click", () => setDrawerOpen(false));
+        drawer?.querySelectorAll("[data-mobile-nav-link]").forEach((el) => {
+          el.addEventListener("click", () => setDrawerOpen(false));
+        });
+        window.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && drawer instanceof HTMLElement && drawer.dataset.open === "true") {
+            setDrawerOpen(false);
+          }
+        });
+
+        const updateNavigation = () => {
+          header.classList.add("is-wide", "is-measuring");
+          const wide = inner.scrollWidth <= inner.clientWidth;
+          header.classList.toggle("is-wide", wide);
+          if (wide && drawer instanceof HTMLElement && drawer.dataset.open === "true") {
+            setDrawerOpen(false);
+          }
+          requestAnimationFrame(() => header.classList.remove("is-measuring"));
+        };
+        const updateScrollState = () => {
+          header.classList.toggle("is-scrolled", window.scrollY > 8);
+        };
+        new ResizeObserver(updateNavigation).observe(header);
+        document.fonts.ready.then(updateNavigation);
+        window.addEventListener("scroll", updateScrollState, { passive: true });
+        updateNavigation();
+        updateScrollState();
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  .site-header.is-scrolled {
+    background: color-mix(in srgb, var(--paper) 94%, transparent);
+    box-shadow: 0 1px 12px var(--shadow-overlay);
+  }
+  .site-header:not(.is-wide) .brand-wrap { min-width: 0; flex-shrink: 1; }
+  .site-header:not(.is-wide) .site-nav,
+  .site-header:not(.is-wide) .header-cta { display: none; }
+  .site-header:not(.is-wide) .menu-button { display: inline-flex; }
+  .is-measuring * { transition: none !important; }
+</style>

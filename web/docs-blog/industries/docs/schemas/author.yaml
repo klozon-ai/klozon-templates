@@ -1,0 +1,29 @@
+type: author
+description: Writer or contributor profile
+singleton: false
+fields:
+  slug:
+    type: string
+    required: true
+    filterable: true
+    description: Author identifier slug
+  title:
+    type: string
+    required: true
+    description: Author display name
+  role:
+    type: string
+    description: Author title or role
+  bio:
+    type: text
+    description: Short biography
+  avatar:
+    type: string
+    media: true
+    description: Relative media key for avatar image
+  i18n:
+    type: json
+    description: Optional locale overrides for author profile
+fieldSets:
+  card: ["id", "slug", "title", "role", "avatar", "i18n"]
+  detail: ["id", "slug", "title", "role", "bio", "avatar", "i18n"]

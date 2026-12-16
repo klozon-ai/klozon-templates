@@ -1,0 +1,136 @@
+---
+import { Search } from "@lucide/astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Pagination from "../../components/Pagination.astro";
+import ProductCard from "../../components/ProductCard.astro";
+import type { Category, Product } from "../../klozon-types";
+import { getLocale, getMessages, localizeList, localizePath } from "../../lib/i18n";
+import { fetchSiteConfig, getBrandName, getCapabilities, getKlozonClient, getSiteUrl } from "../../lib/klozon";
+
+interface Props {
+  requestedPage: number | null;
+}
+
+const { requestedPage } = Astro.props;
+const klz = getKlozonClient();
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
+if (requestedPage === null) Astro.response.status = 404;
+const page = requestedPage ?? 1;
+const pageSize = 12;
+const selectedCategory = Astro.url.searchParams.get("category")?.trim() || "";
+const query = Astro.url.searchParams.get("q")?.trim() || "";
+
+const filter: Record<string, string | number | boolean> = {};
+if (selectedCategory) filter.category = selectedCategory;
+
+const [siteConfig, categoriesRes, productsRes] = await Promise.all([
+  fetchSiteConfig(locale),
+  klz.list("category", { fields: "@card", sort: "sortOrder", pageSize: 24, fallback: [] }),
+  klz.list("product", {
+    fields: "@card",
+    ...(Object.keys(filter).length > 0 ? { filter } : {}),
+    ...(query ? { q: query } : {}),
+    page,
+    pageSize,
+    fallback: [],
+  }),
+]);
+
+const categories = localizeList(categoriesRes.data, locale) as Category[];
+const products = localizeList(productsRes.data, locale) as Product[];
+const pagination = productsRes.meta?.pagination;
+const brand = getBrandName(siteConfig);
+const capabilities = getCapabilities(siteConfig);
+const siteUrl = getSiteUrl(Astro.url);
+const baseListPath = localizePath("/products", locale);
+const queryParams = new URLSearchParams();
+if (selectedCategory) queryParams.set("category", selectedCategory);
+if (query) queryParams.set("q", query);
+const paginationBase = queryParams.toString() ? `/products?${queryParams.toString()}` : "/products";
+---
+
+<BaseLayout
+  title={`${t.allProducts} — ${brand}`}
+  description={siteConfig.seoDefaultDescription}
+  canonical={`${siteUrl}${localizePath(page > 1 ? `/products/${page}` : "/products", locale)}`}
+  siteConfig={siteConfig}
+>
+  <section class="border-b border-line/80 py-14 md:py-20">
+    <div class="container">
+      <p class="eyebrow">CATALOG</p>
+      <h1 class="mt-3 mb-4 text-3xl font-semibold tracking-tight text-ink sm:text-5xl">{t.allProducts}</h1>
+
+      <div class="mt-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div class="flex flex-wrap gap-2">
+          <a
+            href={baseListPath}
+            class:list={[
+              "rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
+              !selectedCategory ? "border-accent bg-accent text-accent-text" : "border-line bg-paper text-ink hover:bg-surface",
+            ]}
+          >
+            {t.allCategories}
+          </a>
+          {categories.map((cat) => (
+            <a
+              href={`${baseListPath}?category=${encodeURIComponent(cat.slug)}`}
+              class:list={[
+                "rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
+                selectedCategory === cat.slug
+                  ? "border-accent bg-accent text-accent-text"
+                  : "border-line bg-paper text-ink hover:bg-surface",
+              ]}
+            >
+              {cat.title}
+            </a>
+          ))}
+        </div>
+
+        <form method="get" action={baseListPath} class="flex w-full max-w-xs items-center gap-2">
+          {selectedCategory && <input type="hidden" name="category" value={selectedCategory} />}
+          <div class="relative flex-1">
+            <input
+              type="search"
+              name="q"
+              value={query}
+              placeholder={t.searchPlaceholder}
+              class="h-10 w-full rounded-full border border-line bg-paper pr-4 pl-9 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none"
+            />
+            <Search size={15} class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted" aria-hidden="true" />
+          </div>
+          <button
+            type="submit"
+            class="inline-flex h-10 shrink-0 items-center justify-center rounded-full border border-line bg-paper px-4 text-xs font-medium text-ink transition-colors hover:border-line-strong hover:bg-surface"
+          >
+            {t.searchButton}
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-14 md:py-20">
+    <div class="container">
+      {products.length > 0 ? (
+        <>
+          <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {products.map((product) => (
+              <ProductCard product={product} locale={locale} showAddButton={capabilities.commerce} />
+            ))}
+          </div>
+          {pagination && (
+            <div class="mt-12">
+              <Pagination basePath={paginationBase} pagination={pagination} label={t.allProducts} />
+            </div>
+          )}
+        </>
+      ) : (
+        <div class="rounded-2xl border border-dashed border-line p-12 text-center">
+          <p class="m-0 text-sm text-muted">{t.noProductsFound}</p>
+          <a href={baseListPath} class="button button-outline mt-5">{t.allCategories}</a>
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>

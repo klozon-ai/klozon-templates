@@ -1,0 +1,100 @@
+---
+import type { PaginationMeta } from "@klozon-ai/core";
+import { ArrowLeft, ArrowRight } from "@lucide/astro";
+import { getLocale, getMessages, localizePath } from "../lib/i18n";
+
+interface Props {
+  basePath: string;
+  pagination: PaginationMeta;
+  label: string;
+}
+
+const { basePath, pagination, label } = Astro.props;
+const { page, pageCount, total, pageSize } = pagination;
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
+const localizedBase = localizePath(basePath, locale);
+const pages = Array.from({ length: pageCount }, (_, index) => index + 1).filter(
+  (value) => value === 1 || value === pageCount || Math.abs(value - page) <= 1,
+);
+const [rawPath, rawQuery] = localizedBase.split("?");
+const cleanPath = rawPath.replace(/\/+$/, "") || "/";
+const querySuffix = rawQuery ? `?${rawQuery}` : "";
+const pageUrl = (value: number) =>
+  value === 1
+    ? `${cleanPath}${querySuffix}`
+    : `${cleanPath === "/" ? "" : cleanPath}/${value}${querySuffix}`;
+const firstItem = total === 0 ? 0 : (page - 1) * pageSize + 1;
+const lastItem = Math.min(page * pageSize, total);
+---
+
+{pageCount > 1 && (
+  <nav
+    class="mt-14 flex flex-col items-start justify-between gap-4 border-t border-line/80 pt-6 sm:flex-row sm:items-center"
+    aria-label={label}
+  >
+    <p class="m-0 font-mono text-xs text-muted">{t.paginationSummary(firstItem, lastItem, total)}</p>
+    <ol class="m-0 flex list-none items-center gap-1 p-0">
+      <li class="flex items-center">
+        {page > 1 ? (
+          <a
+            class="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-medium text-ink transition-colors duration-150 hover:bg-surface"
+            href={pageUrl(page - 1)}
+            rel="prev"
+            aria-label={t.prevPage}
+          >
+            <ArrowLeft size={14} stroke-width={1.75} aria-hidden="true" />
+            <span class="hidden sm:inline">{t.prevPage}</span>
+          </a>
+        ) : (
+          <span
+            class="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-medium text-disabled"
+            aria-disabled="true"
+          >
+            <ArrowLeft size={14} stroke-width={1.75} aria-hidden="true" />
+            <span class="hidden sm:inline">{t.prevPage}</span>
+          </span>
+        )}
+      </li>
+      {pages.map((value, index) => (
+        <li class="flex items-center gap-1">
+          {index > 0 && value - pages[index - 1] > 1 && (
+            <span class="px-1 text-xs text-muted" aria-hidden="true">…</span>
+          )}
+          <a
+            class:list={[
+              "inline-flex h-10 min-w-10 items-center justify-center rounded-full px-2 text-xs font-medium transition-colors duration-150",
+              value === page ? "bg-ink text-paper" : "text-ink hover:bg-surface",
+            ]}
+            href={pageUrl(value)}
+            aria-label={t.pageNumberAria(value)}
+            aria-current={value === page ? "page" : undefined}
+          >
+            {value}
+          </a>
+        </li>
+      ))}
+      <li class="flex items-center">
+        {page < pageCount ? (
+          <a
+            class="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-medium text-ink transition-colors duration-150 hover:bg-surface"
+            href={pageUrl(page + 1)}
+            rel="next"
+            aria-label={t.nextPage}
+          >
+            <span class="hidden sm:inline">{t.nextPage}</span>
+            <ArrowRight size={14} stroke-width={1.75} aria-hidden="true" />
+          </a>
+        ) : (
+          <span
+            class="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-medium text-disabled"
+            aria-disabled="true"
+          >
+            <span class="hidden sm:inline">{t.nextPage}</span>
+            <ArrowRight size={14} stroke-width={1.75} aria-hidden="true" />
+          </span>
+        )}
+      </li>
+    </ol>
+  </nav>
+)}

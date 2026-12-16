@@ -1,0 +1,22 @@
+type: tag
+description: Content taxonomy tag for articles and docs
+singleton: false
+fields:
+  slug:
+    type: string
+    required: true
+    filterable: true
+    description: Tag slug
+  title:
+    type: string
+    required: true
+    description: Tag display name
+  description:
+    type: text
+    description: Optional tag description
+  i18n:
+    type: json
+    description: Optional locale overrides for tag label and description
+fieldSets:
+  card: ["id", "slug", "title", "i18n"]
+  detail: ["id", "slug", "title", "description", "i18n"]

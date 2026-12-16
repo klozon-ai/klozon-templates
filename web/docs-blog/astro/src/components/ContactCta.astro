@@ -1,0 +1,48 @@
+---
+import type { SiteConfig } from "../klozon-types";
+import { ArrowUpRight } from "@lucide/astro";
+import { getLocale, getMessages, localizePath } from "../lib/i18n";
+import { getBrandName, getCapabilities } from "../lib/klozon";
+import Brand from "./Brand.astro";
+
+interface Props {
+  siteConfig: SiteConfig;
+}
+
+const { siteConfig } = Astro.props;
+const brandName = getBrandName(siteConfig);
+const leadFormEnabled = getCapabilities(siteConfig).leadForm;
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
+---
+
+{leadFormEnabled && (
+  <section class="bg-ink py-20 text-paper md:py-28">
+    <div class="container grid grid-cols-1 items-end gap-10 md:grid-cols-[1.3fr_1fr] md:gap-16">
+      <div>
+        <p class="eyebrow light">START A CONVERSATION</p>
+        <h2 class="mt-5 mb-0 text-4xl font-semibold tracking-tight leading-[1.12] sm:text-5xl lg:text-6xl">
+          {t.ctaTitleLines[0]}<br />{t.ctaTitleLines[1]}
+        </h2>
+      </div>
+      <div>
+        <p class="mt-0 mb-8 text-base leading-relaxed text-paper/75">
+          {t.ctaBodyLines[0]}<br />{t.ctaBodyLines[1]}
+        </p>
+        <a class="button button-primary group" href={localizePath("/contact", locale)}>
+          {t.contactBrand(brandName)}
+          <ArrowUpRight
+            size={16}
+            stroke-width={1.75}
+            aria-hidden="true"
+            class="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          />
+        </a>
+      </div>
+    </div>
+    <div class="container mt-14 flex flex-col items-start justify-between gap-4 border-t border-paper/15 pt-7 sm:flex-row sm:items-end">
+      <Brand siteConfig={siteConfig} inverse />
+      <span class="font-mono text-[0.68rem] tracking-[0.16em] uppercase text-paper/60">BUILT WITH KLOZON</span>
+    </div>
+  </section>
+)}

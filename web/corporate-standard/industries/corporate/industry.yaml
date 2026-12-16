@@ -1,0 +1,29 @@
+schemaVersion: 1
+name: corporate
+version: 1.1.0
+title: Corporate
+preset: corporate-showcase
+schemas:
+  - schemas/site_config.yaml
+  - schemas/page.yaml
+  - schemas/product.yaml
+  - schemas/news.yaml
+  - schemas/lead.yaml
+  - schemas/task.yaml
+  - schemas/feedback.yaml
+  - schemas/goal.yaml
+presets:
+  - presets/corporate-showcase.yaml
+views:
+  - views/top_products.sqlite.sql
+  - views/top_products.postgres.sql
+  - views/top_products.mysql.sql
+  - views/task_board.sqlite.sql
+  - views/task_board.postgres.sql
+  - views/task_board.mysql.sql
+  - views/audit_trail.sqlite.sql
+  - views/audit_trail.postgres.sql
+  - views/audit_trail.mysql.sql
+examples:
+  directory: content
+  optional: true

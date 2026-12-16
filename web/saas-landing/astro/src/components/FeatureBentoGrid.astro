@@ -1,0 +1,122 @@
+---
+import { Cpu, Layers, ShieldCheck, Sparkles, Terminal, Zap } from "@lucide/astro";
+import type { Feature } from "../klozon-types";
+
+interface Props {
+  features: Feature[];
+}
+
+const { features } = Astro.props;
+
+type CardVariant = "spotlight" | "accent" | "standard" | "panel" | "textured";
+
+interface BentoSlot {
+  spanClass: string;
+  variant: CardVariant;
+}
+
+const BENTO_SLOTS: BentoSlot[] = [
+  { spanClass: "md:col-span-4", variant: "spotlight" },
+  { spanClass: "md:col-span-2", variant: "accent" },
+  { spanClass: "md:col-span-2", variant: "standard" },
+  { spanClass: "md:col-span-4", variant: "panel" },
+  { spanClass: "md:col-span-3", variant: "textured" },
+  { spanClass: "md:col-span-3", variant: "standard" },
+];
+
+const FALLBACK_SLOT: BentoSlot = { spanClass: "md:col-span-3", variant: "standard" };
+const ICONS = [Zap, ShieldCheck, Layers, Cpu, Sparkles, Terminal];
+
+function getSlot(index: number, total: number): BentoSlot {
+  if (total === 1) return { spanClass: "md:col-span-6", variant: "spotlight" };
+  if (total === 2) return { spanClass: "md:col-span-3", variant: index === 0 ? "spotlight" : "textured" };
+  return BENTO_SLOTS[index] ?? FALLBACK_SLOT;
+}
+---
+
+<div class="grid grid-cols-1 gap-5 md:grid-cols-6">
+  {features.map((item, index) => {
+    const slot = getSlot(index, features.length);
+    const Icon = ICONS[index % ICONS.length];
+    const orderLabel = String(index + 1).padStart(2, "0");
+    const isWide = slot.variant === "spotlight" || slot.variant === "panel";
+
+    return (
+      <article
+        class:list={[
+          "bento-card group flex flex-col justify-between",
+          slot.spanClass,
+          (slot.variant === "spotlight" || slot.variant === "accent") && "bento-glow",
+          slot.variant === "textured" && "bento-dot-grid",
+        ]}
+      >
+        <div class:list={["relative z-10 flex flex-col gap-5", isWide && "lg:flex-row lg:items-center lg:justify-between"]}>
+          <div class:list={["flex flex-col", isWide && "lg:max-w-md"]}>
+            <div class="mb-5 flex items-center justify-between gap-3">
+              <div class="flex h-10 w-10 items-center justify-center rounded-xl border border-line/80 bg-surface text-accent-strong transition-colors duration-200 group-hover:border-accent/40 group-hover:bg-accent-soft">
+                <Icon size={18} stroke-width={1.75} aria-hidden="true" />
+              </div>
+              <span class="rounded-full bg-accent-soft px-2.5 py-1 font-mono text-[0.7rem] font-medium tracking-wider uppercase text-accent-strong">
+                {item.category || orderLabel}
+              </span>
+            </div>
+
+            <h3 class="mt-0 mb-2 text-lg font-semibold tracking-tight text-ink sm:text-xl">
+              {item.title}
+            </h3>
+            {item.summary && (
+              <p class="m-0 text-sm leading-relaxed text-muted">{item.summary}</p>
+            )}
+          </div>
+
+          {slot.variant === "spotlight" && (
+            <div
+              aria-hidden="true"
+              class="bento-dot-grid hidden shrink-0 rounded-xl border border-line/70 bg-paper/80 p-4 lg:flex lg:w-56 lg:flex-col lg:gap-2.5"
+            >
+              <div class="flex items-center justify-between font-mono text-[0.68rem] uppercase tracking-wider text-muted">
+                <span>MODULE {orderLabel}</span>
+                <span class="inline-flex h-2 w-2 rounded-full bg-success" />
+              </div>
+              <div class="space-y-2">
+                <div class="h-2 w-4/5 rounded-full bg-accent/70" />
+                <div class="h-2 w-3/5 rounded-full bg-line-strong/40" />
+                <div class="h-2 w-2/3 rounded-full bg-line/80" />
+              </div>
+            </div>
+          )}
+
+          {slot.variant === "panel" && (
+            <div
+              aria-hidden="true"
+              class="hidden shrink-0 rounded-xl border border-line/70 bg-surface/90 p-3.5 font-mono text-[0.72rem] text-muted lg:flex lg:w-60 lg:flex-col lg:gap-2"
+            >
+              <div class="flex items-center gap-1.5 border-b border-line/60 pb-2 text-[0.65rem] uppercase tracking-wider">
+                <span class="h-1.5 w-1.5 rounded-full bg-accent" />
+                <span>{item.category || "PIPELINE"}</span>
+              </div>
+              <div class="flex items-center justify-between text-ink/85">
+                <span>status</span>
+                <span class="rounded bg-accent-soft px-1.5 py-0.5 text-[0.65rem] text-accent-strong">READY</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span>node</span>
+                <span>#{orderLabel}</span>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div class="relative z-10 mt-6 flex items-center justify-between border-t border-line/50 pt-3.5 font-mono text-[0.7rem] text-muted">
+          <span>#{orderLabel}</span>
+          {item.highlight && (
+            <span class="inline-flex items-center gap-1.5 text-accent-strong">
+              <span class="h-1.5 w-1.5 rounded-full bg-accent" />
+              CORE
+            </span>
+          )}
+        </div>
+      </article>
+    );
+  })}
+</div>

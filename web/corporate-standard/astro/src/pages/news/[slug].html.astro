@@ -1,0 +1,95 @@
+---
+import { buildJsonLd } from "@klozon-ai/core";
+import { ArrowLeft, ArrowUpRight } from "@lucide/astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ContactCta from "../../components/ContactCta.astro";
+import { fetchSiteConfig, getBrandName, getCapabilities, getKlozonClient, getMediaUrl, getSiteUrl, paragraphs } from "../../lib/klozon";
+import { formatDate, getLocale, getMessages, localizePath, localizeRecord } from "../../lib/i18n";
+
+const { slug = "" } = Astro.params;
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
+const siteUrl = getSiteUrl(Astro.url);
+const [siteConfig, response] = await Promise.all([
+  fetchSiteConfig(locale),
+  getKlozonClient().get("news", slug, { fields: "@detail", fallback: null }),
+]);
+const article = response.data ? localizeRecord(response.data, locale) : null;
+if (!article) Astro.response.status = 404;
+const brandName = getBrandName(siteConfig);
+const jsonLd = article
+  ? buildJsonLd({
+      kind: "Article",
+      siteUrl,
+      mediaBaseUrl: process.env.KLOZON_MEDIA_BASE_URL || import.meta.env.PUBLIC_KLOZON_MEDIA_BASE_URL || "",
+      data: article as unknown as Record<string, unknown>,
+    })
+  : undefined;
+---
+
+<BaseLayout
+  title={article ? `${article.title} | ${brandName}` : `${t.articleNotFound} | ${brandName}`}
+  description={article?.summary ?? siteConfig.seoDefaultDescription}
+  canonical={`${siteUrl}${localizePath(`/news/${slug}.html`, locale)}`}
+  jsonLd={jsonLd}
+  siteConfig={siteConfig}
+>
+  {!article ? (
+    <section class="page-hero">
+      <div class="container">
+        <h1>{t.articleNotFound}</h1>
+        <div class="mt-6">
+          <a href={localizePath("/news", locale)} class="text-link">{t.backToNews}</a>
+        </div>
+      </div>
+    </section>
+  ) : (
+    <article>
+      <header class="border-b border-line/80 py-12 md:py-20">
+        <div class="container max-w-4xl">
+          <a
+            class="mb-8 inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-ink"
+            href={localizePath("/news", locale)}
+          >
+            <ArrowLeft size={14} stroke-width={1.75} aria-hidden="true" /> {t.backToNews}
+          </a>
+          {article.category && <p class="eyebrow">{article.category}</p>}
+          <h1 class="mt-4 mb-5 text-3xl font-semibold tracking-tight leading-tight text-ink sm:text-5xl">{article.title}</h1>
+          {article.summary && <p class="m-0 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">{article.summary}</p>}
+          <div class="mt-6 flex flex-wrap items-center gap-5 font-mono text-xs text-muted">
+            {article.author && <span class="text-ink">{article.author}</span>}
+            {article.published_at && <time datetime={article.published_at}>{formatDate(article.published_at, locale, "long")}</time>}
+          </div>
+        </div>
+      </header>
+
+      {article.coverImage && (
+        <div class="container mt-10">
+          <img
+            class="max-h-[560px] w-full rounded-2xl object-cover"
+            src={getMediaUrl(article.coverImage)}
+            alt={article.title}
+            width="1000"
+            height="750"
+            fetchpriority="high"
+          />
+        </div>
+      )}
+
+      <div class="container py-12 md:py-16">
+        <div class="prose mx-auto">
+          {paragraphs(article.body).map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+        {getCapabilities(siteConfig).leadForm && (
+          <footer class="mx-auto mt-14 flex max-w-3xl flex-col items-start justify-between gap-4 border-t border-line/80 pt-7 text-sm sm:flex-row sm:items-center">
+            <span class="text-muted">{t.wantToKnowMore}</span>
+            <a class="text-link" href={localizePath("/contact", locale)}>
+              {t.talkWithBrand(brandName)} <ArrowUpRight size={15} stroke-width={1.75} aria-hidden="true" />
+            </a>
+          </footer>
+        )}
+      </div>
+    </article>
+  )}
+  <ContactCta siteConfig={siteConfig} />
+</BaseLayout>

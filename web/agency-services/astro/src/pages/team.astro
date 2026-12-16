@@ -1,0 +1,47 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ContactCta from "../components/ContactCta.astro";
+import type { TeamMember } from "../klozon-types";
+import { getLocale, getMessages, localizeList, localizePath } from "../lib/i18n";
+import { fetchSiteConfig, getBrandName, getCapabilities, getKlozonClient, getSiteUrl } from "../lib/klozon";
+
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
+const [siteConfig, res] = await Promise.all([
+  fetchSiteConfig(locale),
+  getKlozonClient().list("team_member", { fields: "@detail", pageSize: 50, fallback: [] }),
+]);
+const members = localizeList(res.data, locale);
+const brand = getBrandName(siteConfig);
+const capabilities = getCapabilities(siteConfig);
+---
+
+<BaseLayout title={`${t.footerTeam} · ${brand}`} canonical={`${getSiteUrl(Astro.url)}${localizePath("/team", locale)}`} siteConfig={siteConfig}>
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">PEOPLE</p>
+      <h1>{t.footerTeam}</h1>
+    </div>
+  </section>
+
+  <section class="py-16 md:py-24">
+    <div class="container">
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {members.map((member: TeamMember) => (
+          <article class="flex flex-col rounded-2xl border border-line/85 bg-card p-6 transition-all duration-200 hover:border-line-strong/70 hover:shadow-sm sm:p-7">
+            <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-accent-soft font-mono text-sm font-bold text-accent-strong">
+              {member.title.slice(0, 1).toUpperCase()}
+            </div>
+            <h2 class="mt-0 mb-1 text-xl font-semibold tracking-tight text-ink">{member.title}</h2>
+            <p class="mt-0 mb-4 font-mono text-xs text-accent-strong">
+              {member.role}{member.practiceArea ? ` · ${member.practiceArea}` : ""}
+            </p>
+            {member.bio && <p class="m-0 text-sm leading-relaxed text-muted">{member.bio}</p>}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {capabilities.leadForm && <ContactCta siteConfig={siteConfig} />}
+</BaseLayout>

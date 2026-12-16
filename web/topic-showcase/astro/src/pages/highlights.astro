@@ -1,0 +1,49 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ContactCta from "../components/ContactCta.astro";
+import HighlightGrid from "../components/HighlightGrid.astro";
+import type { Highlight } from "../klozon-types";
+import { getLocale, getMessages, localizeList, localizePath } from "../lib/i18n";
+import { fetchSiteConfig, getBrandName, getCapabilities, getKlozonClient, getSiteUrl } from "../lib/klozon";
+
+const klz = getKlozonClient();
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
+const siteUrl = getSiteUrl(Astro.url);
+
+const [siteConfig, highlightsRes] = await Promise.all([
+  fetchSiteConfig(locale),
+  klz.list("highlight", { fields: "@detail", pageSize: 24, fallback: [] }),
+]);
+
+const brand = getBrandName(siteConfig);
+const capabilities = getCapabilities(siteConfig);
+const highlights = localizeList(highlightsRes.data as Highlight[], locale);
+---
+
+<BaseLayout
+  title={`${t.footerHighlights} | ${brand}`}
+  description={t.highlightsDescription(brand)}
+  canonical={`${siteUrl}${localizePath("/highlights", locale)}`}
+  siteConfig={siteConfig}
+>
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">TOPIC HIGHLIGHTS</p>
+      <h1>{t.footerHighlights}</h1>
+      <p>{t.highlightsIntro}</p>
+    </div>
+  </section>
+
+  <section class="py-16 md:py-24">
+    <div class="container">
+      {highlights.length > 0 ? (
+        <HighlightGrid highlights={highlights} />
+      ) : (
+        <p class="empty-state">{t.emptyHighlights}</p>
+      )}
+    </div>
+  </section>
+
+  {capabilities.leadForm && <ContactCta siteConfig={siteConfig} />}
+</BaseLayout>

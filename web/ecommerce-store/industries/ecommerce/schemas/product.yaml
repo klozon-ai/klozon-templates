@@ -1,0 +1,81 @@
+type: product
+description: Storefront product item
+singleton: false
+fields:
+  slug:
+    type: string
+    required: true
+    filterable: true
+    sortable: true
+    description: URL-safe unique identifier within the site
+  title:
+    type: string
+    required: true
+    description: Product display title
+  summary:
+    type: text
+    description: Short marketing summary for product cards and SEO
+  sku:
+    type: string
+    filterable: true
+    description: Stock keeping unit code
+  price:
+    type: number
+    required: true
+    filterable: true
+    sortable: true
+    aggregatable: true
+    description: Current selling price
+  compareAtPrice:
+    type: number
+    description: Original price before discount
+  currency:
+    type: string
+    enum: ["CNY", "USD", "EUR"]
+    filterable: true
+    description: ISO currency code for product price
+  stock:
+    type: number
+    filterable: true
+    sortable: true
+    aggregatable: true
+    description: Available inventory count
+  badge:
+    type: string
+    filterable: true
+    description: Short promotional badge (e.g. New, Best Seller, Limited)
+  featured:
+    type: boolean
+    filterable: true
+    description: Whether the product is highlighted on homepage shelves
+  category:
+    type: string
+    filterable: true
+    description: Category slug referencing category content
+  specs:
+    type: object
+    description: Key-value product specifications map
+  variants:
+    type: array
+    description: Available options such as color or size
+  coverImage:
+    type: string
+    media: true
+    description: Relative media key for the primary product image
+  gallery:
+    type: array
+    media: true
+    description: List of relative media keys for gallery images
+  body:
+    type: text
+    description: Full product description in Markdown or HTML
+  i18n:
+    type: json
+    description: Optional locale overrides
+fieldSets:
+  card: ["id", "slug", "title", "summary", "sku", "price", "compareAtPrice", "currency", "stock", "badge", "featured", "category", "coverImage", "i18n"]
+  detail: ["id", "slug", "title", "summary", "sku", "price", "compareAtPrice", "currency", "stock", "badge", "featured", "category", "specs", "variants", "coverImage", "gallery", "body", "published_at", "i18n"]
+relations:
+  category:
+    target: category
+    field: category

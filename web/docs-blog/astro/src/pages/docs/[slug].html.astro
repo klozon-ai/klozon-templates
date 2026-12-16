@@ -1,0 +1,67 @@
+---
+import { ArrowLeft } from "@lucide/astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import type { DocPage } from "../../klozon-types";
+import { getLocale, getMessages, localizeList, localizePath, localizeRecord } from "../../lib/i18n";
+import { fetchSiteConfig, getBrandName, getKlozonClient, getSiteUrl, paragraphs } from "../../lib/klozon";
+
+const { slug } = Astro.params;
+if (!slug) return new Response("Not Found", { status: 404 });
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
+const klz = getKlozonClient();
+const [siteConfig, docRes, allRes] = await Promise.all([
+  fetchSiteConfig(locale),
+  klz.list("doc_page", { fields: "@detail", filter: { slug }, pageSize: 1, fallback: [] }),
+  klz.list("doc_page", { fields: "@card", pageSize: 200, fallback: [] }),
+]);
+const doc = docRes.data[0] ? localizeRecord(docRes.data[0], locale) : null;
+if (!doc) return new Response("Not Found", { status: 404 });
+const allDocs = localizeList(allRes.data, locale);
+const brand = getBrandName(siteConfig);
+---
+
+<BaseLayout title={`${doc.title} · ${brand}`} description={doc.summary} canonical={`${getSiteUrl(Astro.url)}${localizePath(`/docs/${doc.slug}.html`, locale)}`} siteConfig={siteConfig}>
+  <div class="container grid grid-cols-1 items-start gap-10 py-12 md:grid-cols-[240px_1fr] md:gap-14 md:py-16">
+    <aside class="md:sticky md:top-24 md:border-r md:border-line/80 md:pr-6">
+      <a
+        class="inline-flex items-center gap-1.5 text-xs font-medium text-muted transition-colors hover:text-ink"
+        href={localizePath("/docs", locale)}
+      >
+        <ArrowLeft size={14} stroke-width={1.75} aria-hidden="true" /> {t.docsHome}
+      </a>
+      <ul class="mt-5 mb-0 flex list-none flex-col gap-1 p-0">
+        {allDocs.map((item: DocPage) => {
+          const active = item.slug === doc.slug;
+          return (
+            <li>
+              <a
+                class:list={[
+                  "block rounded-lg px-3 py-2 text-sm transition-colors duration-150",
+                  active
+                    ? "bg-accent-soft/70 font-semibold text-accent-strong"
+                    : "text-muted hover:bg-surface hover:text-ink",
+                ]}
+                href={localizePath(`/docs/${item.slug}.html`, locale)}
+                aria-current={active ? "page" : undefined}
+              >
+                {item.title}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </aside>
+
+    <article class="min-w-0 max-w-3xl">
+      {doc.section && <p class="eyebrow">{doc.section}</p>}
+      <h1 class="mt-4 mb-4 text-3xl font-semibold tracking-tight leading-tight text-ink sm:text-4xl lg:text-5xl">
+        {doc.title}
+      </h1>
+      {doc.summary && <p class="mt-0 mb-8 text-base leading-relaxed text-muted sm:text-lg">{doc.summary}</p>}
+      <div class="prose border-t border-line/80 pt-8">
+        {paragraphs(doc.body).map((p) => <p>{p}</p>)}
+      </div>
+    </article>
+  </div>
+</BaseLayout>

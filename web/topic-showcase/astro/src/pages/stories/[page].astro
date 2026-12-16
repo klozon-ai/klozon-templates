@@ -1,0 +1,14 @@
+---
+import StoriesList from "./_StoriesList.astro";
+import { getLocale, localizePath } from "../../lib/i18n";
+import { parsePage } from "../../lib/pagination";
+
+const locale = getLocale(Astro.locals);
+const rawPage = Astro.params.page ?? null;
+if (rawPage === "1") {
+  return Astro.redirect(`${localizePath("/stories", locale)}${Astro.url.search}`, 301);
+}
+const requestedPage = parsePage(rawPage);
+---
+
+<StoriesList requestedPage={requestedPage} />

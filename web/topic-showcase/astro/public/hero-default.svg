@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <pattern id="editorial-grid" width="120" height="120" patternUnits="userSpaceOnUse">
+      <path d="M 120 0 L 0 0 0 120" fill="none" stroke="#f7f7f2" stroke-opacity="0.05" stroke-width="1" />
+    </pattern>
+  </defs>
+  <rect width="1920" height="1080" fill="#141715" />
+  <rect width="1920" height="1080" fill="url(#editorial-grid)" />
+  <line x1="1200" y1="0" x2="1200" y2="1080" stroke="#f7f7f2" stroke-opacity="0.08" stroke-width="1" />
+  <line x1="0" y1="720" x2="1920" y2="720" stroke="#f7f7f2" stroke-opacity="0.08" stroke-width="1" />
+  <rect x="1200" y="240" width="480" height="480" fill="none" stroke="#f7f7f2" stroke-opacity="0.12" stroke-width="1" />
+  <line x1="1200" y1="720" x2="1680" y2="240" stroke="#ed743c" stroke-opacity="0.28" stroke-width="1" />
+</svg>

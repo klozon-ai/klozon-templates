@@ -1,0 +1,28 @@
+/* ---
+name: pricing_tiers
+role: public
+cacheTtl: 60s
+maxRows: 50
+timeoutMs: 3000
+params:
+  - name: site
+    type: string
+    required: false
+    default: default
+--- */
+SELECT
+    id,
+    site,
+    slug,
+    title,
+    summary,
+    COALESCE(CAST(json_extract(payload, '$.price') AS REAL), 0) AS price,
+    COALESCE(json_extract(payload, '$.currency'), 'USD') AS currency,
+    COALESCE(json_extract(payload, '$.billingCycle'), 'monthly') AS billingCycle,
+    COALESCE(json_extract(payload, '$.highlighted'), 0) AS highlighted
+FROM contents
+WHERE site = :site
+  AND type = 'pricing_plan'
+  AND status = 'published'
+  AND deleted_at IS NULL
+ORDER BY sort_order ASC, price ASC

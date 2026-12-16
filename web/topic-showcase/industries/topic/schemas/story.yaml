@@ -1,0 +1,43 @@
+type: story
+description: Editorial story or chapter inside a topic showcase
+singleton: false
+fields:
+  slug:
+    type: string
+    required: true
+    filterable: true
+    description: URL slug for the story
+  title:
+    type: string
+    required: true
+    description: Story headline
+  summary:
+    type: text
+    description: Concise lead-in summary for cards and social shares
+  category:
+    type: string
+    filterable: true
+    description: Chapter or topic category (e.g. 深度报道, 趋势洞察, 实践案例)
+  coverImage:
+    type: string
+    media: true
+    description: Relative media key for the story cover image
+  author:
+    type: string
+    description: Author or editorial team credit
+  readTime:
+    type: string
+    description: Estimated reading time (e.g. 6 分钟)
+  featured:
+    type: boolean
+    filterable: true
+    description: Whether to promote as the lead featured story
+  body:
+    type: text
+    description: Full story body content
+  i18n:
+    type: json
+    description: Optional locale overrides for story content
+fieldSets:
+  card: ["id", "slug", "title", "summary", "category", "coverImage", "author", "readTime", "featured", "i18n"]
+  detail: ["id", "slug", "title", "summary", "category", "coverImage", "author", "readTime", "featured", "body", "i18n"]

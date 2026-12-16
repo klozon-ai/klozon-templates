@@ -1,0 +1,47 @@
+type: site_config
+description: Singleton site configuration and capabilities
+singleton: true
+fields:
+  slug:
+    type: string
+    required: true
+    description: Singleton config identifier (typically site-config)
+  title:
+    type: string
+    required: true
+    description: Site display title
+  brandName:
+    type: string
+    required: true
+    description: Brand or organization name displayed in header/footer
+  siteType:
+    type: string
+    enum: ["corporate-showcase", "commerce-store", "member-portal"]
+    description: Site preset type controlling enabled modules
+  capabilities:
+    type: object
+    description: Feature flags map (auth, commerce, leadForm, aiSupport)
+  headerNav:
+    type: array
+    description: Top navigation menu items with id, label, and href
+  footerNav:
+    type: array
+    description: Footer navigation groups and links
+  logo:
+    type: string
+    media: true
+    description: Relative media key for site brand logo
+  seoDefaultTitle:
+    type: string
+    description: Default SEO title fallback across pages
+  seoDefaultDescription:
+    type: text
+    description: Default SEO meta description fallback across pages
+  i18n:
+    type: json
+    description: Optional locale overrides for navigation and SEO
+  webhooks:
+    type: array
+    description: Outbound webhook subscriptions (event_type, url, secret)
+fieldSets:
+  detail: ["id", "slug", "title", "brandName", "siteType", "capabilities", "headerNav", "footerNav", "logo", "seoDefaultTitle", "seoDefaultDescription", "i18n"]

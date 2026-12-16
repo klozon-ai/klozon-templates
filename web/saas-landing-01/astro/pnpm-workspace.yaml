@@ -1,0 +1,6 @@
+allowBuilds:
+  esbuild: true
+  sharp: true
+minimumReleaseAgeExclude:
+  - '@klozon-ai/astro@0.1.0'
+  - '@klozon-ai/core@0.1.0'

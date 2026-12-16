@@ -1,0 +1,30 @@
+{
+  "name": "@klozon-ai/starter-knowledge-commerce",
+  "version": "1.0.0",
+  "description": "Official self-contained Knowledge Commerce & Paid Courses Astro starter for Klozon with course catalog, chapter syllabus, membership tiers, instructor profiles, and free preview articles",
+  "license": "Apache-2.0",
+  "type": "module",
+  "files": [
+    "template.yaml",
+    "template.manifest.json",
+    "astro",
+    "industries",
+    "styles",
+    "LICENSE",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/klozon-ai/klozon-starter.git",
+    "directory": "packages/knowledge-commerce"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "klozonStarter": {
+    "schemaVersion": 1,
+    "id": "knowledge-commerce",
+    "industry": "industries/knowledge/industry.yaml",
+    "styles": "styles"
+  }
+}

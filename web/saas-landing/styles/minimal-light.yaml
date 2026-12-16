@@ -1,0 +1,28 @@
+schemaVersion: 1
+name: minimal-light
+version: 1.0.0
+title: Minimal Light
+tokens:
+  color:
+    paper: "#ffffff"
+    ink: "#18181b"
+    muted: "#71717a"
+    line: "#e4e4e7"
+    accent: "#18181b"
+    accentText: "#ffffff"
+    accentHover: "#3f3f46"
+    accentSoft: "#f4f4f5"
+    accentStrong: "#3f3f46"
+    error: "#b42318"
+    success: "#027a48"
+  font:
+    sans: 'Inter, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", Arial, sans-serif'
+    mono: '"SFMono-Regular", Consolas, "Liberation Mono", monospace'
+  radius:
+    small: "0px"
+    medium: "0px"
+    large: "0px"
+  spacing:
+    unit: 0.25rem
+    container: 6rem
+    section: 6rem

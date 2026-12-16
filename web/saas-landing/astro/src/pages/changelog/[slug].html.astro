@@ -1,0 +1,48 @@
+---
+import { ArrowLeft } from "@lucide/astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getLocale, getMessages, localizePath, localizeRecord } from "../../lib/i18n";
+import { fetchSiteConfig, getBrandName, getKlozonClient, getSiteUrl, paragraphs } from "../../lib/klozon";
+
+const { slug } = Astro.params;
+if (!slug) return new Response("Not Found", { status: 404 });
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
+const [siteConfig, res] = await Promise.all([
+  fetchSiteConfig(locale),
+  getKlozonClient().list("changelog", { fields: "@detail", filter: { slug }, pageSize: 1, fallback: [] }),
+]);
+const entry = res.data[0] ? localizeRecord(res.data[0], locale) : null;
+if (!entry) return new Response("Not Found", { status: 404 });
+const brand = getBrandName(siteConfig);
+---
+
+<BaseLayout title={`${entry.title} · ${brand}`} description={entry.summary} canonical={`${getSiteUrl(Astro.url)}${localizePath(`/changelog/${entry.slug}.html`, locale)}`} siteConfig={siteConfig}>
+  <article class="py-14 md:py-20">
+    <div class="container max-w-3xl">
+      <a
+        class="mb-8 inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-ink"
+        href={localizePath("/changelog", locale)}
+      >
+        <ArrowLeft size={15} stroke-width={1.75} aria-hidden="true" /> {t.backToChangelog}
+      </a>
+      <div class="mb-4 flex flex-wrap items-center gap-2">
+        {entry.versionTag && (
+          <span class="rounded-full bg-accent-soft px-3 py-0.5 font-mono text-xs font-medium text-accent-strong">
+            {entry.versionTag}
+          </span>
+        )}
+        {entry.releaseType && (
+          <span class="rounded-full bg-surface px-2.5 py-0.5 font-mono text-xs text-muted">
+            {entry.releaseType}
+          </span>
+        )}
+      </div>
+      <h1 class="mt-0 mb-4 text-3xl font-semibold tracking-tight leading-tight text-ink sm:text-5xl">{entry.title}</h1>
+      {entry.summary && <p class="mt-0 mb-10 text-base leading-relaxed text-muted sm:text-lg">{entry.summary}</p>}
+      <div class="prose border-t border-line/80 pt-8">
+        {paragraphs(entry.body).map((p) => <p>{p}</p>)}
+      </div>
+    </div>
+  </article>
+</BaseLayout>

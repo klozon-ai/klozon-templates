@@ -1,0 +1,39 @@
+---
+import { ArrowLeft } from "@lucide/astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getLocale, getMessages, localizePath, localizeRecord } from "../../lib/i18n";
+import { fetchSiteConfig, getBrandName, getKlozonClient, getSiteUrl, paragraphs } from "../../lib/klozon";
+
+const { slug } = Astro.params;
+if (!slug) return new Response("Not Found", { status: 404 });
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
+const [siteConfig, res] = await Promise.all([
+  fetchSiteConfig(locale),
+  getKlozonClient().list("article", { fields: "@detail", filter: { slug }, pageSize: 1, fallback: [] }),
+]);
+const article = res.data[0] ? localizeRecord(res.data[0], locale) : null;
+if (!article) return new Response("Not Found", { status: 404 });
+const brand = getBrandName(siteConfig);
+---
+
+<BaseLayout title={`${article.title} · ${brand}`} description={article.summary} canonical={`${getSiteUrl(Astro.url)}${localizePath(`/blog/${article.slug}.html`, locale)}`} siteConfig={siteConfig}>
+  <article class="py-14 md:py-20">
+    <div class="container max-w-3xl">
+      <a
+        class="mb-8 inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-ink"
+        href={localizePath("/blog", locale)}
+      >
+        <ArrowLeft size={15} stroke-width={1.75} aria-hidden="true" /> {t.backToBlog}
+      </a>
+      <h1 class="mt-0 mb-4 text-3xl font-semibold tracking-tight leading-tight text-ink sm:text-5xl">{article.title}</h1>
+      <p class="mt-0 mb-5 font-mono text-xs text-muted">
+        {article.author}{article.readingTime ? ` · ${article.readingTime}` : ""}
+      </p>
+      {article.summary && <p class="mt-0 mb-10 text-base leading-relaxed text-muted sm:text-lg">{article.summary}</p>}
+      <div class="prose border-t border-line/80 pt-8">
+        {paragraphs(article.body).map((p) => <p>{p}</p>)}
+      </div>
+    </div>
+  </article>
+</BaseLayout>

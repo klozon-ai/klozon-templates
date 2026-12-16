@@ -1,0 +1,34 @@
+schemaVersion: 1
+name: docs
+version: 1.0.0
+title: Docs & Knowledge Base
+preset: docs-knowledge-hub
+schemas:
+  - schemas/site_config.yaml
+  - schemas/page.yaml
+  - schemas/doc_page.yaml
+  - schemas/article.yaml
+  - schemas/author.yaml
+  - schemas/tag.yaml
+  - schemas/lead.yaml
+  - schemas/task.yaml
+  - schemas/feedback.yaml
+  - schemas/goal.yaml
+presets:
+  - presets/docs-knowledge-hub.yaml
+views:
+  - views/doc_tree.sqlite.sql
+  - views/doc_tree.postgres.sql
+  - views/doc_tree.mysql.sql
+  - views/recent_articles.sqlite.sql
+  - views/recent_articles.postgres.sql
+  - views/recent_articles.mysql.sql
+  - views/task_board.sqlite.sql
+  - views/task_board.postgres.sql
+  - views/task_board.mysql.sql
+  - views/audit_trail.sqlite.sql
+  - views/audit_trail.postgres.sql
+  - views/audit_trail.mysql.sql
+examples:
+  directory: content
+  optional: true

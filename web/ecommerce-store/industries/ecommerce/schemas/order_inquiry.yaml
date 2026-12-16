@@ -1,0 +1,39 @@
+type: order_inquiry
+description: Customer checkout order or purchase inquiry submitted from the storefront cart
+singleton: false
+intake: true
+fields:
+  customerName:
+    type: string
+    required: true
+    description: Recipient full name
+  email:
+    type: string
+    required: true
+    description: Contact email for order updates
+  phone:
+    type: string
+    required: true
+    description: Contact phone number
+  shippingAddress:
+    type: text
+    required: true
+    description: Full shipping address
+  items:
+    type: array
+    required: true
+    description: Ordered cart line items with sku, title, variant, quantity, and unitPrice
+  totalAmount:
+    type: number
+    required: true
+    aggregatable: true
+    description: Calculated order subtotal
+  currency:
+    type: string
+    description: Order currency code
+  notes:
+    type: text
+    description: Optional delivery or gift instructions
+fieldSets:
+  card: ["id", "customerName", "email", "totalAmount", "currency", "created_at"]
+  detail: ["id", "customerName", "email", "phone", "shippingAddress", "items", "totalAmount", "currency", "notes", "created_at"]

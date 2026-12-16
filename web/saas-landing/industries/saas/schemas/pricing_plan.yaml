@@ -1,0 +1,45 @@
+type: pricing_plan
+description: SaaS subscription or license pricing tier
+singleton: false
+fields:
+  slug:
+    type: string
+    required: true
+    filterable: true
+    description: URL slug for the pricing tier
+  title:
+    type: string
+    required: true
+    description: Tier name (e.g. Free, Pro, Enterprise)
+  summary:
+    type: text
+    description: Short positioning line for the tier
+  price:
+    type: number
+    description: Numeric price per billing cycle
+  currency:
+    type: string
+    description: ISO currency code (e.g. USD, CNY)
+  billingCycle:
+    type: string
+    enum: ["monthly", "yearly", "custom"]
+    description: Billing frequency for the displayed price
+  highlighted:
+    type: boolean
+    filterable: true
+    description: Mark as recommended plan
+  ctaLabel:
+    type: string
+    description: Button label on the pricing card
+  ctaHref:
+    type: string
+    description: Target URL for the pricing CTA
+  features:
+    type: array
+    description: Included feature bullets
+  i18n:
+    type: json
+    description: Optional locale overrides for pricing tier copy
+fieldSets:
+  card: ["id", "slug", "title", "summary", "price", "currency", "billingCycle", "highlighted", "ctaLabel", "ctaHref", "features", "i18n"]
+  detail: ["id", "slug", "title", "summary", "price", "currency", "billingCycle", "highlighted", "ctaLabel", "ctaHref", "features", "i18n"]

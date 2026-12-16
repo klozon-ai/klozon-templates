@@ -1,0 +1,42 @@
+---
+import type { Highlight } from "../klozon-types";
+import { getMediaUrl } from "../lib/klozon";
+
+interface Props {
+  highlights: Highlight[];
+}
+
+const { highlights } = Astro.props;
+---
+
+<div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+  {highlights.map((item, index) => {
+    const coverUrl = getMediaUrl(item.coverImage);
+    return (
+      <article class="flex flex-col rounded-2xl border border-line/85 bg-card p-6 transition-all duration-200 hover:border-line-strong/70 hover:shadow-sm sm:p-7">
+        <div class="mb-5 flex items-center justify-between gap-2">
+          <span class="font-mono text-xs font-semibold tracking-widest text-accent-strong">
+            {String(index + 1).padStart(2, "0")}
+          </span>
+          {item.tag && (
+            <span class="rounded-full bg-surface px-2.5 py-1 font-mono text-[0.7rem] font-medium text-muted">
+              {item.tag}
+            </span>
+          )}
+        </div>
+        {item.metric && (
+          <p class="mt-0 mb-2 font-mono text-3xl font-bold tracking-tight leading-none text-ink sm:text-4xl">
+            {item.metric}
+          </p>
+        )}
+        <h3 class="mt-0 mb-2 text-lg font-semibold leading-snug text-ink">{item.title}</h3>
+        {item.summary && <p class="m-0 text-sm leading-relaxed text-muted">{item.summary}</p>}
+        {coverUrl && (
+          <div class="mt-5 aspect-video overflow-hidden rounded-xl bg-media">
+            <img class="h-full w-full object-cover" src={coverUrl} alt={item.title} width="640" height="360" loading="lazy" />
+          </div>
+        )}
+      </article>
+    );
+  })}
+</div>

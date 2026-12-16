@@ -1,0 +1,999 @@
+---
+import { ArrowUpRight, Plus } from "@lucide/astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import type { ChangelogEntry, FaqItem, PricingPlan } from "../klozon-types";
+import { getLocale, getMessages, localizeList, localizePath, localizeRecord } from "../lib/i18n";
+import { getShowcaseDefaults } from "../lib/defaults";
+import { fetchSiteConfig, getBrandName, getCapabilities, getKlozonClient, getSiteUrl } from "../lib/klozon";
+
+const klz = getKlozonClient();
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
+const [siteConfig, homeRes, featuresRes, plansRes, changelogRes, faqRes] = await Promise.all([
+  fetchSiteConfig(locale),
+  klz.list("page", { fields: "@detail", filter: { slug: "home" }, pageSize: 1, fallback: [] }),
+  klz.list("feature", { fields: "@card", pageSize: 6, fallback: [] }),
+  klz.list("pricing_plan", { fields: "@detail", pageSize: 4, fallback: [] }),
+  klz.list("changelog", { fields: "@card", pageSize: 3, fallback: [] }),
+  klz.list("faq", { fields: "@detail", pageSize: 6, fallback: [] }),
+]);
+
+const home = homeRes.data[0] ? localizeRecord(homeRes.data[0], locale) : null;
+const defaults = getShowcaseDefaults(locale);
+const rawFeatures = localizeList(featuresRes.data, locale);
+const rawPlans = localizeList(plansRes.data, locale);
+const rawChangelogs = localizeList(changelogRes.data, locale);
+const rawFaqs = localizeList(faqRes.data, locale);
+
+const features = rawFeatures.length > 0 ? rawFeatures : defaults.features;
+const plans = rawPlans.length > 0 ? rawPlans : defaults.plans;
+const hasLiveChangelogs = rawChangelogs.length > 0;
+const changelogs = hasLiveChangelogs ? rawChangelogs : defaults.changelogs;
+const faqs = rawFaqs.length > 0 ? rawFaqs : defaults.faqs;
+
+const brand = getBrandName(siteConfig);
+const capabilities = getCapabilities(siteConfig);
+const siteUrl = getSiteUrl(Astro.url);
+const latestRelease = changelogs[0] as ChangelogEntry | undefined;
+
+const isZh = locale === "zh-CN";
+
+const hero = isZh
+  ? {
+      titleA: "为开发者",
+      titleB: "打造的平台",
+      sub: "内容、数据与 AI 工作流——一个控制台全部掌控。Klozon 以开发者体验为核心，从第一行代码开始。",
+      primary: "免费开始",
+      secondary: "预约演示",
+    }
+  : {
+      titleA: "The platform",
+      titleB: "for developers",
+      sub: "Content, data, and AI workflows — all in one console. Klozon puts developer experience first, from the very first line of code.",
+      primary: "Start for Free",
+      secondary: "Book a Demo",
+    };
+
+const logos = ["Vercel", "Stripe", "Linear", "Supabase", "Raycast", "Resend", "Tailwind", "Turso"];
+
+const sections = {
+  integrate: isZh
+    ? { heading: "今晚即可接入", sub: "类型安全的 SDK 与 REST API，三分钟把 Klozon 接进你的应用。" }
+    : { heading: "Integrate tonight", sub: "Type-safe SDKs and a REST API that plug Klozon into your app in three minutes." },
+  dx: isZh
+    ? { heading: "一流的开发者体验", sub: "可预测的错误、实时日志、本地优先的调试工具——每个细节都为交付速度而设计。" }
+    : { heading: "First-class developer experience", sub: "Predictable errors, live logs, and local-first tooling — every detail designed for shipping speed." },
+  control: isZh
+    ? { heading: "一切尽在你的掌控", sub: "从内容模型到访问权限，从发布流水线到审计日志——一个面板，完整可见。" }
+    : { heading: "Everything in your control", sub: "From content models to access policies, pipelines to audit logs — one panel, full visibility." },
+  theme: isZh
+    ? { heading: "一个主题系统，两种模式", sub: "内置深色与浅色令牌，一键切换、无闪烁渲染，尊重访客的系统偏好与手动选择。" }
+    : { heading: "One design system, two modes", sub: "Dark and light tokens built in — flicker-free switching that respects system preference and manual choice." },
+  pricing: isZh ? "透明定价" : "Simple pricing",
+  changelog: isZh ? "最新动态" : "Latest releases",
+  faq: isZh ? "常见问题" : "Frequently asked questions",
+  final: isZh
+    ? { titleA: "平台焕然一新。", titleB: "现已可用。", cta: "免费开始" }
+    : { titleA: "The platform, reimagined.", titleB: "Available today.", cta: "Start for Free" },
+};
+
+const codeSample = [
+  'import { Klozon } from "@klozon-ai/core";',
+  "",
+  'const klozon = new Klozon({ site: "default" });',
+  "",
+  'const page = await klozon.publish("page", {',
+  '  slug: "launch",',
+  `  title: "${isZh ? "为开发者打造" : "Built for developers"}",`,
+  "});",
+].join("\n");
+
+const metrics = [
+  { label: isZh ? "正常运行时间" : "Uptime", value: "99.99%" },
+  { label: isZh ? "API 延迟 (p95)" : "API latency (p95)", value: "38ms" },
+  { label: isZh ? "边缘节点" : "Edge regions", value: "24" },
+];
+
+const testimonial = isZh
+  ? { quote: "Klozon 把我们从拼装内部工具中解放出来。内容、权限与发布流水线开箱即用，团队当天就上线了。", name: "林一帆", role: "联合创始人，Northwind Labs" }
+  : { quote: "Klozon freed us from stitching together internal tools. Content, permissions, and pipelines worked out of the box — we shipped the same day.", name: "Yifan Lin", role: "Co-founder, Northwind Labs" };
+
+const dxPoints = isZh
+  ? [
+      { title: "类型安全 SDK", body: "从 Schema 自动生成 TypeScript 类型，编辑器内完成全部探索。" },
+      { title: "可预测的错误", body: "结构化错误码与请求 ID，每一次失败都能直接定位。" },
+      { title: "实时日志", body: "请求、发布与 Agent 事件实时流入控制台，无需刷新。" },
+      { title: "本地优先调试", body: "`klz dev` 一条命令同时启动 API、前端与内容热更新。" },
+    ]
+  : [
+      { title: "Type-safe SDK", body: "TypeScript types generated from your schema — explore everything in the editor." },
+      { title: "Predictable errors", body: "Structured error codes and request IDs make every failure traceable." },
+      { title: "Live logs", body: "Requests, publishes, and agent events stream into the console in real time." },
+      { title: "Local-first tooling", body: "One `klz dev` command boots the API, frontend, and content hot-reload." },
+    ];
+---
+
+<BaseLayout
+  title={home?.seoTitle || siteConfig.seoDefaultTitle || brand}
+  description={home?.seoDescription || siteConfig.seoDefaultDescription}
+  canonical={`${siteUrl}${localizePath("/", locale)}`}
+  siteConfig={siteConfig}
+>
+  <!-- Hero: oversized serif display, centered narrow column -->
+  <section class="hero">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="container">
+      <h1 class="hero-title">
+        <span class="hero-line">{hero.titleA}</span>
+        <span class="hero-line hero-line-accent">{hero.titleB}</span>
+      </h1>
+      <p class="hero-sub">{home?.summary || hero.sub}</p>
+      <div class="hero-actions">
+        <a class="button button-primary" href={localizePath("/pricing", locale)}>
+          {hero.primary}
+          <ArrowUpRight size={16} stroke-width={1.75} aria-hidden="true" />
+        </a>
+        {capabilities.leadForm && (
+          <a class="button button-quiet" href={localizePath("/contact", locale)}>{hero.secondary}</a>
+        )}
+      </div>
+      {latestRelease?.versionTag && (
+        <a
+          class="hero-release"
+          href={localizePath(hasLiveChangelogs ? `/changelog/${latestRelease.slug}.html` : "/changelog", locale)}
+        >
+          <span class="hero-release-dot" aria-hidden="true"></span>
+          {latestRelease.versionTag} — {latestRelease.title}
+        </a>
+      )}
+    </div>
+  </section>
+
+  <!-- Logo cloud -->
+  <section class="logos">
+    <div class="container">
+      <p class="logos-label">{t.trustedBy}</p>
+      <div class="logos-row">
+        {logos.map((logo) => <span class="logo-item">{logo}</span>)}
+      </div>
+    </div>
+  </section>
+
+  <!-- Integrate tonight: statement + code window -->
+  <section class="section">
+    <div class="container container-narrow">
+      <div class="section-head">
+        <h2 class="section-title">{sections.integrate.heading}</h2>
+        <p class="section-sub">{sections.integrate.sub}</p>
+      </div>
+      <div class="code-window">
+        <div class="code-window-bar">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="code-window-title">publish.ts</span>
+        </div>
+        <pre class="code-window-body"><code set:text={codeSample} /></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- First-class DX: 2x2 grid -->
+  <section class="section">
+    <div class="container container-narrow">
+      <div class="section-head section-head-left">
+        <h2 class="section-title">{sections.dx.heading}</h2>
+        <p class="section-sub">{sections.dx.sub}</p>
+      </div>
+      <div class="dx-grid">
+        {dxPoints.map((point, index) => (
+          <div class="dx-card">
+            <span class="dx-index">{String(index + 1).padStart(2, "0")}</span>
+            <h3 class="dx-title">{point.title}</h3>
+            <p class="dx-body">{point.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Features (CMS-driven) -->
+  {features.length > 0 && (
+    <section class="section">
+      <div class="container container-narrow">
+        <div class="section-head section-head-left">
+          <h2 class="section-title">{t.footerFeatures}</h2>
+          <a class="section-link" href={localizePath("/features", locale)}>
+            {t.viewAll} <ArrowUpRight size={14} stroke-width={1.75} aria-hidden="true" />
+          </a>
+        </div>
+        <div class="feature-list">
+          {features.map((feature) => (
+            <div class="feature-row">
+              <div class="feature-row-main">
+                <h3 class="feature-row-title">{feature.title}</h3>
+                {feature.summary && <p class="feature-row-summary">{feature.summary}</p>}
+              </div>
+              {feature.category && <span class="feature-row-tag">{feature.category}</span>}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Control plane: centered statement + console mock -->
+  <section class="section">
+    <div class="container container-narrow">
+      <div class="section-head">
+        <h2 class="section-title">{sections.control.heading}</h2>
+        <p class="section-sub">{sections.control.sub}</p>
+      </div>
+      <div class="console-mock">
+        <div class="code-window-bar">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="code-window-title">console.klozon.dev</span>
+          <span class="console-status">
+            <span class="console-status-dot" aria-hidden="true"></span>{t.statusOperational}
+          </span>
+        </div>
+        <div class="console-metrics">
+          {metrics.map((metric) => (
+            <div class="console-metric">
+              <p class="console-metric-label">{metric.label}</p>
+              <p class="console-metric-value">{metric.value}</p>
+            </div>
+          ))}
+        </div>
+        <div class="console-bars" aria-hidden="true">
+          {[35, 52, 44, 68, 58, 80, 72, 92, 64, 88, 76, 96, 60, 84, 70, 90].map((h) => (
+            <span class="console-bar" style={`height:${h * 0.55}px`}></span>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dark / light theme showcase -->
+  <section class="section">
+    <div class="container container-narrow">
+      <div class="theme-split">
+        <div class="section-head section-head-left">
+          <h2 class="section-title">{sections.theme.heading}</h2>
+          <p class="section-sub">{sections.theme.sub}</p>
+        </div>
+        <div class="theme-duo">
+          <div class="theme-pane theme-pane-dark">
+            <span class="theme-pane-label">Dark</span>
+            <p class="theme-pane-brand">Klozon</p>
+            <div class="theme-pane-line"></div>
+            <div class="theme-pane-line theme-pane-line-short"></div>
+          </div>
+          <div class="theme-pane theme-pane-light">
+            <span class="theme-pane-label">Light</span>
+            <p class="theme-pane-brand">Klozon</p>
+            <div class="theme-pane-line"></div>
+            <div class="theme-pane-line theme-pane-line-short"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  {plans.length > 0 && (
+    <section class="section">
+      <div class="container container-narrow">
+        <div class="section-head section-head-left">
+          <h2 class="section-title">{sections.pricing}</h2>
+          <a class="section-link" href={localizePath("/pricing", locale)}>
+            {t.fullComparison} <ArrowUpRight size={14} stroke-width={1.75} aria-hidden="true" />
+          </a>
+        </div>
+        <div class="pricing-grid">
+          {plans.map((plan: PricingPlan) => (
+            <article class:list={["pricing-card", plan.highlighted && "pricing-card-highlight"]}>
+              <div class="pricing-card-head">
+                <h3 class="pricing-card-name">{plan.title}</h3>
+                {plan.highlighted && <span class="pricing-card-badge">{t.recommended}</span>}
+              </div>
+              <p class="pricing-card-price">
+                {plan.billingCycle === "custom"
+                  ? t.customQuote
+                  : `${plan.currency || "USD"} ${plan.price ?? 0}/${plan.billingCycle === "yearly" ? t.billingYearly : t.billingMonthly}`}
+              </p>
+              {plan.summary && <p class="pricing-card-summary">{plan.summary}</p>}
+              {Array.isArray(plan.features) && plan.features.length > 0 && (
+                <ul class="pricing-card-features">
+                  {plan.features.slice(0, 4).map((feat) => <li>{feat}</li>)}
+                </ul>
+              )}
+              <a
+                class:list={["button", "pricing-card-cta", plan.highlighted ? "button-primary" : "button-quiet"]}
+                href={localizePath(plan.ctaHref || "/contact", locale)}
+              >
+                {plan.ctaLabel || t.inquireNow}
+              </a>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Testimonial -->
+  <section class="section" aria-label={t.testimonialAria}>
+    <div class="container container-narrow">
+      <div class="testimonial">
+        <svg aria-hidden="true" viewBox="0 0 40 40" class="testimonial-mark">
+          <path d="M6 6h10v10L27 5h10L23 21l14 14H25L16 26v10H6z" fill="currentColor" />
+        </svg>
+        <blockquote class="testimonial-quote">
+          <p>“{testimonial.quote}”</p>
+        </blockquote>
+        <div class="testimonial-author">
+          <span class="testimonial-avatar">{testimonial.name.charAt(0)}</span>
+          <div>
+            <p class="testimonial-name">{testimonial.name}</p>
+            <p class="testimonial-role">{testimonial.role}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Changelog -->
+  {changelogs.length > 0 && (
+    <section class="section">
+      <div class="container container-narrow">
+        <div class="section-head section-head-left">
+          <h2 class="section-title">{sections.changelog}</h2>
+          <a class="section-link" href={localizePath("/changelog", locale)}>
+            {t.viewAll} <ArrowUpRight size={14} stroke-width={1.75} aria-hidden="true" />
+          </a>
+        </div>
+        <div class="changelog-list">
+          {changelogs.map((entry: ChangelogEntry) => (
+            <a
+              class="changelog-row"
+              href={localizePath(hasLiveChangelogs ? `/changelog/${entry.slug}.html` : "/changelog", locale)}
+            >
+              <div class="changelog-row-main">
+                <div class="changelog-row-tags">
+                  {entry.versionTag && <span class="changelog-tag">{entry.versionTag}</span>}
+                  {entry.releaseType && <span class="changelog-tag changelog-tag-muted">{entry.releaseType}</span>}
+                </div>
+                <h3 class="changelog-row-title">{entry.title}</h3>
+                {entry.summary && <p class="changelog-row-summary">{entry.summary}</p>}
+              </div>
+              <ArrowUpRight size={16} stroke-width={1.75} aria-hidden="true" class="changelog-row-icon" />
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- FAQ -->
+  {faqs.length > 0 && (
+    <section class="section">
+      <div class="container container-narrow">
+        <div class="section-head section-head-left">
+          <h2 class="section-title">{sections.faq}</h2>
+        </div>
+        <div class="faq-list">
+          {faqs.map((item: FaqItem) => (
+            <details class="faq-item">
+              <summary class="faq-question">
+                <span>{item.title}</span>
+                <Plus size={17} stroke-width={1.75} aria-hidden="true" class="faq-icon" />
+              </summary>
+              <p class="faq-answer">{item.answer}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Final CTA: oversized statement -->
+  {capabilities.leadForm && (
+    <section class="final-cta">
+      <div class="container">
+        <h2 class="final-title">
+          <span class="hero-line">{sections.final.titleA}</span>
+          <span class="hero-line hero-line-accent">{sections.final.titleB}</span>
+        </h2>
+        <a class="button button-primary final-button" href={localizePath("/contact", locale)}>
+          {sections.final.cta}
+          <ArrowUpRight size={16} stroke-width={1.75} aria-hidden="true" />
+        </a>
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .container-narrow {
+    width: min(880px, calc(100% - clamp(2rem, 6vw, 5rem)));
+  }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(6rem, 14vh, 10rem) 0 clamp(4rem, 8vh, 6rem);
+    text-align: center;
+  }
+  .hero-glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(
+      ellipse 55% 40% at 50% 0%,
+      color-mix(in srgb, var(--accent) 20%, transparent),
+      transparent 70%
+    );
+  }
+  .hero .container { position: relative; }
+  .hero-title,
+  .final-title {
+    margin: 0;
+    font-family: Georgia, "Songti SC", "Noto Serif SC", "STSong", "Times New Roman", serif;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.02;
+    font-size: clamp(3rem, 8.5vw, 6.5rem);
+    text-wrap: balance;
+    color: var(--ink);
+  }
+  .hero-line { display: block; }
+  .hero-line-accent { color: var(--muted); }
+  .hero-sub {
+    margin: 1.75rem auto 0;
+    max-width: 34rem;
+    font-size: 1rem;
+    line-height: 1.75;
+    color: var(--muted);
+  }
+  .hero-actions {
+    margin-top: 2.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.875rem;
+  }
+  .hero-release {
+    margin-top: 2.5rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+    padding: 0.4rem 0.9rem;
+    border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+    border-radius: 999px;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .hero-release:hover { color: var(--ink); border-color: var(--border-strong); }
+  .hero-release-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--accent);
+  }
+
+  /* ---------- Logo cloud ---------- */
+  .logos {
+    padding: 2.5rem 0 3rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+  }
+  .logos-label {
+    margin: 0;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .logos-row {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem 2.75rem;
+  }
+  .logo-item {
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: color-mix(in srgb, var(--muted) 80%, transparent);
+    transition: color 0.15s;
+  }
+  .logo-item:hover { color: var(--ink); }
+
+  /* ---------- Sections ---------- */
+  .section {
+    padding: clamp(5rem, 12vh, 8.5rem) 0;
+    border-top: 1px solid color-mix(in srgb, var(--line) 45%, transparent);
+  }
+  .section-head { text-align: center; margin-bottom: 3rem; }
+  .section-head-left { text-align: left; margin-bottom: 2.5rem; }
+  .section-title {
+    margin: 0;
+    font-size: clamp(1.9rem, 4.5vw, 3rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    text-wrap: balance;
+    color: var(--ink);
+  }
+  .section-sub {
+    margin: 1rem auto 0;
+    max-width: 32rem;
+    font-size: 0.95rem;
+    line-height: 1.75;
+    color: var(--muted);
+  }
+  .section-head-left .section-sub { margin-inline: 0; }
+  .section-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 1.25rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--ink);
+    border-bottom: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+    padding-bottom: 2px;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .section-link:hover { color: var(--accent-strong); border-color: var(--accent); }
+
+  /* ---------- Code window ---------- */
+  .code-window {
+    overflow: hidden;
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+    background: color-mix(in srgb, var(--surface-card) 92%, transparent);
+    box-shadow: 0 24px 70px -28px var(--shadow-overlay);
+  }
+  .code-window-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 11px 16px;
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  }
+  .code-window-bar .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--muted) 40%, transparent);
+  }
+  .code-window-title {
+    margin-left: 10px;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+  .code-window-body {
+    margin: 0;
+    padding: 1.4rem 1.6rem;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    line-height: 1.8;
+    color: var(--ink);
+    overflow-x: auto;
+  }
+
+  /* ---------- DX grid ---------- */
+  .dx-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: color-mix(in srgb, var(--line) 70%, transparent);
+    border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .dx-card {
+    background: var(--paper);
+    padding: 1.75rem;
+    transition: background 0.15s;
+  }
+  .dx-card:hover { background: var(--surface-subtle); }
+  .dx-index {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--accent-strong);
+  }
+  .dx-title {
+    margin: 0.75rem 0 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .dx-body {
+    margin: 0.5rem 0 0;
+    font-size: 0.85rem;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+
+  /* ---------- Feature rows ---------- */
+  .feature-list {
+    border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  }
+  .feature-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.5rem 0.25rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  }
+  .feature-row-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .feature-row-summary {
+    margin: 0.4rem 0 0;
+    max-width: 34rem;
+    font-size: 0.85rem;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+  .feature-row-tag {
+    flex-shrink: 0;
+    margin-top: 0.2rem;
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent-strong);
+  }
+
+  /* ---------- Console mock ---------- */
+  .console-mock {
+    overflow: hidden;
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+    background: var(--surface-card);
+    box-shadow: 0 24px 70px -28px var(--shadow-overlay);
+  }
+  .console-status {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    color: var(--success);
+  }
+  .console-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--success);
+  }
+  .console-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: color-mix(in srgb, var(--line) 60%, transparent);
+  }
+  .console-metric {
+    background: var(--surface-card);
+    padding: 1.4rem 1.6rem;
+  }
+  .console-metric-label {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .console-metric-value {
+    margin: 0.5rem 0 0;
+    font-family: var(--mono);
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .console-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    padding: 1.4rem 1.6rem;
+    border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+  }
+  .console-bar {
+    flex: 1;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--accent) 42%, transparent);
+  }
+
+  /* ---------- Theme duo ---------- */
+  .theme-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 3.5rem;
+  }
+  .theme-duo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    overflow: hidden;
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+    box-shadow: 0 24px 70px -28px var(--shadow-overlay);
+  }
+  .theme-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 1.6rem;
+    min-height: 190px;
+  }
+  .theme-pane-dark { background: #0a0a0c; }
+  .theme-pane-light { background: #fafafa; }
+  .theme-pane-label {
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .theme-pane-dark .theme-pane-label { color: #a1a1aa; }
+  .theme-pane-light .theme-pane-label { color: #52525b; }
+  .theme-pane-brand {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .theme-pane-dark .theme-pane-brand { color: #f4f4f5; }
+  .theme-pane-light .theme-pane-brand { color: #18181b; }
+  .theme-pane-line { height: 6px; border-radius: 999px; width: 78%; }
+  .theme-pane-dark .theme-pane-line { background: #26262b; }
+  .theme-pane-light .theme-pane-line { background: #e4e4e7; }
+  .theme-pane-line-short { width: 52%; }
+  .theme-pane-dark .theme-pane-line-short { background: #241d47; }
+  .theme-pane-light .theme-pane-line-short { background: #ece9fd; }
+
+  /* ---------- Pricing ---------- */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1.25rem;
+  }
+  .pricing-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.75rem;
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+    background: var(--surface-card);
+    transition: transform 0.15s, border-color 0.15s;
+  }
+  .pricing-card:hover { transform: translateY(-2px); border-color: var(--border-strong); }
+  .pricing-card-highlight {
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  .pricing-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .pricing-card-name {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .pricing-card-badge {
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+  }
+  .pricing-card-price {
+    margin: 0.75rem 0 0;
+    font-family: var(--mono);
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .pricing-card-summary {
+    margin: 0.6rem 0 0;
+    font-size: 0.83rem;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+  .pricing-card-features {
+    margin: 1.25rem 0 0;
+    padding: 1.25rem 0 0;
+    list-style: none;
+    border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    font-size: 0.83rem;
+    color: color-mix(in srgb, var(--ink) 88%, transparent);
+  }
+  .pricing-card-features li::before {
+    content: "—";
+    margin-right: 0.5rem;
+    color: var(--accent-strong);
+  }
+  .pricing-card-cta { margin-top: auto; width: 100%; margin-top: 1.5rem; }
+
+  /* ---------- Testimonial ---------- */
+  .testimonial { text-align: center; }
+  .testimonial-mark {
+    width: 30px;
+    height: 30px;
+    color: var(--accent);
+    margin: 0 auto;
+  }
+  .testimonial-quote {
+    margin: 2rem auto 0;
+    max-width: 40rem;
+  }
+  .testimonial-quote p {
+    margin: 0;
+    font-size: clamp(1.35rem, 3vw, 1.9rem);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1.35;
+    text-wrap: balance;
+    color: var(--ink);
+  }
+  .testimonial-author {
+    margin-top: 2rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-align: left;
+  }
+  .testimonial-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .testimonial-name { margin: 0; font-size: 0.85rem; font-weight: 600; color: var(--ink); }
+  .testimonial-role { margin: 0; font-size: 0.75rem; color: var(--muted); }
+
+  /* ---------- Changelog ---------- */
+  .changelog-list {
+    border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  }
+  .changelog-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.5rem 0.25rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+    transition: background 0.15s;
+  }
+  .changelog-row:hover { background: var(--surface-subtle); }
+  .changelog-row-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.6rem;
+  }
+  .changelog-tag {
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+  }
+  .changelog-tag-muted { background: var(--surface-subtle); color: var(--muted); }
+  .changelog-row-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .changelog-row-summary {
+    margin: 0.4rem 0 0;
+    max-width: 34rem;
+    font-size: 0.85rem;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+  .changelog-row-icon {
+    flex-shrink: 0;
+    margin-top: 0.3rem;
+    color: var(--muted);
+    transition: color 0.15s, transform 0.15s;
+  }
+  .changelog-row:hover .changelog-row-icon {
+    color: var(--accent-strong);
+    transform: translate(2px, -2px);
+  }
+
+  /* ---------- FAQ ---------- */
+  .faq-list {
+    border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  }
+  .faq-item {
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+    padding: 1.35rem 0.25rem;
+  }
+  .faq-question {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    cursor: pointer;
+    list-style: none;
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .faq-question::-webkit-details-marker { display: none; }
+  .faq-icon {
+    flex-shrink: 0;
+    color: var(--accent-strong);
+    transition: transform 0.2s;
+  }
+  .faq-item[open] .faq-icon { transform: rotate(45deg); }
+  .faq-answer {
+    margin: 0.85rem 0 0;
+    max-width: 40rem;
+    font-size: 0.87rem;
+    line-height: 1.75;
+    color: var(--muted);
+  }
+
+  /* ---------- Final CTA ---------- */
+  .final-cta {
+    padding: clamp(7rem, 18vh, 12rem) 0;
+    text-align: center;
+    border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+  }
+  .final-button { margin-top: 2.5rem; }
+
+  /* ---------- Quiet button ---------- */
+  .button-quiet {
+    border-color: color-mix(in srgb, var(--line) 90%, transparent);
+    color: var(--ink);
+  }
+  .button-quiet:hover {
+    background: var(--surface-subtle);
+    border-color: var(--border-strong);
+  }
+
+  @media (max-width: 720px) {
+    .dx-grid,
+    .theme-split { grid-template-columns: 1fr; }
+    .console-metrics { grid-template-columns: 1fr; }
+    .feature-row { flex-direction: column; gap: 0.5rem; }
+  }
+</style>

@@ -1,0 +1,159 @@
+---
+import type { SiteConfig } from "../klozon-types";
+import { ArrowUpRight } from "@lucide/astro";
+import { getLocale, getMessages, localizePath } from "../lib/i18n";
+import { getBrandName } from "../lib/klozon";
+
+interface Props {
+  siteConfig: SiteConfig;
+  product?: string;
+  submitted?: boolean;
+  failed?: boolean;
+}
+
+const { siteConfig, product = "", submitted = false, failed = false } = Astro.props;
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
+const successMessage = t.formSuccess(getBrandName(siteConfig));
+const inputClass =
+  "min-h-11 w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 text-base text-ink placeholder:text-muted/65 transition-colors duration-150 focus:border-accent focus:outline-none user-invalid:border-error";
+---
+
+<form
+  id="lead-form"
+  class="rounded-2xl border border-line/85 bg-card p-6 shadow-xs sm:p-8 md:p-10"
+  aria-labelledby="lead-form-title"
+  action="/api/inquiry"
+  method="post"
+  data-success-message={successMessage}
+  data-success-fallback={t.formSuccessFallback}
+  data-submitting-label={t.formSubmitting}
+  data-submit-label={t.formSubmit}
+  data-network-error={t.formNetworkError}
+  data-submit-failed={t.formSubmitFailed}
+>
+  <input type="hidden" name="locale" value={locale} />
+  <h2 id="lead-form-title" class="m-0 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{t.formTitle}</h2>
+  <p class="mt-2 mb-7 text-sm leading-relaxed text-muted">{t.formIntro}</p>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div class="flex flex-col gap-1.5">
+      <label class="text-xs font-medium text-ink/90" for="lead-name">
+        {t.formName} <span class="text-error" aria-hidden="true">*</span>
+      </label>
+      <input class={inputClass} id="lead-name" name="name" autocomplete="name" maxlength="100" required />
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <label class="text-xs font-medium text-ink/90" for="lead-company">
+        {t.formCompany} <span class="text-error" aria-hidden="true">*</span>
+      </label>
+      <input class={inputClass} id="lead-company" name="company" autocomplete="organization" maxlength="200" required />
+    </div>
+  </div>
+
+  <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div class="flex flex-col gap-1.5">
+      <label class="text-xs font-medium text-ink/90" for="lead-email">
+        {t.formEmail} <span class="text-error" aria-hidden="true">*</span>
+      </label>
+      <input
+        class={inputClass}
+        id="lead-email"
+        type="email"
+        name="email"
+        autocomplete="email"
+        autocorrect="off"
+        autocapitalize="none"
+        spellcheck="false"
+        required
+      />
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <label class="text-xs font-medium text-ink/90" for="lead-phone">{t.formPhone}</label>
+      <input class={inputClass} id="lead-phone" type="tel" name="phone" autocomplete="tel" maxlength="50" />
+    </div>
+  </div>
+
+  <div class="mt-4 flex flex-col gap-1.5">
+    <label class="text-xs font-medium text-ink/90" for="lead-product">{t.formProduct}</label>
+    <input class={inputClass} id="lead-product" name="product" value={product} maxlength="200" />
+  </div>
+
+  <div class="mt-4 flex flex-col gap-1.5">
+    <label class="text-xs font-medium text-ink/90" for="lead-message">
+      {t.formMessage} <span class="text-error" aria-hidden="true">*</span>
+    </label>
+    <textarea
+      class={`${inputClass} min-h-32 resize-y`}
+      id="lead-message"
+      name="message"
+      rows="5"
+      minlength="5"
+      maxlength="4000"
+      required
+      placeholder={t.formMessagePlaceholder}
+    ></textarea>
+  </div>
+
+  <div class="sr-only" aria-hidden="true">
+    <label for="lead-website">{t.formHoneypot}</label>
+    <input id="lead-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <button class="button button-primary mt-6 w-full sm:w-auto disabled:cursor-wait disabled:opacity-60" type="submit">
+    <span data-label>{t.formSubmit}</span>
+    <ArrowUpRight size={16} stroke-width={1.75} aria-hidden="true" />
+  </button>
+
+  <p
+    id="form-status"
+    class:list={[
+      "mt-4 min-h-5 text-sm font-medium",
+      submitted && "text-success",
+      failed && "text-error",
+    ]}
+    role="status"
+    aria-live="polite"
+  >
+    {submitted ? successMessage : failed ? t.formIncomplete : ""}
+  </p>
+
+  <p class="mt-3 mb-0 text-xs text-muted">
+    {t.formPrivacyPrefix}<a class="underline underline-offset-2 hover:text-ink" href={localizePath("/privacy", locale)}>{t.formPrivacyLink}</a>{t.formPrivacySuffix}
+  </p>
+</form>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("#lead-form");
+  const status = document.querySelector<HTMLParagraphElement>("#form-status");
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!form.reportValidity() || !status) return;
+    const button = form.querySelector<HTMLButtonElement>("button[type=submit]");
+    const label = button?.querySelector<HTMLSpanElement>("[data-label]");
+    const values = new FormData(form);
+    if (values.get("website")) return;
+    const payload = Object.fromEntries([...values.entries()].filter(([key, value]) => key !== "website" && value !== ""));
+    if (button) button.disabled = true;
+    if (label) label.textContent = form.dataset.submittingLabel ?? "Submitting…";
+    status.textContent = "";
+    try {
+      const response = await fetch(form.action, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
+        body: new URLSearchParams(Object.fromEntries(Object.entries(payload).map(([key, value]) => [key, String(value)]))),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.ok) throw new Error(result.error?.message || form.dataset.submitFailed || "Submission failed");
+      form.reset();
+      status.textContent = form.dataset.successMessage ?? form.dataset.successFallback ?? "Submitted";
+      status.className = "mt-4 min-h-5 text-sm font-medium text-success";
+    } catch {
+      status.textContent = form.dataset.networkError ?? "Unable to submit right now.";
+      status.className = "mt-4 min-h-5 text-sm font-medium text-error";
+    } finally {
+      if (button) button.disabled = false;
+      if (label) label.textContent = form.dataset.submitLabel ?? "Submit";
+    }
+  });
+</script>

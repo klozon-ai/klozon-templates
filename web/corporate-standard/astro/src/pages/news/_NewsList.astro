@@ -1,0 +1,107 @@
+---
+import { ArrowUpRight } from "@lucide/astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ContactCta from "../../components/ContactCta.astro";
+import Pagination from "../../components/Pagination.astro";
+import { fetchSiteConfig, getBrandName, getKlozonClient, getMediaUrl, getSiteUrl } from "../../lib/klozon";
+import { formatDate, getLocale, getMessages, localizeList, localizePath } from "../../lib/i18n";
+
+interface Props {
+  requestedPage: number | null;
+}
+
+const { requestedPage } = Astro.props;
+const pageSize = 4;
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
+if (requestedPage === null) Astro.response.status = 404;
+const [siteConfig, articles] = await Promise.all([
+  fetchSiteConfig(locale),
+  requestedPage === null
+    ? Promise.resolve(null)
+    : getKlozonClient().list("news", { fields: ["slug", "title", "summary", "category", "coverImage", "published_at", "i18n"], page: requestedPage, pageSize, sort: "-published_at", fallback: [] }),
+]);
+const localizedArticles = articles ? localizeList(articles.data, locale) : [];
+const brandName = getBrandName(siteConfig);
+const pagination = articles?.meta?.pagination ?? { page: 1, pageSize, total: 0, pageCount: 0 };
+const isOutOfRange = requestedPage === null || (pagination.pageCount > 0 && pagination.page > pagination.pageCount);
+if (isOutOfRange) Astro.response.status = 404;
+const pageSuffix = pagination.page > 1 ? t.pageSuffix(pagination.page) : "";
+---
+
+<BaseLayout
+  title={`${t.newsInsights}${pageSuffix} | ${brandName}`}
+  description={t.newsDescription(brandName)}
+  canonical={`${getSiteUrl(Astro.url)}${localizePath(pagination.page > 1 ? `/news/${pagination.page}` : "/news", locale)}`}
+  siteConfig={siteConfig}
+>
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">NEWS & INSIGHTS</p>
+      <h1>{t.newsHeading}</h1>
+      <p>{t.newsIntro}</p>
+    </div>
+  </section>
+
+  <section class="py-16 md:py-24">
+    <div class="container">
+      {isOutOfRange ? (
+        <div class="max-w-xl py-10">
+          <h2 class="mt-0 mb-3 text-2xl font-semibold text-ink">{t.pageNotFoundTitle}</h2>
+          <p class="mt-0 mb-7 text-sm text-muted">{t.newsOutOfRange}</p>
+          <a class="button button-primary" href={localizePath("/news", locale)}>
+            {t.backToNews} <ArrowUpRight size={16} stroke-width={1.75} aria-hidden="true" />
+          </a>
+        </div>
+      ) : (
+        <>
+          {localizedArticles.length > 0 ? (
+            <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
+              {localizedArticles.map((article, index) => (
+                <article class="group relative flex flex-col overflow-hidden rounded-2xl border border-line/85 bg-card transition-all duration-200 hover:border-line-strong/70 hover:shadow-md focus-within:ring-2 focus-within:ring-accent focus-within:ring-offset-2">
+                  {article.coverImage && (
+                    <div class="relative aspect-16/10 overflow-hidden bg-media">
+                      <img
+                        class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                        src={getMediaUrl(article.coverImage)}
+                        alt=""
+                        width="800"
+                        height="600"
+                        loading={index === 0 && pagination.page === 1 ? "eager" : "lazy"}
+                        fetchpriority={index === 0 && pagination.page === 1 ? "high" : undefined}
+                      />
+                      {article.category && (
+                        <span class="absolute top-3.5 left-3.5 rounded-full bg-paper/90 px-3 py-1 font-mono text-[0.7rem] font-medium text-ink backdrop-blur-xs">
+                          {article.category}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                  <div class="flex flex-1 flex-col p-6">
+                    <p class="mt-0 mb-2 font-mono text-xs text-muted">
+                      {article.published_at ? formatDate(article.published_at, locale, "short") : "LATEST NEWS"}
+                    </p>
+                    <h2 class="mt-0 mb-3 text-xl font-semibold tracking-tight leading-snug text-ink transition-colors group-hover:text-accent-strong">
+                      <a class="after:absolute after:inset-0 focus-visible:outline-none" href={localizePath(`/news/${article.slug}.html`, locale)}>
+                        {article.title}
+                      </a>
+                    </h2>
+                    <p class="mt-0 mb-6 flex-1 text-sm leading-relaxed text-muted">{article.summary}</p>
+                    <footer class="mt-auto flex items-center justify-between border-t border-line/70 pt-4 text-xs font-semibold text-ink">
+                      <span>{t.readMore}</span>
+                      <ArrowUpRight size={15} stroke-width={1.75} aria-hidden="true" />
+                    </footer>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <p class="empty-state">{t.emptyNews}</p>
+          )}
+          <Pagination basePath="/news" pagination={pagination} label={t.newsPaginationLabel} />
+        </>
+      )}
+    </div>
+  </section>
+  <ContactCta siteConfig={siteConfig} />
+</BaseLayout>

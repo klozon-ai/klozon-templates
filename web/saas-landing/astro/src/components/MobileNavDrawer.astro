@@ -1,0 +1,138 @@
+---
+import type { SiteConfig } from "../klozon-types";
+import { ArrowUpRight, X } from "@lucide/astro";
+import Brand from "./Brand.astro";
+import LanguageSwitcher from "./LanguageSwitcher.astro";
+import { getMessages, type Locale } from "../lib/i18n";
+import { getBrandName } from "../lib/klozon";
+
+export interface MobileNavItem {
+  label: string;
+  href: string;
+  active?: boolean;
+  testId?: string;
+}
+
+interface Props {
+  siteConfig: SiteConfig;
+  locale: Locale;
+  items: MobileNavItem[];
+  ctaLabel?: string;
+  ctaHref?: string;
+}
+
+const { siteConfig, locale, items, ctaLabel, ctaHref } = Astro.props;
+const t = getMessages(locale);
+const brandName = getBrandName(siteConfig);
+---
+
+<div
+  id="mobile-nav-drawer"
+  class="mobile-drawer fixed inset-0 z-50 flex flex-col bg-paper/98 text-ink backdrop-blur-xl"
+  role="dialog"
+  aria-modal="true"
+  aria-label={t.mainNavLabel}
+  aria-hidden="true"
+  data-open="false"
+>
+  <div class="border-b border-line/80">
+    <div class="container flex h-[72px] items-center justify-between gap-3">
+      <div class="min-w-0 flex-1">
+        <Brand siteConfig={siteConfig} />
+      </div>
+      <div class="flex shrink-0 items-center gap-2">
+        <LanguageSwitcher locale={locale} withTestId={false} />
+        <button
+          type="button"
+          class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line/90 text-ink transition-colors duration-150 hover:bg-surface"
+          aria-label={t.menu}
+          data-mobile-nav-close
+        >
+          <X size={18} stroke-width={1.75} aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="container flex flex-1 flex-col overflow-y-auto py-6" aria-label={t.mainNavLabel}>
+    <ul class="m-0 flex list-none flex-col divide-y divide-line/70 p-0">
+      {items.map((item, idx) => (
+        <li class="drawer-item" style={`--drawer-index: ${idx}`}>
+          <a
+            href={item.href}
+            aria-current={item.active ? "page" : undefined}
+            data-testid={item.testId}
+            data-mobile-nav-link
+            class:list={[
+              "group flex items-center justify-between gap-4 py-4.5 text-2xl font-semibold tracking-tight transition-colors duration-150",
+              item.active ? "text-accent-strong" : "text-ink hover:text-accent-strong",
+            ]}
+          >
+            <span class="flex items-center gap-3">
+              {item.active && <span class="h-2 w-2 shrink-0 rounded-full bg-accent" aria-hidden="true" />}
+              <span>{item.label}</span>
+            </span>
+            <ArrowUpRight
+              size={20}
+              stroke-width={1.65}
+              aria-hidden="true"
+              class:list={[
+                "shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5",
+                item.active ? "text-accent-strong" : "text-muted/70 group-hover:text-ink",
+              ]}
+            />
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <div class="mt-auto pt-8 pb-4">
+      {ctaLabel && ctaHref && (
+        <a
+          class="button button-primary w-full justify-center py-3.5 text-base"
+          href={ctaHref}
+          data-mobile-nav-link
+        >
+          <span>{ctaLabel}</span>
+          <ArrowUpRight size={17} stroke-width={1.8} aria-hidden="true" />
+        </a>
+      )}
+      <p class="mt-5 mb-0 text-center font-mono text-[0.7rem] tracking-widest uppercase text-muted/80">
+        {brandName}
+      </p>
+    </div>
+  </nav>
+</div>
+
+<style>
+  /* Fullscreen top-down curtain drop animation */
+  .mobile-drawer {
+    transform: translateY(-100%);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 240ms ease,
+      visibility 360ms;
+  }
+  .mobile-drawer[data-open="true"] {
+    transform: translateY(0);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .mobile-drawer .drawer-item {
+    opacity: 0;
+    transform: translateY(-10px);
+    transition:
+      opacity 260ms ease,
+      transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: 0ms;
+  }
+  .mobile-drawer[data-open="true"] .drawer-item {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: calc(80ms + var(--drawer-index, 0) * 32ms);
+  }
+</style>

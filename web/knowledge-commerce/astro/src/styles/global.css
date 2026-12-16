@@ -1,0 +1,183 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+/* Semantic token aliases derived from tokens.css so style presets keep working seamlessly. */
+:root {
+  --paper: var(--color-paper);
+  --ink: var(--color-ink);
+  --muted: var(--color-muted);
+  --line: var(--color-line);
+  --accent: var(--color-accent);
+  --accent-text: var(--color-accent-text);
+  --accent-hover: var(--color-accent-hover);
+  --accent-soft: var(--color-accent-soft);
+  --accent-strong: var(--color-accent-strong);
+  --orange: var(--color-accent);
+  --mono: var(--font-mono);
+  --sans: var(--font-sans);
+  --error: var(--color-error);
+  --success: var(--color-success);
+  --surface-subtle: color-mix(in srgb, var(--ink) 3.5%, var(--paper));
+  --surface-card: color-mix(in srgb, var(--paper) 92%, #ffffff);
+  --surface-media: color-mix(in srgb, var(--ink) 10%, var(--paper));
+  --border-strong: color-mix(in srgb, var(--ink) 38%, var(--paper));
+  --ink-overlay: color-mix(in srgb, var(--ink) 85%, transparent);
+  --shadow-overlay: color-mix(in srgb, var(--ink) 14%, transparent);
+  --accent-overlay: color-mix(in srgb, var(--accent) 30%, transparent);
+  --disabled: color-mix(in srgb, var(--muted) 65%, var(--paper));
+  /* Fixed light ink tokens for dark photography overlays (e.g. full-bleed hero banners). */
+  --on-photo: #f7f7f2;
+  --on-photo-muted: rgba(247, 247, 242, 0.78);
+  --on-photo-line: rgba(247, 247, 242, 0.18);
+  /* Legacy spacing aliases kept for backward compatibility with custom overrides. */
+  --space-xs: calc(var(--space-unit) * 1);
+  --space-sm: calc(var(--space-unit) * 2);
+  --space-md: calc(var(--space-unit) * 4);
+  --space-lg: calc(var(--space-unit) * 6);
+  --space-xl: calc(var(--space-unit) * 8);
+  --space-2xl: calc(var(--space-unit) * 12);
+  --space-3xl: calc(var(--space-unit) * 16);
+  --space-4xl: calc(var(--space-unit) * 24);
+  --radius-round: 999rem;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-strong: var(--accent-strong);
+  --color-surface: var(--surface-subtle);
+  --color-card: var(--surface-card);
+  --color-media: var(--surface-media);
+  --color-error: var(--error);
+  --color-success: var(--success);
+  --color-disabled: var(--disabled);
+  --color-on-photo: var(--on-photo);
+  --color-on-photo-muted: var(--on-photo-muted);
+  --color-on-photo-line: var(--on-photo-line);
+
+  --font-sans: var(--sans);
+  --font-mono: var(--mono);
+
+  --radius-brand-sm: var(--radius-small);
+  --radius-brand-md: var(--radius-medium);
+  --radius-brand-lg: var(--radius-large);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 7.5rem;
+  }
+
+  body {
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background: var(--accent-overlay);
+  }
+
+  :where(a, button, input, textarea):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+}
+
+@utility container {
+  width: min(1280px, calc(100% - clamp(2rem, 5vw, 5rem)));
+  max-width: none;
+  margin-inline: auto;
+}
+
+@layer components {
+  .eyebrow {
+    @apply inline-flex items-center gap-2.5 m-0 font-mono text-[0.72rem] font-medium tracking-[0.14em] uppercase text-accent-strong;
+  }
+
+  .eyebrow::before {
+    content: "";
+    @apply h-px w-6 bg-current opacity-80;
+  }
+
+  .eyebrow.light {
+    @apply text-accent-hover;
+  }
+
+  .button {
+    @apply inline-flex items-center justify-center gap-2 min-h-11 px-5 py-2.5 rounded-full border border-transparent text-sm font-medium transition-all duration-200;
+  }
+
+  .button svg {
+    @apply shrink-0;
+  }
+
+  .button-primary {
+    @apply bg-accent text-accent-text shadow-xs hover:bg-accent-hover hover:shadow-sm;
+  }
+
+  .button-outline {
+    @apply border-line-strong/70 text-ink hover:bg-ink hover:text-paper hover:border-ink;
+  }
+
+  .button-glass {
+    @apply border-on-photo/35 bg-white/5 text-on-photo backdrop-blur-xs hover:bg-white/15 hover:border-on-photo/65;
+  }
+
+  .text-link {
+    @apply inline-flex items-center gap-2 py-1 border-b border-ink/30 text-sm font-medium text-ink transition-colors duration-150 hover:border-accent hover:text-accent-strong;
+  }
+
+  .page-hero {
+    @apply pt-16 pb-12 md:pt-24 md:pb-16 border-b border-line/80;
+  }
+
+  .page-hero h1 {
+    @apply max-w-4xl mt-4 mb-5 text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight leading-[1.1] text-balance text-ink;
+  }
+
+  .page-hero p:not(.eyebrow) {
+    @apply max-w-2xl m-0 text-base md:text-lg leading-relaxed text-muted;
+  }
+
+  .prose {
+    @apply max-w-3xl text-base md:text-[1.0625rem] leading-[1.85] text-ink/90 whitespace-pre-line;
+  }
+
+  .prose p {
+    @apply mb-5 last:mb-0;
+  }
+
+  .empty-state {
+    @apply py-10 text-sm text-muted;
+  }
+
+  .visually-hidden {
+    @apply sr-only;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

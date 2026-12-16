@@ -1,0 +1,43 @@
+type: case_study
+description: Client engagement case study and measured outcome
+singleton: false
+fields:
+  slug:
+    type: string
+    required: true
+    filterable: true
+    description: URL slug for the case study
+  title:
+    type: string
+    required: true
+    description: Case study headline
+  summary:
+    type: text
+    description: Brief summary of challenge and result
+  client:
+    type: string
+    description: Client name or anonymized descriptor
+  industry:
+    type: string
+    filterable: true
+    description: Client industry sector
+  metrics:
+    type: array
+    description: Outcome metric highlights
+  coverImage:
+    type: string
+    media: true
+    description: Relative media key for cover image
+  featured:
+    type: boolean
+    filterable: true
+    description: Highlight on the home page
+  body:
+    type: text
+    description: Full narrative of challenge, approach, and outcome
+  i18n:
+    type: json
+    description: Optional locale overrides for case study content
+fieldSets:
+  card: ["id", "slug", "title", "summary", "client", "industry", "coverImage", "featured", "i18n"]
+  detail: ["id", "slug", "title", "summary", "client", "industry", "metrics", "coverImage", "featured", "body", "i18n"]

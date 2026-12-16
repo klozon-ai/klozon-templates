@@ -1,0 +1,52 @@
+---
+import type { SiteConfig } from "../klozon-types";
+import { ArrowUpRight } from "@lucide/astro";
+import { getLocale, getMessages, localizePath } from "../lib/i18n";
+import { getBrandName, getCapabilities } from "../lib/klozon";
+import Brand from "./Brand.astro";
+
+interface Props {
+  siteConfig: SiteConfig;
+}
+
+const { siteConfig } = Astro.props;
+const brandName = getBrandName(siteConfig);
+const leadFormEnabled = getCapabilities(siteConfig).leadForm;
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
+---
+
+{leadFormEnabled && (
+  <section class="border-t border-line/80 bg-surface py-16 md:py-24">
+    <div class="container">
+      <div class="bento-card bento-dot-grid bento-glow border-line-strong/45 p-8 sm:p-12 md:p-14">
+        <div class="grid grid-cols-1 items-end gap-10 md:grid-cols-[1.3fr_1fr] md:gap-16">
+          <div>
+            <p class="eyebrow">START A CONVERSATION</p>
+            <h2 class="mt-5 mb-0 text-3xl font-semibold tracking-tight leading-[1.12] text-ink sm:text-4xl lg:text-5xl">
+              {t.ctaTitleLines[0]}<br />{t.ctaTitleLines[1]}
+            </h2>
+          </div>
+          <div>
+            <p class="mt-0 mb-7 text-base leading-relaxed text-muted">
+              {t.ctaBodyLines[0]}<br />{t.ctaBodyLines[1]}
+            </p>
+            <a class="button button-primary group" href={localizePath("/contact", locale)}>
+              {t.contactBrand(brandName)}
+              <ArrowUpRight
+                size={16}
+                stroke-width={1.75}
+                aria-hidden="true"
+                class="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              />
+            </a>
+          </div>
+        </div>
+        <div class="mt-12 flex flex-col items-start justify-between gap-4 border-t border-line/70 pt-6 sm:flex-row sm:items-end">
+          <Brand siteConfig={siteConfig} />
+          <span class="font-mono text-[0.68rem] tracking-[0.16em] uppercase text-muted">BUILT WITH KLOZON</span>
+        </div>
+      </div>
+    </div>
+  </section>
+)}

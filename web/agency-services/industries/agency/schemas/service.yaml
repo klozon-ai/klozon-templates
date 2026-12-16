@@ -1,0 +1,36 @@
+type: service
+description: Consulting, legal, or professional service offering
+singleton: false
+fields:
+  slug:
+    type: string
+    required: true
+    filterable: true
+    description: URL slug for the service
+  title:
+    type: string
+    required: true
+    description: Service display title
+  summary:
+    type: text
+    description: Concise overview of the service
+  practiceArea:
+    type: string
+    filterable: true
+    description: Practice or department group
+  deliverables:
+    type: array
+    description: Key deliverables or engagement outputs
+  coverImage:
+    type: string
+    media: true
+    description: Relative media key for cover image
+  body:
+    type: text
+    description: Full service methodology and details
+  i18n:
+    type: json
+    description: Optional locale overrides for service content
+fieldSets:
+  card: ["id", "slug", "title", "summary", "practiceArea", "coverImage", "i18n"]
+  detail: ["id", "slug", "title", "summary", "practiceArea", "deliverables", "coverImage", "body", "i18n"]

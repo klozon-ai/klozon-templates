@@ -1,0 +1,158 @@
+---
+import { ArrowLeft, ArrowUpRight, BookOpen, CirclePlay, Clock, Lock } from "@lucide/astro";
+import ContactCta from "../../components/ContactCta.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import type { Course } from "../../klozon-types";
+import { DEFAULTS, resolveCollection } from "../../lib/defaults";
+import { getLocale, getMessages, localizeList, localizePath, localizeRecord } from "../../lib/i18n";
+import { fetchSiteConfig, formatPrice, getBrandName, getCapabilities, getKlozonClient, getSiteUrl, paragraphs } from "../../lib/klozon";
+
+const { slug } = Astro.params;
+const klz = getKlozonClient();
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
+
+const [siteConfig, courseRes] = await Promise.all([
+  fetchSiteConfig(locale),
+  klz.list("course", { fields: "@detail", filter: { slug: slug ?? "" }, pageSize: 1, fallback: [] }),
+]);
+
+const fallbackMatch = resolveCollection<Course>(localizeList([], locale), DEFAULTS.courses, locale).find((c) => c.slug === slug);
+const course: Course | undefined = courseRes.data[0] ? localizeRecord(courseRes.data[0] as unknown as Course, locale) : fallbackMatch;
+
+if (!course) {
+  return Astro.redirect(localizePath("/courses", locale));
+}
+
+const brand = getBrandName(siteConfig);
+const capabilities = getCapabilities(siteConfig);
+const chapters = Array.isArray(course.chapters) ? course.chapters : [];
+const levelMap = t.levelLabels as Record<string, string>;
+const levelLabel = course.level ? (levelMap[course.level] ?? course.level) : "";
+---
+
+<BaseLayout
+  title={`${course.title} · ${brand}`}
+  description={course.summary}
+  canonical={`${getSiteUrl(Astro.url)}${localizePath(`/courses/${course.slug}.html`, locale)}`}
+  siteConfig={siteConfig}
+>
+  <section class="border-b border-line/80 bg-surface py-14 md:py-20">
+    <div class="container">
+      <a
+        href={localizePath("/courses", locale)}
+        class="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-ink"
+      >
+        <ArrowLeft size={15} stroke-width={1.8} aria-hidden="true" />
+        <span>{t.backToCourses}</span>
+      </a>
+
+      <div class="grid grid-cols-1 gap-10 lg:grid-cols-[1.6fr_1fr] lg:items-start">
+        <div>
+          <div class="mb-3 flex flex-wrap items-center gap-2 text-xs">
+            {course.category && (
+              <span class="rounded-full bg-accent-soft px-3 py-0.5 font-medium text-accent-strong">
+                {course.category}
+              </span>
+            )}
+            {levelLabel && (
+              <span class="rounded-full border border-line/80 bg-card px-3 py-0.5 text-muted">
+                {levelLabel}
+              </span>
+            )}
+          </div>
+          <h1 class="mt-0 mb-4 text-3xl font-bold tracking-tight text-ink md:text-4xl">{course.title}</h1>
+          {course.summary && <p class="mt-0 mb-6 text-base leading-relaxed text-muted md:text-lg">{course.summary}</p>}
+          <div class="flex flex-wrap items-center gap-5 text-sm text-muted">
+            {course.instructor && <span class="font-medium text-ink">{course.instructor}</span>}
+            {course.duration && (
+              <span class="inline-flex items-center gap-1.5">
+                <Clock size={15} stroke-width={1.75} aria-hidden="true" />
+                {course.duration}
+              </span>
+            )}
+            {course.lessonCount && (
+              <span class="inline-flex items-center gap-1.5">
+                <BookOpen size={15} stroke-width={1.75} aria-hidden="true" />
+                {course.lessonCount} {t.lessonsUnit}
+              </span>
+            )}
+          </div>
+        </div>
+
+        <aside class="rounded-2xl border border-line/85 bg-card p-6 shadow-xs">
+          <div class="mb-4 flex items-baseline gap-2.5">
+            <span class="font-mono text-3xl font-bold tracking-tight text-ink">
+              {formatPrice(course.price, course.currency)}
+            </span>
+            {course.originalPrice && course.originalPrice > (course.price ?? 0) && (
+              <span class="font-mono text-sm text-muted line-through">
+                {formatPrice(course.originalPrice, course.currency)}
+              </span>
+            )}
+          </div>
+          <div class="flex flex-col gap-3">
+            <a href={localizePath("/membership", locale)} class="button button-primary w-full">
+              <span>{t.courseJoinCta}</span>
+              <ArrowUpRight size={15} stroke-width={1.8} aria-hidden="true" />
+            </a>
+            {capabilities.leadForm && (
+              <a
+                href={`${localizePath("/contact", locale)}?product=${encodeURIComponent(course.title)}`}
+                class="button button-outline w-full"
+              >
+                <span>{t.courseConsultCta}</span>
+              </a>
+            )}
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 md:py-20">
+    <div class="container grid grid-cols-1 gap-12 lg:grid-cols-[1.4fr_1fr]">
+      <div>
+        <h2 class="mt-0 mb-5 text-2xl font-semibold tracking-tight text-ink">{t.courseOverviewHeading}</h2>
+        <div class="space-y-4 text-base leading-relaxed text-ink/90">
+          {paragraphs(course.body).map((para) => (
+            <p class="m-0">{para}</p>
+          ))}
+        </div>
+      </div>
+
+      {chapters.length > 0 && (
+        <div>
+          <h2 class="mt-0 mb-5 text-2xl font-semibold tracking-tight text-ink">{t.courseSyllabusHeading}</h2>
+          <ol class="m-0 flex list-none flex-col divide-y divide-line/80 rounded-2xl border border-line/85 bg-card p-0">
+            {chapters.map((chap) => (
+              <li class="flex items-center justify-between gap-4 px-5 py-4">
+                <div class="flex items-start gap-3">
+                  {chap.free ? (
+                    <CirclePlay size={18} stroke-width={1.8} aria-hidden="true" class="mt-0.5 shrink-0 text-accent-strong" />
+                  ) : (
+                    <Lock size={17} stroke-width={1.75} aria-hidden="true" class="mt-0.5 shrink-0 text-muted" />
+                  )}
+                  <div>
+                    <div class="text-sm font-medium text-ink">{chap.title}</div>
+                    {chap.duration && <div class="mt-0.5 text-xs text-muted">{chap.duration}</div>}
+                  </div>
+                </div>
+                <span
+                  class:list={[
+                    "shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-medium",
+                    chap.free ? "bg-accent-soft text-accent-strong" : "bg-surface text-muted",
+                  ]}
+                >
+                  {chap.free ? t.freeChapterBadge : t.lockedChapterBadge}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+    </div>
+  </section>
+
+  {capabilities.leadForm && <ContactCta siteConfig={siteConfig} />}
+</BaseLayout>

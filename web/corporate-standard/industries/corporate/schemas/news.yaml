@@ -1,0 +1,43 @@
+type: news
+description: News article or press release
+singleton: false
+fields:
+  slug:
+    type: string
+    required: true
+    filterable: true
+    sortable: true
+    description: URL-safe unique article identifier within the site
+  title:
+    type: string
+    required: true
+    description: Article headline
+  summary:
+    type: text
+    description: Brief excerpt shown in news lists and search results
+  author:
+    type: string
+    filterable: true
+    description: Author display name
+  category:
+    type: string
+    filterable: true
+    description: News category slug or label
+  featured:
+    type: boolean
+    filterable: true
+    description: Whether the article is pinned or featured
+  coverImage:
+    type: string
+    media: true
+    description: Relative media key for the article cover image
+  body:
+    type: text
+    required: true
+    description: Full article body in Markdown or HTML
+  i18n:
+    type: json
+    description: Optional locale overrides for article content and category
+fieldSets:
+  card: ["id", "slug", "title", "summary", "author", "category", "coverImage", "published_at", "i18n"]
+  detail: ["id", "slug", "title", "summary", "author", "category", "coverImage", "body", "published_at", "i18n"]

@@ -1,0 +1,98 @@
+---
+import { ArrowUpRight, BookOpen, CirclePlay, Clock } from "@lucide/astro";
+import type { Course } from "../klozon-types";
+import { getMessages, localizePath, type Locale } from "../lib/i18n";
+import { formatPrice, getMediaUrl } from "../lib/klozon";
+
+interface Props {
+  course: Course;
+  locale: Locale;
+}
+
+const { course, locale } = Astro.props;
+const t = getMessages(locale);
+const href = localizePath(`/courses/${course.slug}.html`, locale);
+const levelMap = t.levelLabels as Record<string, string>;
+const levelLabel = course.level ? (levelMap[course.level] ?? course.level) : "";
+const coverUrl = getMediaUrl(course.coverImage);
+---
+
+<article class="group flex flex-col overflow-hidden rounded-2xl border border-line/85 bg-card transition-all duration-200 hover:-translate-y-0.5 hover:border-line-strong/70 hover:shadow-md">
+  <a href={href} class="relative block aspect-[16/9] overflow-hidden bg-surface">
+    {coverUrl ? (
+      <img
+        src={coverUrl}
+        alt={course.title}
+        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+        loading="lazy"
+      />
+    ) : (
+      <div class="flex h-full w-full flex-col justify-between bg-gradient-to-br from-surface via-paper to-accent-soft/50 p-5">
+        <span class="w-fit rounded-full border border-line/80 bg-paper/90 px-2.5 py-0.5 font-mono text-[11px] font-medium text-ink">
+          {course.category || "COURSE"}
+        </span>
+        <span class="font-mono text-xs tracking-wider uppercase text-muted">
+          {levelLabel}
+        </span>
+      </div>
+    )}
+    {course.freePreview && (
+      <span class="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-ink/85 px-2.5 py-1 text-[11px] font-medium text-paper backdrop-blur-xs">
+        <CirclePlay size={12} stroke-width={2} aria-hidden="true" />
+        {t.freePreviewTag}
+      </span>
+    )}
+  </a>
+
+  <div class="flex flex-1 flex-col p-6">
+    <div class="mb-2.5 flex flex-wrap items-center gap-2 text-xs text-muted">
+      {course.category && (
+        <span class="rounded-full bg-accent-soft/70 px-2.5 py-0.5 font-medium text-accent-strong">
+          {course.category}
+        </span>
+      )}
+      {levelLabel && <span>{levelLabel}</span>}
+    </div>
+
+    <h3 class="mt-0 mb-2 text-lg font-semibold leading-snug tracking-tight text-ink">
+      <a href={href} class="transition-colors group-hover:text-accent-strong">{course.title}</a>
+    </h3>
+
+    {course.summary && (
+      <p class="mt-0 mb-4 line-clamp-2 text-sm leading-relaxed text-muted">{course.summary}</p>
+    )}
+
+    <div class="mt-auto flex flex-wrap items-center gap-4 border-t border-line/70 pt-4 text-xs text-muted">
+      {course.instructor && <span class="font-medium text-ink/85">{course.instructor}</span>}
+      {course.duration && (
+        <span class="inline-flex items-center gap-1">
+          <Clock size={13} stroke-width={1.75} aria-hidden="true" />
+          {course.duration}
+        </span>
+      )}
+      {course.lessonCount && (
+        <span class="inline-flex items-center gap-1">
+          <BookOpen size={13} stroke-width={1.75} aria-hidden="true" />
+          {course.lessonCount} {t.lessonsUnit}
+        </span>
+      )}
+    </div>
+
+    <div class="mt-4 flex items-center justify-between gap-3">
+      <div class="flex items-baseline gap-2">
+        <span class="font-mono text-xl font-bold tracking-tight text-ink">
+          {formatPrice(course.price, course.currency)}
+        </span>
+        {course.originalPrice && course.originalPrice > (course.price ?? 0) && (
+          <span class="font-mono text-xs text-muted line-through">
+            {formatPrice(course.originalPrice, course.currency)}
+          </span>
+        )}
+      </div>
+      <a href={href} class="inline-flex items-center gap-1 text-sm font-medium text-accent-strong transition-colors hover:text-ink">
+        <span>{t.viewSyllabus}</span>
+        <ArrowUpRight size={15} stroke-width={1.8} aria-hidden="true" />
+      </a>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,29 @@
+type: lead
+description: Public project inquiry submitted through the lead form
+singleton: false
+publicIntake: true
+fields:
+  name:
+    type: string
+    required: true
+    description: Contact person name
+  company:
+    type: string
+    required: true
+    description: Company or organization name
+  email:
+    type: string
+    required: true
+    description: Contact email for the project consultation
+  phone:
+    type: string
+    description: Optional contact phone number
+  product:
+    type: string
+    description: Product or solution of interest
+  message:
+    type: text
+    required: true
+    description: Project requirements and expected outcomes
+fieldSets:
+  detail: ["id", "slug", "name", "company", "email", "phone", "product", "message", "status", "created_at"]

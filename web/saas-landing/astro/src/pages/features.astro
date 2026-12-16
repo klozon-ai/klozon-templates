@@ -1,0 +1,46 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ContactCta from "../components/ContactCta.astro";
+import type { Feature } from "../klozon-types";
+import { getLocale, getMessages, localizeList, localizePath } from "../lib/i18n";
+import { fetchSiteConfig, getBrandName, getCapabilities, getKlozonClient, getSiteUrl, paragraphs } from "../lib/klozon";
+
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
+const [siteConfig, featuresRes] = await Promise.all([
+  fetchSiteConfig(locale),
+  getKlozonClient().list("feature", { fields: "@detail", pageSize: 50, fallback: [] }),
+]);
+const features = localizeList(featuresRes.data, locale);
+const brand = getBrandName(siteConfig);
+const capabilities = getCapabilities(siteConfig);
+---
+
+<BaseLayout title={`${t.footerFeatures} · ${brand}`} canonical={`${getSiteUrl(Astro.url)}${localizePath("/features", locale)}`} siteConfig={siteConfig}>
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">CAPABILITIES</p>
+      <h1>{t.footerFeatures}</h1>
+      {siteConfig.seoDefaultDescription && <p>{siteConfig.seoDefaultDescription}</p>}
+    </div>
+  </section>
+
+  <section class="py-16 md:py-24">
+    <div class="container">
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {features.map((item: Feature, index: number) => (
+          <article class="flex flex-col rounded-2xl border border-line/85 bg-card p-6 transition-all duration-200 hover:border-line-strong/70 hover:shadow-sm sm:p-7">
+            <span class="mb-4 w-fit rounded-full bg-accent-soft px-2.5 py-1 font-mono text-[0.7rem] font-medium tracking-wider uppercase text-accent-strong">
+              {item.category || String(index + 1).padStart(2, "0")}
+            </span>
+            <h2 class="mt-0 mb-2.5 text-xl font-semibold tracking-tight text-ink">{item.title}</h2>
+            {item.summary && <p class="mt-0 mb-3 text-sm leading-relaxed text-ink/85">{item.summary}</p>}
+            {paragraphs(item.body).map((p) => <p class="mt-0 mb-2 text-sm leading-relaxed text-muted last:mb-0">{p}</p>)}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {capabilities.leadForm && <ContactCta siteConfig={siteConfig} />}
+</BaseLayout>

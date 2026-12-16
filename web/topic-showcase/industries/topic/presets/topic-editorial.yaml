@@ -1,0 +1,78 @@
+siteType: topic-editorial
+description: Editorial topic showcase site with full-bleed hero, sticky chapter navigation, featured stories, visual highlights, FAQ, and lead intake
+capabilities:
+  auth: false
+  commerce: false
+  leadForm: true
+  aiSupport: true
+headerNav:
+  - id: nav_home
+    label: 专题首页
+    href: /
+  - id: nav_stories
+    label: 深度内容
+    href: /stories
+  - id: nav_highlights
+    label: 核心亮点
+    href: /highlights
+  - id: nav_about
+    label: 关于专题
+    href: /about
+  - id: nav_contact
+    label: 合作联系
+    href: /contact
+footerNav:
+  - id: footer_about
+    label: 关于专题
+    href: /about
+  - id: footer_privacy
+    label: 隐私政策
+    href: /privacy
+  - id: footer_terms
+    label: 服务条款
+    href: /terms
+defaultPages:
+  - slug: home
+    title: 探索下一代数字体验的年度专题
+    summary: 围绕设计、工程与智能体验的深度策划，用精选报道、关键数据与一线案例勾勒行业新图景。
+    template: topic-home
+    body: 本专题精选多维度深度内容与实践亮点，帮助团队快速把握关键趋势与落地路径。
+  - slug: about
+    title: 关于本专题
+    summary: 了解专题策划背景、编辑视角与内容更新节奏。
+    template: about
+    body: 我们持续追踪一线创新实践，将分散的案例、观点与数据整理为结构化专题，供读者系统阅读。
+  - slug: contact
+    title: 专题合作与投稿
+    summary: 欢迎提交案例线索、合作意向或订阅后续专题更新。
+    template: contact
+    body: 请留下您的联系方式与想法，我们的编辑团队会尽快与您沟通。
+rolePermissions:
+  reader:
+    - schema:read
+    - content:*:read
+    - stats:read
+    - view:read
+    - template:read
+    - search:read
+  drafter:
+    - schema:read
+    - content:*:read
+    - content:*:write
+    - media:upload
+    - stats:read
+    - view:read
+    - template:read
+    - search:read
+defaultAgents:
+  - name: topic-editor
+    role: drafter
+    allowedTypes:
+      - story
+      - highlight
+      - faq
+      - page
+  - name: support-agent
+    role: reader
+    extraPermissions:
+      - intake:lead

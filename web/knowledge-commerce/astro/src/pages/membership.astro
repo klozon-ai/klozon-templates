@@ -1,0 +1,49 @@
+---
+import ContactCta from "../components/ContactCta.astro";
+import FaqAccordion from "../components/FaqAccordion.astro";
+import MembershipGrid from "../components/MembershipGrid.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import type { FaqItem, MembershipPlan } from "../klozon-types";
+import { DEFAULTS, resolveCollection } from "../lib/defaults";
+import { getLocale, getMessages, localizeList, localizePath } from "../lib/i18n";
+import { fetchSiteConfig, getBrandName, getCapabilities, getKlozonClient, getSiteUrl } from "../lib/klozon";
+
+const klz = getKlozonClient();
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
+
+const [siteConfig, plansRes, faqRes] = await Promise.all([
+  fetchSiteConfig(locale),
+  klz.list("membership_plan", { fields: "@detail", pageSize: 10, fallback: [] }),
+  klz.list("faq", { fields: "@detail", pageSize: 20, fallback: [] }),
+]);
+
+const plans = resolveCollection<MembershipPlan>(localizeList(plansRes.data, locale), DEFAULTS.plans, locale);
+const faqs = resolveCollection<FaqItem>(localizeList(faqRes.data, locale), DEFAULTS.faqs, locale);
+const brand = getBrandName(siteConfig);
+const capabilities = getCapabilities(siteConfig);
+---
+
+<BaseLayout
+  title={`${t.footerMembership} · ${brand}`}
+  canonical={`${getSiteUrl(Astro.url)}${localizePath("/membership", locale)}`}
+  siteConfig={siteConfig}
+>
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">{t.membershipEyebrow}</p>
+      <h1>{t.membershipHeading}</h1>
+      <p>{t.membershipSummary}</p>
+    </div>
+  </section>
+
+  <section class="py-16 md:py-24">
+    <div class="container">
+      <MembershipGrid plans={plans} locale={locale} />
+    </div>
+  </section>
+
+  <FaqAccordion faqs={faqs} heading={t.faqHeading} />
+
+  {capabilities.leadForm && <ContactCta siteConfig={siteConfig} />}
+</BaseLayout>

@@ -1,0 +1,48 @@
+type: membership_plan
+description: Paid membership or annual pass subscription tier
+singleton: false
+fields:
+  slug:
+    type: string
+    required: true
+    filterable: true
+    description: URL slug for the membership tier
+  title:
+    type: string
+    required: true
+    description: Membership tier name
+  summary:
+    type: text
+    description: Short positioning line for the membership tier
+  price:
+    type: number
+    description: Numeric price per billing cycle
+  currency:
+    type: string
+    description: ISO currency code (e.g. CNY, USD)
+  billingCycle:
+    type: string
+    enum: ["monthly", "yearly", "lifetime", "custom"]
+    description: Billing frequency for the displayed price
+  badge:
+    type: string
+    description: Optional badge text (e.g. 最受欢迎)
+  highlighted:
+    type: boolean
+    filterable: true
+    description: Mark as recommended tier
+  ctaLabel:
+    type: string
+    description: Button label on the membership card
+  ctaHref:
+    type: string
+    description: Target URL for the membership CTA
+  features:
+    type: array
+    description: Included membership benefits
+  i18n:
+    type: json
+    description: Optional locale overrides for membership copy
+fieldSets:
+  card: ["id", "slug", "title", "summary", "price", "currency", "billingCycle", "badge", "highlighted", "ctaLabel", "ctaHref", "features", "i18n"]
+  detail: ["id", "slug", "title", "summary", "price", "currency", "billingCycle", "badge", "highlighted", "ctaLabel", "ctaHref", "features", "i18n"]

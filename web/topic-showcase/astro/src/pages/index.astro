@@ -1,0 +1,348 @@
+---
+import { buildJsonLd } from "@klozon-ai/core";
+import { ArrowDown, ArrowRight, ArrowUpRight, Plus } from "@lucide/astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ContactCta from "../components/ContactCta.astro";
+import HighlightGrid from "../components/HighlightGrid.astro";
+import StoryCard from "../components/StoryCard.astro";
+import TopicNavBar, { type TopicChapterLink } from "../components/TopicNavBar.astro";
+import type { FaqItem, Highlight, PageSection, Story } from "../klozon-types";
+import { getLocale, getMessages, localizeList, localizePath, localizeRecord } from "../lib/i18n";
+import { fetchSiteConfig, getBrandName, getCapabilities, getKlozonClient, getMediaUrl, getSiteUrl } from "../lib/klozon";
+
+const klz = getKlozonClient();
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
+const siteUrl = getSiteUrl(Astro.url);
+
+const [siteConfig, homeRes, storiesRes, highlightsRes, faqRes] = await Promise.all([
+  fetchSiteConfig(locale),
+  klz.list("page", { fields: "@detail", filter: { slug: "home" }, pageSize: 1, fallback: [] }),
+  klz.list("story", { fields: "@card", pageSize: 7, fallback: [] }),
+  klz.list("highlight", { fields: "@card", pageSize: 6, fallback: [] }),
+  klz.list("faq", { fields: "@detail", pageSize: 6, fallback: [] }),
+]);
+
+const home = homeRes.data[0] ? localizeRecord(homeRes.data[0], locale) : null;
+const brand = getBrandName(siteConfig);
+const capabilities = getCapabilities(siteConfig);
+const sections = (home?.sections ?? []) as PageSection[];
+const heroSection = sections.find((item) => item.type === "hero");
+const overviewSection = sections.find((item) => item.type === "overview");
+
+const heroImage = getMediaUrl(heroSection?.image ?? home?.coverImage) || "/hero-default.svg";
+const heroTitle = heroSection?.heading || home?.title || t.heroDefaultTitle;
+const heroSummary = heroSection?.text || home?.summary || siteConfig.seoDefaultDescription || t.heroDefaultSummary;
+
+const DEFAULT_STORIES: Record<"zh-CN" | "en", Story[]> = {
+  "zh-CN": [
+    {
+      slug: "designing-editorial-experiences",
+      title: "从信息流到沉浸式专题：为什么长内容正在回归",
+      summary: "当碎片化资讯让人疲惫，结构清晰、视觉克制的专题页面反而能赢得更长的停留时间与更深的用户信任。",
+      category: "深度观察",
+      author: brand,
+      readTime: "6 分钟",
+      featured: true,
+    },
+    {
+      slug: "visual-hierarchy-and-pacing",
+      title: "大图叙事与阅读节奏：杂志式网页的排版方法论",
+      summary: "拆解首屏视觉焦点、吸顶章节导航与图文留白的协同关系，让复杂专题一目了然。",
+      category: "设计方法",
+      author: brand,
+      readTime: "5 分钟",
+    },
+    {
+      slug: "content-architecture-at-scale",
+      title: "内容即数据：用结构化模型驱动多端专题发布",
+      summary: "如何将报道、亮点指标与常见问题沉淀为可复用的内容模型，实现快速策划与持续迭代。",
+      category: "工程实践",
+      author: brand,
+      readTime: "4 分钟",
+    },
+    {
+      slug: "community-and-feedback-loop",
+      title: "让专题成为对话起点：从单向阅读到线索转化",
+      summary: "结合问答模块与轻量联系入口，把高意向读者自然转化为深度合作与社区共建者。",
+      category: "运营增长",
+      author: brand,
+      readTime: "4 分钟",
+    },
+  ],
+  en: [
+    {
+      slug: "designing-editorial-experiences",
+      title: "From Feeds to Immersive Features: Why Long-Form Content Is Back",
+      summary: "When fragmented feeds cause fatigue, well-structured, visually restrained topic pages earn deeper reader trust and engagement.",
+      category: "Perspective",
+      author: brand,
+      readTime: "6 min",
+      featured: true,
+    },
+    {
+      slug: "visual-hierarchy-and-pacing",
+      title: "Visual Hierarchy & Pacing: Editorial Web Layout Principles",
+      summary: "Breaking down how hero framing, sticky chapter navigation, and generous whitespace make complex topics effortless to read.",
+      category: "Design",
+      author: brand,
+      readTime: "5 min",
+    },
+    {
+      slug: "content-architecture-at-scale",
+      title: "Content as Data: Structured Models for Multi-Channel Publishing",
+      summary: "Turn stories, key metrics, and FAQs into reusable content schemas for rapid curation and continuous iteration.",
+      category: "Engineering",
+      author: brand,
+      readTime: "4 min",
+    },
+    {
+      slug: "community-and-feedback-loop",
+      title: "From Reading to Dialogue: Turning Interest into Collaboration",
+      summary: "Combine FAQ sections with lightweight inquiry entry points to connect engaged readers with your editorial team.",
+      category: "Growth",
+      author: brand,
+      readTime: "4 min",
+    },
+  ],
+};
+
+const DEFAULT_HIGHLIGHTS: Record<"zh-CN" | "en", Highlight[]> = {
+  "zh-CN": [
+    {
+      slug: "immersive-hero",
+      title: "沉浸式全幅 Hero 视觉",
+      summary: "首屏大图叠加透明悬浮导航，向下滚动自动过渡为毛玻璃实色顶栏。",
+      metric: "86vh",
+      tag: "首屏视觉",
+    },
+    {
+      slug: "sticky-chapter-nav",
+      title: "吸顶式专题章节导航",
+      summary: "随滚动自动高亮当前阅读章节，帮助读者在长专题中自由穿梭。",
+      metric: "04 章节",
+      tag: "导航体验",
+    },
+    {
+      slug: "editorial-grid",
+      title: "杂志级多层次内容编排",
+      summary: "头图大卡、三列图文网格、数字亮点与折叠问答交错排布，张弛有度。",
+      metric: "100%",
+      tag: "内容质感",
+    },
+  ],
+  en: [
+    {
+      slug: "immersive-hero",
+      title: "Full-Bleed Immersive Hero",
+      summary: "Full-bleed visual with transparent overlay navigation that transitions smoothly into a frosted sticky bar on scroll.",
+      metric: "86vh",
+      tag: "Hero Visual",
+    },
+    {
+      slug: "sticky-chapter-nav",
+      title: "Sticky Chapter Navigation",
+      summary: "Automatically highlights the active reading section as readers scroll through long-form editorial features.",
+      metric: "04 Chapters",
+      tag: "Navigation",
+    },
+    {
+      slug: "editorial-grid",
+      title: "Editorial Multi-Tier Grid",
+      summary: "Lead story cards, three-column grids, metric highlights, and collapsible FAQs balanced with generous rhythm.",
+      metric: "100%",
+      tag: "Typography",
+    },
+  ],
+};
+
+// Provide graceful default stories & highlights only when CMS has no records yet.
+const stories: Story[] = storiesRes.data.length > 0 ? localizeList(storiesRes.data, locale) : DEFAULT_STORIES[locale];
+const highlights: Highlight[] = highlightsRes.data.length > 0 ? localizeList(highlightsRes.data, locale) : DEFAULT_HIGHLIGHTS[locale];
+
+const faqs: FaqItem[] = localizeList(faqRes.data, locale);
+const leadStory = stories.find((item) => item.featured) ?? stories[0];
+const secondaryStories = stories.filter((item) => item.slug !== leadStory?.slug).slice(0, 6);
+
+const heroMetrics = heroSection?.items?.length
+  ? heroSection.items
+  : [
+      { metric: String(stories.length).padStart(2, "0"), title: t.metricStories },
+      { metric: String(highlights.length).padStart(2, "0"), title: t.metricHighlights },
+      { metric: "2026", title: t.metricYearTitle },
+    ];
+
+const chapters: TopicChapterLink[] = [
+  { id: "overview", label: t.chapterOverview },
+  { id: "stories", label: t.chapterStories, count: stories.length },
+  { id: "highlights", label: t.chapterHighlights, count: highlights.length },
+  ...(faqs.length > 0 ? [{ id: "faq", label: t.chapterFaq, count: faqs.length }] : []),
+];
+
+const jsonLd = buildJsonLd({
+  kind: "Organization",
+  siteUrl,
+  data: siteConfig as unknown as Record<string, unknown>,
+});
+---
+
+<BaseLayout
+  title={home?.seoTitle || siteConfig.seoDefaultTitle || brand}
+  description={home?.seoDescription || home?.summary || siteConfig.seoDefaultDescription}
+  canonical={`${siteUrl}${localizePath("/", locale)}`}
+  jsonLd={jsonLd}
+  siteConfig={siteConfig}
+  overlayHeader={true}
+>
+  <section class="relative flex min-h-[560px] items-end overflow-hidden bg-[#101412] pt-28 pb-14 text-on-photo sm:min-h-[84vh] md:pb-20">
+    <img
+      class="absolute inset-0 h-full w-full scale-[1.01] object-cover"
+      src={heroImage}
+      alt={heroTitle}
+      width="1920"
+      height="1080"
+      fetchpriority="high"
+    />
+    <div
+      class="absolute inset-0 bg-linear-to-t from-[#101210]/90 via-[#101210]/40 to-[#101210]/50"
+      aria-hidden="true"
+    ></div>
+
+    <div class="container relative z-10 flex flex-col gap-12">
+      <div class="max-w-3xl">
+        <p class="eyebrow light">{heroSection?.eyebrow || "SPECIAL FEATURE · 专题策划"}</p>
+        <h1 class="mt-5 mb-4 text-4xl font-bold tracking-tight leading-[1.08] text-balance sm:text-5xl lg:text-7xl">
+          {heroTitle}
+        </h1>
+        <p class="m-0 max-w-2xl text-base leading-relaxed text-on-photo-muted sm:text-lg">
+          {heroSummary}
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a class="button button-primary" href={localizePath(heroSection?.primaryAction?.href || "#stories", locale)}>
+            {heroSection?.primaryAction?.label || t.startReading}
+            <ArrowDown size={16} stroke-width={1.75} aria-hidden="true" />
+          </a>
+          <a class="button button-glass" href={localizePath(heroSection?.secondaryAction?.href || "/highlights", locale)}>
+            {heroSection?.secondaryAction?.label || t.viewHighlights}
+            <ArrowUpRight size={16} stroke-width={1.75} aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+
+      <dl class="m-0 grid grid-cols-1 gap-6 border-t border-on-photo-line pt-6 sm:grid-cols-3" aria-label={t.heroMetricsLabel}>
+        {heroMetrics.map((item) => (
+          <div class="flex flex-col-reverse gap-1">
+            <dt class="text-xs text-on-photo-muted">{item.title}</dt>
+            <dd class="m-0 font-mono text-2xl font-bold tracking-tight text-on-photo sm:text-3xl">
+              {item.metric || item.text}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <TopicNavBar
+    chapters={chapters}
+    ctaLabel={capabilities.leadForm ? t.chapterCta : undefined}
+    ctaHref={capabilities.leadForm ? localizePath("/contact", locale) : undefined}
+  />
+
+  <section id="overview" class="border-b border-line/80 py-20 md:py-28">
+    <div class="container grid grid-cols-1 items-end gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
+      <div>
+        <p class="eyebrow">{overviewSection?.eyebrow || "01 / EDITORIAL BRIEF"}</p>
+        <h2 class="mt-3 mb-0 text-3xl font-semibold tracking-tight leading-tight text-ink sm:text-4xl lg:text-5xl">
+          {overviewSection?.heading || t.overviewDefaultHeading}
+        </h2>
+      </div>
+      <div>
+        <p class="mt-0 mb-6 text-base leading-relaxed text-muted">
+          {overviewSection?.text || home?.body || t.overviewDefaultText}
+        </p>
+        <a class="text-link" href={localizePath("/about", locale)}>
+          {t.aboutTopicLink} <ArrowRight size={15} stroke-width={1.75} aria-hidden="true" />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section id="stories" class="py-20 md:py-28">
+    <div class="container">
+      <div class="mb-10 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p class="eyebrow">02 / FEATURED STORIES</p>
+          <h2 class="mt-3 mb-0 text-3xl font-semibold tracking-tight leading-tight text-ink sm:text-4xl">
+            {t.featuredStoriesHeading}
+          </h2>
+        </div>
+        <a class="text-link" href={localizePath("/stories", locale)}>
+          {t.browseAllStories} <ArrowRight size={15} stroke-width={1.75} aria-hidden="true" />
+        </a>
+      </div>
+
+      {leadStory && (
+        <div class="mb-7">
+          <StoryCard story={leadStory} featured={true} index={0} />
+        </div>
+      )}
+
+      {secondaryStories.length > 0 && (
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {secondaryStories.map((story, idx) => (
+            <StoryCard story={story} index={idx + 1} />
+          ))}
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section id="highlights" class="border-y border-line/80 bg-surface py-20 md:py-28">
+    <div class="container">
+      <div class="mb-10 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p class="eyebrow">03 / KEY HIGHLIGHTS</p>
+          <h2 class="mt-3 mb-0 text-3xl font-semibold tracking-tight leading-tight text-ink sm:text-4xl">
+            {t.highlightsHeading}
+          </h2>
+        </div>
+        <a class="text-link" href={localizePath("/highlights", locale)}>
+          {t.viewAllHighlights} <ArrowRight size={15} stroke-width={1.75} aria-hidden="true" />
+        </a>
+      </div>
+      <HighlightGrid highlights={highlights} />
+    </div>
+  </section>
+
+  {faqs.length > 0 && (
+    <section id="faq" class="py-20 md:py-28">
+      <div class="container grid grid-cols-1 items-start gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+        <div>
+          <p class="eyebrow">04 / QUESTIONS</p>
+          <h2 class="mt-3 mb-0 text-3xl font-semibold tracking-tight leading-tight text-ink sm:text-4xl">
+            {t.faqHeading}
+          </h2>
+          <p class="mt-4 mb-0 text-sm leading-relaxed text-muted">{t.faqIntro}</p>
+        </div>
+        <div class="divide-y divide-line/80 border-y border-line/80">
+          {faqs.map((item) => (
+            <details class="group py-5">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-semibold text-ink [&::-webkit-details-marker]:hidden">
+                <span>{item.title}</span>
+                <Plus
+                  size={18}
+                  stroke-width={1.75}
+                  aria-hidden="true"
+                  class="shrink-0 text-accent-strong transition-transform duration-200 group-open:rotate-45"
+                />
+              </summary>
+              <p class="mt-3 mb-0 text-sm leading-relaxed text-muted">{item.answer}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {capabilities.leadForm && <ContactCta siteConfig={siteConfig} />}
+</BaseLayout>

@@ -1,0 +1,28 @@
+schemaVersion: 1
+name: editorial-light
+version: 1.0.0
+title: Editorial Light
+tokens:
+  color:
+    paper: "#f7f7f2"
+    ink: "#171916"
+    muted: "#63675e"
+    line: "#d7d9cf"
+    accent: "#ed743c"
+    accentText: "#171916"
+    accentHover: "#f38e5e"
+    accentSoft: "#f8ded0"
+    accentStrong: "#a64d27"
+    error: "#a73022"
+    success: "#286734"
+  font:
+    sans: 'Inter, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", Arial, sans-serif'
+    mono: '"SFMono-Regular", Consolas, "Liberation Mono", monospace'
+  radius:
+    small: 0.25rem
+    medium: 0.375rem
+    large: 0.5rem
+  spacing:
+    unit: 0.25rem
+    container: 6rem
+    section: 6.5rem

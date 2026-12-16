@@ -1,0 +1,10 @@
+{
+  "name": "@klozon-ai/templates-workspace",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "pnpm --dir registry test",
+    "verify:http": "pnpm --dir registry verify:http",
+    "pack:starter": "./scripts/pack.sh"
+  }
+}

@@ -1,0 +1,33 @@
+type: team_member
+description: Consultant, partner, or advisor profile
+singleton: false
+fields:
+  slug:
+    type: string
+    required: true
+    filterable: true
+    description: Member slug
+  title:
+    type: string
+    required: true
+    description: Full display name
+  role:
+    type: string
+    description: Job title or partner level
+  practiceArea:
+    type: string
+    filterable: true
+    description: Primary area of expertise
+  avatar:
+    type: string
+    media: true
+    description: Relative media key for portrait image
+  bio:
+    type: text
+    description: Short professional biography
+  i18n:
+    type: json
+    description: Optional locale overrides for team member profile
+fieldSets:
+  card: ["id", "slug", "title", "role", "practiceArea", "avatar", "i18n"]
+  detail: ["id", "slug", "title", "role", "practiceArea", "avatar", "bio", "i18n"]

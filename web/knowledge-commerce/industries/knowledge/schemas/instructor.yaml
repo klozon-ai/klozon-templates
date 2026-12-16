@@ -1,0 +1,35 @@
+type: instructor
+description: Course instructor or academy creator profile
+singleton: false
+fields:
+  slug:
+    type: string
+    required: true
+    filterable: true
+    description: URL slug for the instructor
+  name:
+    type: string
+    required: true
+    description: Instructor display name
+  title:
+    type: string
+    description: Role or headline (e.g. 前一线架构师 / AI 实践者)
+  avatar:
+    type: string
+    description: Avatar image media key or URL
+  bio:
+    type: text
+    description: Short biography
+  credentials:
+    type: array
+    description: Key credentials or career highlights
+  featured:
+    type: boolean
+    filterable: true
+    description: Highlight on homepage
+  i18n:
+    type: json
+    description: Optional locale overrides for instructor copy
+fieldSets:
+  card: ["id", "slug", "name", "title", "avatar", "bio", "credentials", "featured", "i18n"]
+  detail: ["id", "slug", "name", "title", "avatar", "bio", "credentials", "featured", "i18n"]

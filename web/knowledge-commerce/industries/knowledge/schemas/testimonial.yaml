@@ -1,0 +1,36 @@
+type: testimonial
+description: Learner review and outcome testimonial
+singleton: false
+fields:
+  slug:
+    type: string
+    required: true
+    filterable: true
+    description: URL slug for the testimonial
+  authorName:
+    type: string
+    required: true
+    description: Learner name
+  authorRole:
+    type: string
+    description: Learner title or background
+  courseTitle:
+    type: string
+    description: Referenced course or membership name
+  quote:
+    type: text
+    required: true
+    description: Testimonial quote
+  rating:
+    type: number
+    description: Rating out of 5
+  featured:
+    type: boolean
+    filterable: true
+    description: Show on homepage
+  i18n:
+    type: json
+    description: Optional locale overrides
+fieldSets:
+  card: ["id", "slug", "authorName", "authorRole", "courseTitle", "quote", "rating", "featured", "i18n"]
+  detail: ["id", "slug", "authorName", "authorRole", "courseTitle", "quote", "rating", "featured", "i18n"]

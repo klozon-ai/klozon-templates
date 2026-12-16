@@ -1,0 +1,42 @@
+---
+import { Moon, Sun } from "@lucide/astro";
+import { getLocale, getMessages } from "../lib/i18n";
+
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
+---
+
+<button
+  type="button"
+  class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line/90 text-muted transition-all duration-150 hover:border-line-strong hover:bg-surface hover:text-ink"
+  aria-label={t.themeToggleAria}
+  data-theme-toggle
+>
+  <Sun size={15} stroke-width={1.7} aria-hidden="true" class="shrink-0" data-theme-icon="light" />
+  <Moon size={15} stroke-width={1.7} aria-hidden="true" class="hidden shrink-0" data-theme-icon="dark" />
+</button>
+
+<script>
+  function syncThemeIcons() {
+    const theme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+    document.querySelectorAll("[data-theme-icon]").forEach((icon) => {
+      if (!(icon instanceof SVGElement)) return;
+      const matches = icon.getAttribute("data-theme-icon") === theme;
+      icon.classList.toggle("hidden", matches);
+    });
+  }
+  document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
+    if (button.getAttribute("data-theme-bound") === "true") return;
+    button.setAttribute("data-theme-bound", "true");
+    button.addEventListener("click", () => {
+      const root = document.documentElement;
+      const next = root.dataset.theme === "light" ? "dark" : "light";
+      root.dataset.theme = next;
+      try {
+        window.localStorage.setItem("klozon-theme", next);
+      } catch {}
+      syncThemeIcons();
+    });
+  });
+  syncThemeIcons();
+</script>

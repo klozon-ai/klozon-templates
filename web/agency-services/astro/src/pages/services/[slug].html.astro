@@ -1,0 +1,57 @@
+---
+import { ArrowLeft, Check } from "@lucide/astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ContactCta from "../../components/ContactCta.astro";
+import { getLocale, getMessages, localizePath, localizeRecord } from "../../lib/i18n";
+import { fetchSiteConfig, getBrandName, getCapabilities, getKlozonClient, getSiteUrl, paragraphs } from "../../lib/klozon";
+
+const { slug } = Astro.params;
+if (!slug) return new Response("Not Found", { status: 404 });
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
+const [siteConfig, res] = await Promise.all([
+  fetchSiteConfig(locale),
+  getKlozonClient().list("service", { fields: "@detail", filter: { slug }, pageSize: 1, fallback: [] }),
+]);
+const item = res.data[0] ? localizeRecord(res.data[0], locale) : null;
+if (!item) return new Response("Not Found", { status: 404 });
+const brand = getBrandName(siteConfig);
+const capabilities = getCapabilities(siteConfig);
+---
+
+<BaseLayout title={`${item.title} · ${brand}`} description={item.summary} canonical={`${getSiteUrl(Astro.url)}${localizePath(`/services/${item.slug}.html`, locale)}`} siteConfig={siteConfig}>
+  <article class="py-14 md:py-20">
+    <div class="container max-w-3xl">
+      <a
+        class="mb-8 inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-ink"
+        href={localizePath("/services", locale)}
+      >
+        <ArrowLeft size={15} stroke-width={1.75} aria-hidden="true" /> {t.backToServices}
+      </a>
+      {item.practiceArea && <p class="eyebrow">{item.practiceArea}</p>}
+      <h1 class="mt-4 mb-4 text-3xl font-semibold tracking-tight leading-tight text-ink sm:text-5xl">{item.title}</h1>
+      {item.summary && <p class="mt-0 mb-8 text-base leading-relaxed text-muted sm:text-lg">{item.summary}</p>}
+
+      {Array.isArray(item.deliverables) && item.deliverables.length > 0 && (
+        <section class="mb-10 rounded-2xl border border-line/85 bg-surface p-6 sm:p-7">
+          <h2 class="mt-0 mb-4 font-mono text-xs font-semibold tracking-[0.12em] uppercase text-accent-strong">
+            {t.deliverablesHeading}
+          </h2>
+          <ul class="m-0 flex list-none flex-col gap-2.5 p-0 text-sm text-ink/90">
+            {item.deliverables.map((d: string) => (
+              <li class="flex items-start gap-2.5">
+                <Check size={16} stroke-width={2} aria-hidden="true" class="mt-0.5 shrink-0 text-accent-strong" />
+                <span>{d}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <div class="prose border-t border-line/80 pt-8">
+        {paragraphs(item.body).map((p) => <p>{p}</p>)}
+      </div>
+    </div>
+  </article>
+  {capabilities.leadForm && <ContactCta siteConfig={siteConfig} />}
+</BaseLayout>

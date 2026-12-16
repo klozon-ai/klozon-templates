@@ -1,0 +1,42 @@
+type: article
+description: Free preview article or knowledge column essay
+singleton: false
+fields:
+  slug:
+    type: string
+    required: true
+    filterable: true
+    description: URL slug for the article
+  title:
+    type: string
+    required: true
+    description: Article headline
+  summary:
+    type: text
+    description: Short summary for article cards
+  category:
+    type: string
+    filterable: true
+    description: Topic category
+  author:
+    type: string
+    description: Author display name
+  readTime:
+    type: string
+    description: Estimated reading time (e.g. 6 分钟)
+  isFreePreview:
+    type: boolean
+    filterable: true
+    description: Mark as open free-preview essay
+  coverImage:
+    type: string
+    description: Cover image media key or URL
+  body:
+    type: text
+    description: Full article content
+  i18n:
+    type: json
+    description: Optional locale overrides for article copy
+fieldSets:
+  card: ["id", "slug", "title", "summary", "category", "author", "readTime", "isFreePreview", "coverImage", "i18n"]
+  detail: ["id", "slug", "title", "summary", "category", "author", "readTime", "isFreePreview", "coverImage", "body", "i18n"]

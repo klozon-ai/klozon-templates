@@ -1,0 +1,56 @@
+type: feedback
+description: Product and service feedback collected from leads, sales and operations
+singleton: false
+fields:
+  slug:
+    type: string
+    required: true
+    filterable: true
+    description: URL-safe unique identifier within the site
+  title:
+    type: string
+    required: true
+    description: Short summary of the feedback
+  summary:
+    type: text
+    description: Full feedback body including the customer wording
+  severity:
+    type: string
+    enum: ["low", "medium", "high", "critical"]
+    filterable: true
+    sortable: true
+    default: medium
+    description: Impact severity of the feedback
+  feedbackStatus:
+    type: string
+    enum: ["new", "accepted", "scheduled", "rejected", "shipped"]
+    filterable: true
+    sortable: true
+    description: Feedback lifecycle state. The built-in contents.status only tracks draft, published and archived
+  sourceType:
+    type: string
+    filterable: true
+    description: Content type the feedback was collected from, for example lead
+  sourceId:
+    type: string
+    description: Content id of the origin record, used to close the feedback loop
+  sourceRef:
+    type: string
+    description: Human readable reference to the origin record, for example a lead slug
+  raisedBy:
+    type: string
+    filterable: true
+    description: Agent or role that raised the feedback
+  productArea:
+    type: string
+    filterable: true
+    description: Product or service area the feedback targets
+  customerImpact:
+    type: text
+    description: Business impact described by the feedback owner
+  resolution:
+    type: text
+    description: How the feedback was resolved, filled in by the developer or operator
+fieldSets:
+  card: ["id", "slug", "title", "summary", "severity", "feedbackStatus", "productArea", "sourceRef"]
+  detail: ["id", "slug", "title", "summary", "severity", "feedbackStatus", "sourceType", "sourceId", "sourceRef", "raisedBy", "productArea", "customerImpact", "resolution", "status", "created_at", "updated_at"]

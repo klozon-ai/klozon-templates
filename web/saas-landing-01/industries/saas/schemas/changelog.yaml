@@ -1,0 +1,34 @@
+type: changelog
+description: Product release note and changelog entry
+singleton: false
+fields:
+  slug:
+    type: string
+    required: true
+    filterable: true
+    description: URL slug for the release note
+  title:
+    type: string
+    required: true
+    description: Release headline
+  summary:
+    type: text
+    description: Brief summary of changes
+  versionTag:
+    type: string
+    filterable: true
+    description: Version label (e.g. v1.2.0)
+  releaseType:
+    type: string
+    enum: ["feature", "improvement", "fix", "security"]
+    filterable: true
+    description: Category of the release
+  body:
+    type: text
+    description: Full release notes in Markdown or plain text
+  i18n:
+    type: json
+    description: Optional locale overrides for release notes
+fieldSets:
+  card: ["id", "slug", "title", "summary", "versionTag", "releaseType", "i18n"]
+  detail: ["id", "slug", "title", "summary", "versionTag", "releaseType", "body", "i18n"]

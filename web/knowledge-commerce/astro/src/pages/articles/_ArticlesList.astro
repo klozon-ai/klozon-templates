@@ -1,0 +1,63 @@
+---
+import ArticleCard from "../../components/ArticleCard.astro";
+import ContactCta from "../../components/ContactCta.astro";
+import Pagination from "../../components/Pagination.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import type { Article } from "../../klozon-types";
+import { DEFAULTS, paginateItems, resolveCollection } from "../../lib/defaults";
+import { getLocale, getMessages, localizeList, localizePath } from "../../lib/i18n";
+import { fetchSiteConfig, getBrandName, getCapabilities, getKlozonClient, getSiteUrl } from "../../lib/klozon";
+
+interface Props {
+  requestedPage: number | null;
+}
+
+const { requestedPage } = Astro.props;
+const klz = getKlozonClient();
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
+if (requestedPage === null) Astro.response.status = 404;
+const page = requestedPage ?? 1;
+
+const [siteConfig, articlesRes] = await Promise.all([
+  fetchSiteConfig(locale),
+  klz.list("article", { fields: "@card", pageSize: 100, fallback: [] }),
+]);
+
+const articles = resolveCollection<Article>(localizeList(articlesRes.data, locale), DEFAULTS.articles, locale);
+const paged = paginateItems(articles, page, 10);
+const brand = getBrandName(siteConfig);
+const capabilities = getCapabilities(siteConfig);
+const basePath = localizePath("/articles", locale);
+---
+
+<BaseLayout
+  title={`${t.footerArticles} · ${brand}`}
+  canonical={`${getSiteUrl(Astro.url)}${localizePath(page > 1 ? `/articles/${page}` : "/articles", locale)}`}
+  siteConfig={siteConfig}
+>
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">{t.articlesEyebrow}</p>
+      <h1>{t.articlesHeading}</h1>
+    </div>
+  </section>
+
+  <section class="py-16 md:py-20">
+    <div class="container">
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+        {paged.items.map((article) => (
+          <ArticleCard article={article} locale={locale} />
+        ))}
+      </div>
+
+      <Pagination
+        pagination={paged.pagination}
+        basePath={basePath}
+        label={t.footerArticles}
+      />
+    </div>
+  </section>
+
+  {capabilities.leadForm && <ContactCta siteConfig={siteConfig} />}
+</BaseLayout>

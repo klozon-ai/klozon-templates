@@ -1,0 +1,27 @@
+type: faq
+description: Frequently asked question for product evaluation
+singleton: false
+fields:
+  slug:
+    type: string
+    required: true
+    filterable: true
+    description: Unique identifier slug
+  title:
+    type: string
+    required: true
+    description: Question text
+  category:
+    type: string
+    filterable: true
+    description: Topic group (e.g. Pricing, Security, Onboarding)
+  answer:
+    type: text
+    required: true
+    description: Answer body
+  i18n:
+    type: json
+    description: Optional locale overrides for question and answer
+fieldSets:
+  card: ["id", "slug", "title", "category", "answer", "i18n"]
+  detail: ["id", "slug", "title", "category", "answer", "i18n"]

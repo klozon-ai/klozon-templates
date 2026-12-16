@@ -1,0 +1,30 @@
+{
+  "name": "@klozon-ai/starter-saas-landing",
+  "version": "1.0.0",
+  "description": "Official self-contained SaaS & AI Product Launch Astro starter for Klozon",
+  "license": "Apache-2.0",
+  "type": "module",
+  "files": [
+    "template.yaml",
+    "template.manifest.json",
+    "astro",
+    "industries",
+    "styles",
+    "LICENSE",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/klozon-ai/klozon-starter.git",
+    "directory": "packages/saas-landing"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "klozonStarter": {
+    "schemaVersion": 1,
+    "id": "saas-landing",
+    "industry": "industries/saas/industry.yaml",
+    "styles": "styles"
+  }
+}

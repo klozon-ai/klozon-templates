@@ -1,0 +1,68 @@
+siteType: docs-knowledge-hub
+description: Documentation, knowledge base, and editorial blog with AI support and feedback intake
+capabilities:
+  auth: false
+  commerce: false
+  leadForm: true
+  aiSupport: true
+headerNav:
+  - id: nav_home
+    label: Home
+    href: /
+  - id: nav_docs
+    label: Docs
+    href: /docs
+  - id: nav_blog
+    label: Blog
+    href: /blog
+  - id: nav_contact
+    label: Feedback
+    href: /contact
+footerNav:
+  - id: footer_privacy
+    label: Privacy Policy
+    href: /privacy
+  - id: footer_terms
+    label: Terms of Service
+    href: /terms
+defaultPages:
+  - slug: home
+    title: Documentation & Blog
+    summary: Guides, references, and engineering articles
+    template: landing
+    body: Official documentation and editorial hub.
+  - slug: contact
+    title: Submit Feedback
+    summary: Report an issue or suggest a documentation improvement
+    template: contact
+    body: Share your feedback with our editorial team.
+rolePermissions:
+  reader:
+    - schema:read
+    - content:*:read
+    - stats:read
+    - view:read
+    - template:read
+    - search:read
+  drafter:
+    - schema:read
+    - content:*:read
+    - content:*:write
+    - media:upload
+    - stats:read
+    - view:read
+    - template:read
+    - search:read
+defaultAgents:
+  - name: content-drafter
+    role: drafter
+    allowedTypes:
+      - doc_page
+      - article
+      - author
+      - tag
+      - page
+  - name: support-agent
+    role: reader
+    extraPermissions:
+      - intake:lead

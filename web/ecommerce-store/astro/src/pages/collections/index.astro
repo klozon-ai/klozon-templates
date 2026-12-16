@@ -1,0 +1,71 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import type { Collection } from "../../klozon-types";
+import { getLocale, getMessages, localizeList, localizePath } from "../../lib/i18n";
+import { fetchSiteConfig, getBrandName, getKlozonClient, getMediaUrl, getSiteUrl, paragraphs } from "../../lib/klozon";
+
+const klz = getKlozonClient();
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
+
+const [siteConfig, collectionsRes] = await Promise.all([
+  fetchSiteConfig(locale),
+  klz.list("collection", { fields: "@detail", pageSize: 24, fallback: [] }),
+]);
+
+const collections = localizeList(collectionsRes.data, locale) as Collection[];
+const brand = getBrandName(siteConfig);
+const siteUrl = getSiteUrl(Astro.url);
+---
+
+<BaseLayout
+  title={`${t.collectionsHeading} — ${brand}`}
+  description={siteConfig.seoDefaultDescription}
+  canonical={`${siteUrl}${localizePath("/collections", locale)}`}
+  siteConfig={siteConfig}
+>
+  <section class="border-b border-line/80 py-14 md:py-20">
+    <div class="container">
+      <p class="eyebrow">COLLECTIONS</p>
+      <h1 class="mt-3 mb-0 text-3xl font-semibold tracking-tight text-ink sm:text-5xl">{t.collectionsHeading}</h1>
+    </div>
+  </section>
+
+  <section class="py-14 md:py-20">
+    <div class="container">
+      {collections.length > 0 ? (
+        <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+          {collections.map((item) => (
+            <article class="flex flex-col overflow-hidden rounded-2xl border border-line/85 bg-card">
+              {item.coverImage && (
+                <div class="aspect-[16/9] overflow-hidden bg-media">
+                  <img src={getMediaUrl(item.coverImage)} alt={item.title} loading="lazy" class="h-full w-full object-cover" />
+                </div>
+              )}
+              <div class="flex flex-1 flex-col p-6">
+                {item.badge && (
+                  <span class="mb-3 w-fit rounded-full bg-accent-soft px-2.5 py-0.5 font-mono text-[11px] font-medium uppercase text-accent-strong">
+                    {item.badge}
+                  </span>
+                )}
+                <h2 class="mt-0 mb-2 text-xl font-semibold text-ink">{item.title}</h2>
+                {item.summary && <p class="mt-0 mb-3 text-sm leading-relaxed text-muted">{item.summary}</p>}
+                {item.body && (
+                  <div class="mt-auto space-y-2 border-t border-line/60 pt-3 text-xs leading-relaxed text-muted">
+                    {paragraphs(item.body).map((p) => (
+                      <p class="m-0">{p}</p>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div class="rounded-2xl border border-dashed border-line p-12 text-center">
+          <a href={localizePath("/products", locale)} class="button button-primary">{t.shopNow}</a>
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>

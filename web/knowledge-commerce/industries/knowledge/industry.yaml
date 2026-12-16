@@ -1,0 +1,36 @@
+schemaVersion: 1
+name: knowledge
+version: 1.0.0
+title: Knowledge Commerce & Academy
+preset: knowledge-academy
+schemas:
+  - schemas/site_config.yaml
+  - schemas/page.yaml
+  - schemas/course.yaml
+  - schemas/membership_plan.yaml
+  - schemas/instructor.yaml
+  - schemas/article.yaml
+  - schemas/testimonial.yaml
+  - schemas/faq.yaml
+  - schemas/lead.yaml
+  - schemas/task.yaml
+  - schemas/feedback.yaml
+  - schemas/goal.yaml
+presets:
+  - presets/knowledge-academy.yaml
+views:
+  - views/featured_courses.sqlite.sql
+  - views/featured_courses.postgres.sql
+  - views/featured_courses.mysql.sql
+  - views/membership_tiers.sqlite.sql
+  - views/membership_tiers.postgres.sql
+  - views/membership_tiers.mysql.sql
+  - views/task_board.sqlite.sql
+  - views/task_board.postgres.sql
+  - views/task_board.mysql.sql
+  - views/audit_trail.sqlite.sql
+  - views/audit_trail.postgres.sql
+  - views/audit_trail.mysql.sql
+examples:
+  directory: content
+  optional: true

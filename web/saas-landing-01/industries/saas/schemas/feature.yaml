@@ -1,0 +1,36 @@
+type: feature
+description: Product feature or capability highlight
+singleton: false
+fields:
+  slug:
+    type: string
+    required: true
+    filterable: true
+    description: URL slug for the feature
+  title:
+    type: string
+    required: true
+    description: Feature display title
+  summary:
+    type: text
+    description: Concise one-line value proposition
+  category:
+    type: string
+    filterable: true
+    description: Feature group (e.g. Core, AI, Security)
+  icon:
+    type: string
+    description: Optional icon name or emoji
+  highlight:
+    type: boolean
+    filterable: true
+    description: Whether to feature on the home page
+  body:
+    type: text
+    description: Detailed feature description
+  i18n:
+    type: json
+    description: Optional locale overrides for feature content
+fieldSets:
+  card: ["id", "slug", "title", "summary", "category", "icon", "highlight", "i18n"]
+  detail: ["id", "slug", "title", "summary", "category", "icon", "highlight", "body", "i18n"]

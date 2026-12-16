@@ -1,0 +1,28 @@
+schemaVersion: 1
+name: tech-dark
+version: 1.0.0
+title: Tech Dark
+tokens:
+  color:
+    paper: "#111312"
+    ink: "#f2f3ee"
+    muted: "#9a9f96"
+    line: "#262a27"
+    accent: "#e87843"
+    accentText: "#111312"
+    accentHover: "#f19366"
+    accentSoft: "#2c1e16"
+    accentStrong: "#f4a57e"
+    error: "#f87171"
+    success: "#34d399"
+  font:
+    sans: 'Inter, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", Arial, sans-serif'
+    mono: '"SFMono-Regular", Consolas, "Liberation Mono", monospace'
+  radius:
+    small: 0.25rem
+    medium: 0.375rem
+    large: 0.5rem
+  spacing:
+    unit: 0.25rem
+    container: 6rem
+    section: 6rem

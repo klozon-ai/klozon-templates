@@ -1,0 +1,236 @@
+---
+import { ShoppingBag } from "@lucide/astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getLocale, getMessages, localizePath } from "../lib/i18n";
+import { fetchSiteConfig, getBrandName, getCapabilities, getSiteUrl } from "../lib/klozon";
+
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
+const siteConfig = await fetchSiteConfig(locale);
+const brand = getBrandName(siteConfig);
+const capabilities = getCapabilities(siteConfig);
+const siteUrl = getSiteUrl(Astro.url);
+---
+
+<BaseLayout
+  title={`${t.cartTitle} — ${brand}`}
+  description={siteConfig.seoDefaultDescription}
+  canonical={`${siteUrl}${localizePath("/cart", locale)}`}
+  siteConfig={siteConfig}
+>
+  <section class="border-b border-line/80 py-14 md:py-16">
+    <div class="container">
+      <p class="eyebrow">CHECKOUT</p>
+      <h1 class="mt-3 mb-0 text-3xl font-semibold tracking-tight text-ink sm:text-5xl">{t.cartTitle}</h1>
+    </div>
+  </section>
+
+  <section class="py-12 md:py-16">
+    <div class="container">
+      {!capabilities.commerce ? (
+        <div class="rounded-2xl border border-dashed border-line p-12 text-center">
+          <p class="m-0 text-sm text-muted">{t.apiFeatureDisabled}</p>
+          <a href={localizePath("/", locale)} class="button button-primary mt-5">{t.backToHome}</a>
+        </div>
+      ) : (
+        <div
+          id="cart-root"
+          data-locale={locale}
+          data-remove-label={t.cartRemove}
+          data-empty-label={t.cartEmpty}
+          data-subtotal-label={t.cartSubtotal}
+          data-success-msg={t.checkoutSuccess}
+          data-error-msg={t.checkoutError}
+          data-submitting-msg={t.checkoutSubmitting}
+          data-submit-msg={t.checkoutSubmit}
+          class="grid grid-cols-1 items-start gap-10 lg:grid-cols-[1.35fr_1fr]"
+        >
+          <div>
+            <div id="cart-empty-state" class="hidden rounded-2xl border border-dashed border-line p-12 text-center">
+              <ShoppingBag size={36} class="mx-auto mb-3 text-muted/50" aria-hidden="true" />
+              <p class="m-0 text-sm text-muted">{t.cartEmpty}</p>
+              <a href={localizePath("/products", locale)} class="button button-primary mt-5">{t.cartContinue}</a>
+            </div>
+
+            <div id="cart-items-panel" class="hidden space-y-4">
+              <div id="cart-items-list" class="divide-y divide-line/80 rounded-2xl border border-line/85 bg-card"></div>
+              <div class="flex items-center justify-between pt-2">
+                <button type="button" id="cart-clear-btn" class="text-xs font-medium text-muted underline-offset-4 hover:text-ink hover:underline">
+                  {t.cartClear}
+                </button>
+                <div class="text-right">
+                  <span class="mr-3 text-sm text-muted">{t.cartSubtotal}</span>
+                  <span id="cart-subtotal-value" class="font-mono text-2xl font-bold text-ink">¥0</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="checkout-panel" class="hidden rounded-2xl border border-line/85 bg-card p-6 sm:p-8">
+            <h2 class="mt-0 mb-2 text-xl font-semibold text-ink">{t.checkoutHeading}</h2>
+            <p class="mt-0 mb-6 text-sm text-muted">{t.checkoutIntro}</p>
+
+            <form id="checkout-form" class="space-y-4">
+              <input type="hidden" name="locale" value={locale} />
+              <div>
+                <label class="mb-1.5 block text-xs font-medium text-ink" for="checkout-name">{t.checkoutName} *</label>
+                <input id="checkout-name" name="customerName" type="text" required class="h-10 w-full rounded-xl border border-line bg-paper px-3.5 text-sm text-ink focus:border-accent focus:outline-none" />
+              </div>
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label class="mb-1.5 block text-xs font-medium text-ink" for="checkout-email">{t.checkoutEmail} *</label>
+                  <input id="checkout-email" name="email" type="email" required class="h-10 w-full rounded-xl border border-line bg-paper px-3.5 text-sm text-ink focus:border-accent focus:outline-none" />
+                </div>
+                <div>
+                  <label class="mb-1.5 block text-xs font-medium text-ink" for="checkout-phone">{t.checkoutPhone} *</label>
+                  <input id="checkout-phone" name="phone" type="tel" required class="h-10 w-full rounded-xl border border-line bg-paper px-3.5 text-sm text-ink focus:border-accent focus:outline-none" />
+                </div>
+              </div>
+              <div>
+                <label class="mb-1.5 block text-xs font-medium text-ink" for="checkout-address">{t.checkoutAddress} *</label>
+                <textarea id="checkout-address" name="shippingAddress" rows={3} required class="w-full rounded-xl border border-line bg-paper p-3.5 text-sm text-ink focus:border-accent focus:outline-none"></textarea>
+              </div>
+              <div>
+                <label class="mb-1.5 block text-xs font-medium text-ink" for="checkout-notes">{t.checkoutNotes}</label>
+                <textarea id="checkout-notes" name="notes" rows={2} class="w-full rounded-xl border border-line bg-paper p-3.5 text-sm text-ink focus:border-accent focus:outline-none"></textarea>
+              </div>
+              <p id="checkout-status" class="hidden rounded-xl px-4 py-3 text-xs font-medium" role="status"></p>
+              <button type="submit" id="checkout-submit-btn" class="button button-primary w-full justify-center">
+                {t.checkoutSubmit}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { CART_UPDATED_EVENT, clearCart, getCartSubtotal, readCart, updateCartQuantity, type CartItem } from "../lib/cart";
+
+  const root = document.querySelector("#cart-root");
+  if (root instanceof HTMLElement) {
+    const emptyState = document.querySelector("#cart-empty-state");
+    const itemsPanel = document.querySelector("#cart-items-panel");
+    const checkoutPanel = document.querySelector("#checkout-panel");
+    const listEl = document.querySelector("#cart-items-list");
+    const subtotalEl = document.querySelector("#cart-subtotal-value");
+    const clearBtn = document.querySelector("#cart-clear-btn");
+    const form = document.querySelector("#checkout-form");
+    const statusEl = document.querySelector("#checkout-status");
+    const submitBtn = document.querySelector("#checkout-submit-btn");
+
+    const formatPrice = (amount: number, currency = "CNY") => {
+      const symbolMap: Record<string, string> = { CNY: "¥", USD: "$", EUR: "€" };
+      const symbol = symbolMap[currency] ?? `${currency} `;
+      return `${symbol}${amount.toFixed(amount % 1 === 0 ? 0 : 2)}`;
+    };
+
+    const createRow = (item: CartItem) => {
+      const row = document.createElement("div");
+      row.className = "flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5";
+
+      const info = document.createElement("div");
+      info.className = "min-w-0";
+      const title = document.createElement("p");
+      title.className = "m-0 truncate text-sm font-semibold text-ink";
+      title.textContent = item.title;
+      const meta = document.createElement("p");
+      meta.className = "m-0 mt-1 font-mono text-xs text-muted";
+      meta.textContent = [item.variant, formatPrice(item.price, item.currency)].filter(Boolean).join(" · ");
+      info.append(title, meta);
+
+      const actions = document.createElement("div");
+      actions.className = "flex items-center gap-3";
+
+      const stepper = document.createElement("div");
+      stepper.className = "flex items-center rounded-full border border-line bg-paper";
+      const decBtn = document.createElement("button");
+      decBtn.type = "button";
+      decBtn.className = "h-8 w-8 text-sm text-ink hover:text-accent-strong";
+      decBtn.textContent = "-";
+      decBtn.addEventListener("click", () => updateCartQuantity(item.slug, item.variant, item.quantity - 1));
+
+      const qtyText = document.createElement("span");
+      qtyText.className = "w-8 text-center font-mono text-xs text-ink";
+      qtyText.textContent = String(item.quantity);
+
+      const incBtn = document.createElement("button");
+      incBtn.type = "button";
+      incBtn.className = "h-8 w-8 text-sm text-ink hover:text-accent-strong";
+      incBtn.textContent = "+";
+      incBtn.addEventListener("click", () => updateCartQuantity(item.slug, item.variant, item.quantity + 1));
+      stepper.append(decBtn, qtyText, incBtn);
+
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.className = "text-xs text-muted hover:text-ink";
+      removeBtn.textContent = root.dataset.removeLabel || "Remove";
+      removeBtn.addEventListener("click", () => updateCartQuantity(item.slug, item.variant, 0));
+
+      actions.append(stepper, removeBtn);
+      row.append(info, actions);
+      return row;
+    };
+
+    const render = () => {
+      const items = readCart();
+      const hasItems = items.length > 0;
+      emptyState?.classList.toggle("hidden", hasItems);
+      itemsPanel?.classList.toggle("hidden", !hasItems);
+      checkoutPanel?.classList.toggle("hidden", !hasItems);
+      if (!listEl || !subtotalEl) return;
+
+      listEl.replaceChildren(...items.map(createRow));
+      const currency = items[0]?.currency || "CNY";
+      subtotalEl.textContent = formatPrice(getCartSubtotal(items), currency);
+    };
+
+    clearBtn?.addEventListener("click", () => clearCart());
+    window.addEventListener(CART_UPDATED_EVENT, render);
+    window.addEventListener("storage", render);
+    render();
+
+    form?.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!(form instanceof HTMLFormElement) || !(submitBtn instanceof HTMLButtonElement) || !(statusEl instanceof HTMLElement)) return;
+      const items = readCart();
+      if (items.length === 0) return;
+
+      const data = Object.fromEntries(new FormData(form).entries());
+      const currency = items[0]?.currency || "CNY";
+      submitBtn.disabled = true;
+      submitBtn.textContent = root.dataset.submittingMsg || "Submitting…";
+      statusEl.classList.add("hidden");
+
+      try {
+        const res = await fetch("/api/order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            ...data,
+            items,
+            totalAmount: getCartSubtotal(items),
+            currency,
+          }),
+        });
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok || !payload.ok) {
+          throw new Error(payload?.error?.message || root.dataset.errorMsg || "Error");
+        }
+        clearCart();
+        form.reset();
+        statusEl.textContent = root.dataset.successMsg || "Order submitted";
+        statusEl.className = "rounded-xl bg-accent-soft px-4 py-3 text-xs font-medium text-accent-strong";
+        checkoutPanel?.classList.remove("hidden");
+      } catch (err) {
+        statusEl.textContent = err instanceof Error ? err.message : (root.dataset.errorMsg || "Error");
+        statusEl.className = "rounded-xl bg-error/10 px-4 py-3 text-xs font-medium text-error";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = root.dataset.submitMsg || "Place Order";
+      }
+    });
+  }
+</script>

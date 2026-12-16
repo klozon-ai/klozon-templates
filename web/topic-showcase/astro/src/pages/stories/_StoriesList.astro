@@ -1,0 +1,103 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ContactCta from "../../components/ContactCta.astro";
+import Pagination from "../../components/Pagination.astro";
+import StoryCard from "../../components/StoryCard.astro";
+import type { Story } from "../../klozon-types";
+import { getLocale, getMessages, localizeList, localizePath } from "../../lib/i18n";
+import { fetchSiteConfig, getBrandName, getCapabilities, getKlozonClient, getSiteUrl } from "../../lib/klozon";
+
+interface Props {
+  requestedPage: number | null;
+}
+
+const { requestedPage } = Astro.props;
+const klz = getKlozonClient();
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
+const siteUrl = getSiteUrl(Astro.url);
+if (requestedPage === null) Astro.response.status = 404;
+const page = requestedPage ?? 1;
+const activeCategory = Astro.url.searchParams.get("category") || "";
+const pageSize = 9;
+
+const [siteConfig, storiesRes] = await Promise.all([
+  fetchSiteConfig(locale),
+  klz.list("story", {
+    fields: "@card",
+    page,
+    pageSize,
+    filter: activeCategory ? { category: activeCategory } : undefined,
+    fallback: [],
+  }),
+]);
+
+const brand = getBrandName(siteConfig);
+const capabilities = getCapabilities(siteConfig);
+const stories = localizeList(storiesRes.data as unknown as Story[], locale);
+const pagination = storiesRes.meta?.pagination ?? { page, pageSize, total: stories.length, pageCount: 1 };
+const categories = [...new Set(stories.map((item) => item.category).filter(Boolean))] as string[];
+const basePath = activeCategory ? `/stories?category=${encodeURIComponent(activeCategory)}` : "/stories";
+---
+
+<BaseLayout
+  title={`${t.footerStories} | ${brand}`}
+  description={t.storiesDescription(brand)}
+  canonical={`${siteUrl}${localizePath(page > 1 ? `/stories/${page}` : "/stories", locale)}`}
+  siteConfig={siteConfig}
+>
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">TOPIC STORIES</p>
+      <h1>{t.footerStories}</h1>
+      <p>{t.storiesIntro}</p>
+      {categories.length > 0 && (
+        <nav class="mt-7 flex flex-wrap gap-2" aria-label={t.categoryFilterLabel}>
+          <a
+            class:list={[
+              "rounded-full border px-4 py-1.5 text-xs font-medium transition-colors duration-150",
+              !activeCategory
+                ? "border-ink bg-ink text-paper"
+                : "border-line text-muted hover:border-line-strong hover:text-ink",
+            ]}
+            href={localizePath("/stories", locale)}
+          >
+            {t.allCategories}
+          </a>
+          {categories.map((cat) => (
+            <a
+              class:list={[
+                "rounded-full border px-4 py-1.5 text-xs font-medium transition-colors duration-150",
+                activeCategory === cat
+                  ? "border-ink bg-ink text-paper"
+                  : "border-line text-muted hover:border-line-strong hover:text-ink",
+              ]}
+              href={`${localizePath("/stories", locale)}?category=${encodeURIComponent(cat)}`}
+            >
+              {cat}
+            </a>
+          ))}
+        </nav>
+      )}
+    </div>
+  </section>
+
+  <section class="py-16 md:py-24">
+    <div class="container">
+      {stories.length > 0 ? (
+        <>
+          <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {stories.map((story, index) => (
+              <StoryCard story={story} index={(page - 1) * pageSize + index} />
+            ))}
+          </div>
+          <Pagination basePath={basePath} pagination={pagination} label={t.footerStories} />
+        </>
+      ) : (
+        <p class="empty-state">{t.emptyStories}</p>
+      )}
+    </div>
+  </section>
+
+  {capabilities.leadForm && <ContactCta siteConfig={siteConfig} />}
+</BaseLayout>

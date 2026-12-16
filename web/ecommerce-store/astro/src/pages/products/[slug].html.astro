@@ -1,0 +1,327 @@
+---
+import { ArrowLeft, ShoppingBag } from "@lucide/astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ProductCard from "../../components/ProductCard.astro";
+import type { Product } from "../../klozon-types";
+import { getLocale, getMessages, localizeList, localizePath, localizeRecord } from "../../lib/i18n";
+import { formatMoney, fetchSiteConfig, getBrandName, getCapabilities, getKlozonClient, getMediaUrl, getSiteUrl, paragraphs } from "../../lib/klozon";
+
+const { slug = "" } = Astro.params;
+const klz = getKlozonClient();
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
+const [siteConfig, productRes] = await Promise.all([
+  fetchSiteConfig(locale),
+  klz.list("product", { fields: "@detail", filter: { slug }, pageSize: 1, fallback: [] }),
+]);
+
+const rawProduct = productRes.data[0];
+if (!rawProduct) {
+  Astro.response.status = 404;
+}
+
+const product = rawProduct ? localizeRecord(rawProduct, locale) as Product : null;
+const brand = getBrandName(siteConfig);
+const capabilities = getCapabilities(siteConfig);
+const siteUrl = getSiteUrl(Astro.url);
+
+const relatedRes = product?.category
+  ? await klz.list("product", { fields: "@card", filter: { category: product.category }, pageSize: 5, fallback: [] })
+  : { data: [] };
+const relatedProducts = (localizeList(relatedRes.data, locale) as Product[])
+  .filter((item) => item.slug !== product?.slug)
+  .slice(0, 4);
+
+const images = product
+  ? [product.coverImage, ...(Array.isArray(product.gallery) ? product.gallery : [])].filter(Boolean) as string[]
+  : [];
+const variants = product && Array.isArray(product.variants) ? product.variants.map(String).filter(Boolean) : [];
+const currency = product?.currency || "CNY";
+const hasDiscount = product && typeof product.compareAtPrice === "number" && product.compareAtPrice > product.price;
+const inStock = product ? (product.stock === undefined || product.stock > 0) : false;
+const specsEntries = product?.specs && typeof product.specs === "object" ? Object.entries(product.specs) : [];
+
+const jsonLd = product
+  ? {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: product.title,
+      description: product.summary,
+      sku: product.sku || product.slug,
+      image: images.map((key) => getMediaUrl(key)),
+      offers: {
+        "@type": "Offer",
+        priceCurrency: currency,
+        price: product.price,
+        availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      },
+    }
+  : undefined;
+---
+
+<BaseLayout
+  title={product ? `${product.title} — ${brand}` : `${t.notFoundTitle} — ${brand}`}
+  description={product?.summary || siteConfig.seoDefaultDescription}
+  canonical={product ? `${siteUrl}${localizePath(`/products/${product.slug}.html`, locale)}` : undefined}
+  jsonLd={jsonLd}
+  siteConfig={siteConfig}
+>
+  {!product ? (
+    <section class="py-24">
+      <div class="container text-center">
+        <h1 class="text-3xl font-semibold text-ink">{t.notFoundTitle}</h1>
+        <p class="mt-3 text-muted">{t.notFoundText}</p>
+        <a href={localizePath("/products", locale)} class="button button-primary mt-6">{t.backToProducts}</a>
+      </div>
+    </section>
+  ) : (
+    <>
+      <section class="py-12 md:py-16">
+        <div class="container">
+          <a href={localizePath("/products", locale)} class="inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-ink">
+            <ArrowLeft size={15} aria-hidden="true" />
+            <span>{t.backToProducts}</span>
+          </a>
+
+          <div class="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-14">
+            <div class="flex flex-col gap-3">
+              <div class="aspect-square overflow-hidden rounded-2xl border border-line/85 bg-media">
+                {images[0] ? (
+                  <img
+                    id="product-main-image"
+                    src={getMediaUrl(images[0])}
+                    alt={product.title}
+                    class="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div class="flex h-full w-full items-center justify-center text-muted/40">
+                    <ShoppingBag size={56} stroke-width={1.2} aria-hidden="true" />
+                  </div>
+                )}
+              </div>
+              {images.length > 1 && (
+                <div class="grid grid-cols-4 gap-3">
+                  {images.map((key, index) => (
+                    <button
+                      type="button"
+                      data-gallery-thumb
+                      data-src={getMediaUrl(key)}
+                      class:list={[
+                        "aspect-square overflow-hidden rounded-xl border bg-media transition-all",
+                        index === 0 ? "border-accent ring-1 ring-accent" : "border-line hover:border-line-strong",
+                      ]}
+                    >
+                      <img src={getMediaUrl(key)} alt={`${product.title} ${index + 1}`} class="h-full w-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div class="flex flex-col">
+              {product.badge && (
+                <span class="mb-3 w-fit rounded-full bg-accent-soft px-3 py-1 font-mono text-xs font-semibold uppercase text-accent-strong">
+                  {product.badge}
+                </span>
+              )}
+              <h1 class="mt-0 mb-3 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{product.title}</h1>
+              {product.summary && <p class="mt-0 mb-6 text-base leading-relaxed text-muted">{product.summary}</p>}
+
+              <div class="mb-6 flex items-baseline gap-3 border-y border-line/80 py-4">
+                <span class="font-mono text-3xl font-bold text-ink">{formatMoney(product.price, currency)}</span>
+                {hasDiscount && (
+                  <span class="font-mono text-base text-muted line-through">
+                    {formatMoney(product.compareAtPrice, currency)}
+                  </span>
+                )}
+                <span class="ml-auto font-mono text-xs text-muted">
+                  {inStock
+                    ? (typeof product.stock === "number" ? t.inStock(product.stock) : "")
+                    : t.outOfStock}
+                </span>
+              </div>
+
+              {variants.length > 0 && (
+                <div class="mb-6">
+                  <p class="mt-0 mb-2.5 text-xs font-semibold tracking-wider uppercase text-muted">{t.variantLabel}</p>
+                  <div class="flex flex-wrap gap-2" data-variant-group>
+                    {variants.map((variant, index) => (
+                      <button
+                        type="button"
+                        data-variant-option
+                        data-value={variant}
+                        class:list={[
+                          "rounded-full border px-4 py-1.5 text-sm font-medium transition-colors",
+                          index === 0
+                            ? "border-accent bg-accent text-accent-text"
+                            : "border-line bg-paper text-ink hover:border-line-strong",
+                        ]}
+                      >
+                        {variant}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {capabilities.commerce && (
+                <div class="mb-8 flex flex-wrap items-center gap-3">
+                  <div class="flex items-center rounded-full border border-line bg-paper">
+                    <button type="button" data-qty-dec class="h-11 w-10 text-base text-ink hover:text-accent-strong" aria-label="Decrease quantity">-</button>
+                    <input
+                      type="number"
+                      min="1"
+                      max="99"
+                      value="1"
+                      data-qty-input
+                      aria-label={t.quantityLabel}
+                      class="h-11 w-12 border-x border-line/70 bg-transparent text-center font-mono text-sm text-ink focus:outline-none"
+                    />
+                    <button type="button" data-qty-inc class="h-11 w-10 text-base text-ink hover:text-accent-strong" aria-label="Increase quantity">+</button>
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={!inStock}
+                    id="detail-add-to-cart"
+                    class="button button-primary h-11 flex-1 justify-center disabled:cursor-not-allowed disabled:opacity-50"
+                    data-slug={product.slug}
+                    data-sku={product.sku || product.slug}
+                    data-title={product.title}
+                    data-variant={variants[0] || ""}
+                    data-price={String(product.price)}
+                    data-currency={currency}
+                    data-cover={product.coverImage || ""}
+                    data-added-label={t.addedToCart}
+                    data-default-label={t.addToCart}
+                  >
+                    <ShoppingBag size={16} aria-hidden="true" />
+                    <span>{inStock ? t.addToCart : t.outOfStock}</span>
+                  </button>
+                </div>
+              )}
+
+              <dl class="mb-6 grid grid-cols-2 gap-3 rounded-2xl border border-line/80 bg-surface p-4 text-xs">
+                {product.sku && (
+                  <div>
+                    <dt class="text-muted">{t.skuLabel}</dt>
+                    <dd class="m-0 mt-0.5 font-mono font-medium text-ink">{product.sku}</dd>
+                  </div>
+                )}
+                {product.category && (
+                  <div>
+                    <dt class="text-muted">{t.categoryLabel}</dt>
+                    <dd class="m-0 mt-0.5 font-medium text-ink">{product.category}</dd>
+                  </div>
+                )}
+              </dl>
+
+              {specsEntries.length > 0 && (
+                <div class="mb-6">
+                  <h2 class="mt-0 mb-3 text-sm font-semibold tracking-wider uppercase text-muted">{t.specsHeading}</h2>
+                  <dl class="divide-y divide-line/70 rounded-2xl border border-line/80 bg-card">
+                    {specsEntries.map(([key, value]) => (
+                      <div class="flex items-center justify-between gap-4 px-4 py-2.5 text-sm">
+                        <dt class="text-muted">{key}</dt>
+                        <dd class="m-0 font-medium text-ink">{String(value)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              )}
+
+              {product.body && (
+                <div class="prose-content space-y-3 border-t border-line/80 pt-6 text-sm leading-relaxed text-ink/90">
+                  {paragraphs(product.body).map((p) => (
+                    <p class="m-0">{p}</p>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {relatedProducts.length > 0 && (
+        <section class="border-t border-line/80 bg-surface py-16 md:py-20">
+          <div class="container">
+            <h2 class="mt-0 mb-8 text-2xl font-semibold tracking-tight text-ink">{t.relatedProducts}</h2>
+            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {relatedProducts.map((item) => (
+                <ProductCard product={item} locale={locale} showAddButton={capabilities.commerce} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+    </>
+  )}
+</BaseLayout>
+
+<script>
+  import { addToCart } from "../../lib/cart";
+
+  const mainImage = document.querySelector("#product-main-image");
+  const thumbs = document.querySelectorAll("[data-gallery-thumb]");
+  thumbs.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (!(btn instanceof HTMLButtonElement) || !(mainImage instanceof HTMLImageElement)) return;
+      const src = btn.dataset.src;
+      if (src) mainImage.src = src;
+      thumbs.forEach((other) => other.classList.remove("border-accent", "ring-1", "ring-accent"));
+      btn.classList.add("border-accent", "ring-1", "ring-accent");
+    });
+  });
+
+  const addBtn = document.querySelector("#detail-add-to-cart");
+  const variantButtons = document.querySelectorAll("[data-variant-option]");
+  variantButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (!(btn instanceof HTMLButtonElement)) return;
+      const value = btn.dataset.value || "";
+      variantButtons.forEach((other) => {
+        other.classList.remove("border-accent", "bg-accent", "text-accent-text");
+        other.classList.add("border-line", "bg-paper", "text-ink");
+      });
+      btn.classList.remove("border-line", "bg-paper", "text-ink");
+      btn.classList.add("border-accent", "bg-accent", "text-accent-text");
+      if (addBtn instanceof HTMLButtonElement) addBtn.dataset.variant = value;
+    });
+  });
+
+  const qtyInput = document.querySelector("[data-qty-input]");
+  document.querySelector("[data-qty-dec]")?.addEventListener("click", () => {
+    if (!(qtyInput instanceof HTMLInputElement)) return;
+    qtyInput.value = String(Math.max(1, Number(qtyInput.value || 1) - 1));
+  });
+  document.querySelector("[data-qty-inc]")?.addEventListener("click", () => {
+    if (!(qtyInput instanceof HTMLInputElement)) return;
+    qtyInput.value = String(Math.min(99, Number(qtyInput.value || 1) + 1));
+  });
+
+  addBtn?.addEventListener("click", () => {
+    if (!(addBtn instanceof HTMLButtonElement) || addBtn.disabled) return;
+    const { slug, sku, title, variant, price, currency, cover, addedLabel, defaultLabel } = addBtn.dataset;
+    const qty = qtyInput instanceof HTMLInputElement ? Math.max(1, Number(qtyInput.value || 1)) : 1;
+    if (!slug || !title) return;
+    addToCart(
+      {
+        slug,
+        sku: sku || slug,
+        title,
+        variant: variant || "",
+        price: Number(price || 0),
+        currency: currency || "CNY",
+        coverImage: cover || "",
+      },
+      qty,
+    );
+    const label = addBtn.querySelector("span");
+    if (label && addedLabel) {
+      label.textContent = addedLabel;
+      window.setTimeout(() => {
+        label.textContent = defaultLabel || addedLabel;
+      }, 1400);
+    }
+  });
+</script>

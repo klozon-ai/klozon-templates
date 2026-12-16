@@ -1,0 +1,39 @@
+type: highlight
+description: Key topic highlight, milestone, or visual callout card
+singleton: false
+fields:
+  slug:
+    type: string
+    required: true
+    filterable: true
+    description: URL slug for the highlight
+  title:
+    type: string
+    required: true
+    description: Highlight title
+  summary:
+    type: text
+    description: Short highlight description
+  metric:
+    type: string
+    description: Optional standout figure or label (e.g. 92%, 14 天, 2026)
+  tag:
+    type: string
+    filterable: true
+    description: Short eyebrow tag or pillar name
+  coverImage:
+    type: string
+    media: true
+    description: Optional visual cover image for alternating showcase blocks
+  sortOrder:
+    type: number
+    description: Numeric ordering priority
+  body:
+    type: text
+    description: Extended context for the highlights page
+  i18n:
+    type: json
+    description: Optional locale overrides for highlight content
+fieldSets:
+  card: ["id", "slug", "title", "summary", "metric", "tag", "coverImage", "sortOrder", "i18n"]
+  detail: ["id", "slug", "title", "summary", "metric", "tag", "coverImage", "sortOrder", "body", "i18n"]

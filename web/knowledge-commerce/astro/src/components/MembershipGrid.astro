@@ -1,0 +1,67 @@
+---
+import { ArrowUpRight, Check } from "@lucide/astro";
+import type { MembershipPlan } from "../klozon-types";
+import { getMessages, localizePath, type Locale } from "../lib/i18n";
+import { formatPrice } from "../lib/klozon";
+
+interface Props {
+  plans: MembershipPlan[];
+  locale: Locale;
+}
+
+const { plans, locale } = Astro.props;
+const t = getMessages(locale);
+
+function cycleSuffix(cycle?: string): string {
+  if (cycle === "yearly") return `/${t.billingYearly}`;
+  if (cycle === "monthly") return `/${t.billingMonthly}`;
+  if (cycle === "lifetime") return ` · ${t.billingLifetime}`;
+  return "";
+}
+---
+
+<div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+  {plans.map((plan) => (
+    <article
+      class:list={[
+        "relative flex flex-col rounded-2xl border p-7 transition-all duration-200",
+        plan.highlighted
+          ? "border-accent bg-card shadow-md ring-1 ring-accent/40"
+          : "border-line/85 bg-card hover:border-line-strong/70 hover:shadow-sm",
+      ]}
+    >
+      {plan.badge && (
+        <span class="mb-3 w-fit rounded-full bg-accent px-3 py-0.5 text-xs font-medium text-accent-text">
+          {plan.badge}
+        </span>
+      )}
+      <h3 class="mt-0 mb-2 text-xl font-semibold text-ink">{plan.title}</h3>
+      <p class="mt-1 mb-3 font-mono text-3xl font-bold tracking-tight text-ink">
+        {plan.billingCycle === "custom"
+          ? t.customQuote
+          : `${formatPrice(plan.price, plan.currency)}${cycleSuffix(plan.billingCycle)}`}
+      </p>
+      {plan.summary && <p class="mt-0 mb-6 text-sm leading-relaxed text-muted">{plan.summary}</p>}
+      {Array.isArray(plan.features) && plan.features.length > 0 && (
+        <ul class="mt-0 mb-8 flex list-none flex-col gap-2.5 border-t border-line/70 pt-5 p-0 text-sm text-ink/90">
+          {plan.features.map((feat) => (
+            <li class="flex items-start gap-2">
+              <Check size={16} stroke-width={2} aria-hidden="true" class="mt-0.5 shrink-0 text-accent-strong" />
+              <span>{feat}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <a
+        class:list={[
+          "button mt-auto w-full",
+          plan.highlighted ? "button-primary" : "button-outline",
+        ]}
+        href={localizePath(plan.ctaHref || "/contact", locale)}
+      >
+        <span>{plan.ctaLabel || t.inquireNow}</span>
+        <ArrowUpRight size={15} stroke-width={1.75} aria-hidden="true" />
+      </a>
+    </article>
+  ))}
+</div>

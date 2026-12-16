@@ -1,0 +1,23 @@
+:root {
+  color-scheme: light;
+  --color-paper: #f7f7f2;
+  --color-ink: #171916;
+  --color-muted: #63675e;
+  --color-line: #d7d9cf;
+  --color-accent: #ed743c;
+  --color-accent-text: #171916;
+  --color-accent-hover: #f38e5e;
+  --color-accent-soft: #f8ded0;
+  --color-accent-strong: #a64d27;
+  --color-error: #a73022;
+  --color-success: #286734;
+  --font-sans: Inter, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --radius-small: 0.25rem;
+  --radius-medium: 0.375rem;
+  --radius-large: 0.5rem;
+  --space-unit: 0.25rem;
+  --space-container: 6rem;
+  --space-section: 6.5rem;
+  --icon-radius: 6px;
+}

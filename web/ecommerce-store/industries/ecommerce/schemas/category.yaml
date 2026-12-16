@@ -1,0 +1,31 @@
+type: category
+description: Storefront product category
+singleton: false
+fields:
+  slug:
+    type: string
+    required: true
+    filterable: true
+    sortable: true
+    description: URL-safe unique identifier within the site
+  title:
+    type: string
+    required: true
+    description: Category display name
+  summary:
+    type: text
+    description: Short description for category cards and SEO
+  coverImage:
+    type: string
+    media: true
+    description: Relative media key for category cover image
+  sortOrder:
+    type: number
+    sortable: true
+    description: Display order on homepage and navigation
+  i18n:
+    type: json
+    description: Optional locale overrides
+fieldSets:
+  card: ["id", "slug", "title", "summary", "coverImage", "sortOrder", "i18n"]
+  detail: ["id", "slug", "title", "summary", "coverImage", "sortOrder", "i18n"]

@@ -1,0 +1,9 @@
+{
+  "name": "@klozon-ai/starter-registry-contracts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test ./*.test.mjs",
+    "verify:http": "node ./verify-local.mjs"
+  }
+}

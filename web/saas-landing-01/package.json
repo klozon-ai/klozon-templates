@@ -1,0 +1,30 @@
+{
+  "name": "@klozon-ai/starter-saas-landing-01",
+  "version": "1.0.0",
+  "description": "Klozon developer-experience SaaS landing starter with dark/light theming and bilingual content",
+  "license": "Apache-2.0",
+  "type": "module",
+  "files": [
+    "template.yaml",
+    "template.manifest.json",
+    "astro",
+    "industries",
+    "styles",
+    "LICENSE",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/klozon-ai/klozon-starter.git",
+    "directory": "packages/saas-landing-01"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "klozonStarter": {
+    "schemaVersion": 1,
+    "id": "saas-landing-01",
+    "industry": "industries/saas/industry.yaml",
+    "styles": "styles"
+  }
+}

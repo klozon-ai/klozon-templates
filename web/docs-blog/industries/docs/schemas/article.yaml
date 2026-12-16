@@ -1,0 +1,39 @@
+type: article
+description: Editorial blog post or technical deep-dive
+singleton: false
+fields:
+  slug:
+    type: string
+    required: true
+    filterable: true
+    description: URL slug for the article
+  title:
+    type: string
+    required: true
+    description: Article headline
+  summary:
+    type: text
+    description: Article abstract or excerpt
+  author:
+    type: string
+    filterable: true
+    description: Author slug or display name
+  tags:
+    type: array
+    description: List of tag slugs associated with the article
+  coverImage:
+    type: string
+    media: true
+    description: Relative media key for cover image
+  readingTime:
+    type: string
+    description: Estimated reading time (e.g. 5 min)
+  body:
+    type: text
+    description: Article content in Markdown or plain text
+  i18n:
+    type: json
+    description: Optional locale overrides for article content
+fieldSets:
+  card: ["id", "slug", "title", "summary", "author", "tags", "coverImage", "readingTime", "i18n"]
+  detail: ["id", "slug", "title", "summary", "author", "tags", "coverImage", "readingTime", "body", "i18n"]

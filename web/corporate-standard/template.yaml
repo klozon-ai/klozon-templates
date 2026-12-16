@@ -1,0 +1,22 @@
+schemaVersion: 1
+name: corporate-standard
+version: 1.1.0
+title: Corporate Standard
+industries:
+  - corporate
+frameworks:
+  astro:
+    version: 1.1.0
+    directory: astro
+    engine: ">=0.1.0 <1.0.0"
+    sdk: "0.1.0"
+styles:
+  - editorial-light
+  - minimal-light
+  - corporate-blue
+manifest: astro/template.manifest.json
+capabilities:
+  auth: false
+  commerce: false
+  leadForm: true
+  aiSupport: true

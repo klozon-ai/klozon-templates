@@ -1,0 +1,62 @@
+/* ---
+name: task_board
+role: reader
+cacheTtl: 0s
+maxRows: 200
+timeoutMs: 3000
+params:
+  - name: site
+    type: string
+    required: false
+    default: default
+  - name: assignedAgent
+    type: string
+    required: false
+    default: ""
+  - name: taskStatus
+    type: string
+    required: false
+    default: ""
+  - name: priority
+    type: string
+    required: false
+    default: ""
+  - name: limit
+    type: int
+    required: false
+    default: 50
+--- */
+SELECT
+    id,
+    site,
+    slug,
+    title,
+    summary,
+    COALESCE(payload::jsonb ->> 'taskStatus', '') AS taskStatus,
+    COALESCE(payload::jsonb ->> 'assignedAgent', '') AS assignedAgent,
+    COALESCE(payload::jsonb ->> 'assignedRole', '') AS assignedRole,
+    COALESCE(payload::jsonb ->> 'priority', 'normal') AS priority,
+    COALESCE(payload::jsonb ->> 'kind', '') AS kind,
+    COALESCE(payload::jsonb ->> 'sourceType', '') AS sourceType,
+    COALESCE(payload::jsonb ->> 'sourceRef', '') AS sourceRef,
+    COALESCE(payload::jsonb ->> 'dueAt', '') AS dueAt,
+    status,
+    created_at,
+    updated_at
+FROM contents
+WHERE site = :site
+  AND type = 'task'
+  AND deleted_at IS NULL
+  AND status <> 'archived'
+  AND (:assignedAgent = '' OR COALESCE(payload::jsonb ->> 'assignedAgent', '') = :assignedAgent)
+  AND (:taskStatus = '' OR COALESCE(payload::jsonb ->> 'taskStatus', '') = :taskStatus)
+  AND (:priority = '' OR COALESCE(payload::jsonb ->> 'priority', 'normal') = :priority)
+ORDER BY
+    CASE COALESCE(payload::jsonb ->> 'priority', 'normal')
+        WHEN 'urgent' THEN 0
+        WHEN 'high' THEN 1
+        WHEN 'normal' THEN 2
+        ELSE 3
+    END ASC,
+    created_at ASC
+LIMIT :limit

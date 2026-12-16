@@ -1,0 +1,78 @@
+---
+import { ArrowUpRight } from "@lucide/astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ProductCard from "../../components/ProductCard.astro";
+import ContactCta from "../../components/ContactCta.astro";
+import Pagination from "../../components/Pagination.astro";
+import { fetchSiteConfig, getBrandName, getKlozonClient, getSiteUrl } from "../../lib/klozon";
+import { getLocale, getMessages, localizeList, localizePath } from "../../lib/i18n";
+
+interface Props {
+  requestedPage: number | null;
+}
+
+const { requestedPage } = Astro.props;
+const pageSize = 6;
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
+if (requestedPage === null) Astro.response.status = 404;
+const [siteConfig, products] = await Promise.all([
+  fetchSiteConfig(locale),
+  requestedPage === null
+    ? Promise.resolve(null)
+    : getKlozonClient().list("product", { fields: ["slug", "title", "summary", "coverImage", "category", "price", "i18n"], page: requestedPage, pageSize, fallback: [] }),
+]);
+const localizedProducts = products ? localizeList(products.data, locale) : [];
+const brandName = getBrandName(siteConfig);
+const pagination = products?.meta?.pagination ?? { page: 1, pageSize, total: 0, pageCount: 0 };
+const isOutOfRange = requestedPage === null || (pagination.pageCount > 0 && pagination.page > pagination.pageCount);
+if (isOutOfRange) Astro.response.status = 404;
+const pageSuffix = pagination.page > 1 ? t.pageSuffix(pagination.page) : "";
+---
+
+<BaseLayout
+  title={`${t.productsTitle}${pageSuffix} | ${brandName}`}
+  description={siteConfig.seoDefaultDescription}
+  canonical={`${getSiteUrl(Astro.url)}${localizePath(pagination.page > 1 ? `/products/${pagination.page}` : "/products", locale)}`}
+  siteConfig={siteConfig}
+>
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">PRODUCTS & SOLUTIONS</p>
+      <h1>{t.productsHeading}</h1>
+      <p>{t.productsIntro}</p>
+    </div>
+  </section>
+
+  <section class="py-14 md:py-22">
+    <div class="container">
+      <div class="mb-10 flex items-center justify-between font-mono text-xs tracking-wider text-muted">
+        <span>{t.productSeries}</span>
+        <span>{t.productsCount(pagination.total)}</span>
+      </div>
+      {isOutOfRange ? (
+        <div class="max-w-xl py-10">
+          <h2 class="mt-0 mb-3 text-2xl font-semibold text-ink">{t.pageNotFoundTitle}</h2>
+          <p class="mt-0 mb-7 text-sm text-muted">{t.productsOutOfRange}</p>
+          <a class="button button-primary" href={localizePath("/products", locale)}>
+            {t.backToProducts} <ArrowUpRight size={16} stroke-width={1.75} aria-hidden="true" />
+          </a>
+        </div>
+      ) : (
+        <>
+          {localizedProducts.length > 0 ? (
+            <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {localizedProducts.map((product, index) => (
+                <ProductCard product={product} siteConfig={siteConfig} index={(pagination.page - 1) * pageSize + index} />
+              ))}
+            </div>
+          ) : (
+            <p class="empty-state">{t.emptyProducts}</p>
+          )}
+          <Pagination basePath="/products" pagination={pagination} label={t.productsPaginationLabel} />
+        </>
+      )}
+    </div>
+  </section>
+  <ContactCta siteConfig={siteConfig} />
+</BaseLayout>

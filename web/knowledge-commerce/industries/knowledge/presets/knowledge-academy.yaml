@@ -1,0 +1,87 @@
+siteType: knowledge-academy
+description: Paid knowledge platform with course catalog, chapter syllabus, membership tiers, instructor profiles, free preview articles, and learner testimonials
+capabilities:
+  auth: false
+  commerce: true
+  leadForm: true
+  aiSupport: true
+headerNav:
+  - id: nav_home
+    label: 首页
+    href: /
+  - id: nav_courses
+    label: 精品课程
+    href: /courses
+  - id: nav_membership
+    label: 会员订阅
+    href: /membership
+  - id: nav_articles
+    label: 免费试读
+    href: /articles
+  - id: nav_contact
+    label: 课程咨询
+    href: /contact
+footerNav:
+  - id: footer_courses
+    label: 全部课程
+    href: /courses
+  - id: footer_membership
+    label: 会员权益
+    href: /membership
+  - id: footer_about
+    label: 关于学院
+    href: /about
+  - id: footer_privacy
+    label: 隐私政策
+    href: /privacy
+  - id: footer_terms
+    label: 服务条款
+    href: /terms
+defaultPages:
+  - slug: home
+    title: 把一线实战经验，沉淀为可复用的系统课程
+    summary: 面向技术人与产品构建者的知识付费学院：深度专栏、实战训练营与年度会员，助你跳过试错成本。
+    template: knowledge-home
+    body: 从系统架构、AI 工程化到产品商业化，每门课程均配套完整讲义、源码与社群答疑。
+  - slug: about
+    title: 关于我们
+    summary: 了解学院的教研标准、主理人团队与内容更新承诺。
+    template: about
+    body: 我们坚持只由具备一线实战经验的从业者担任讲师，所有付费内容持续迭代并开放试读章节。
+  - slug: contact
+    title: 课程咨询与企业内训
+    summary: 不确定哪门课程适合自己，或需要团队采购与企业内训方案？欢迎随时联系我们。
+    template: contact
+    body: 提交您的学习目标或团队人数，课程顾问会在 1 个工作日内为您匹配学习路径与报价。
+rolePermissions:
+  reader:
+    - schema:read
+    - content:*:read
+    - stats:read
+    - view:read
+    - template:read
+    - search:read
+  drafter:
+    - schema:read
+    - content:*:read
+    - content:*:write
+    - media:upload
+    - stats:read
+    - view:read
+    - template:read
+    - search:read
+defaultAgents:
+  - name: course-editor
+    role: drafter
+    allowedTypes:
+      - course
+      - membership_plan
+      - instructor
+      - article
+      - testimonial
+      - faq
+      - page
+  - name: support-agent
+    role: reader
+    extraPermissions:
+      - intake:lead

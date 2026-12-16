@@ -1,0 +1,46 @@
+---
+import { ArrowUpRight, Clock } from "@lucide/astro";
+import type { Article } from "../klozon-types";
+import { getMessages, localizePath, type Locale } from "../lib/i18n";
+
+interface Props {
+  article: Article;
+  locale: Locale;
+}
+
+const { article, locale } = Astro.props;
+const t = getMessages(locale);
+const href = localizePath(`/articles/${article.slug}.html`, locale);
+---
+
+<article class="group flex flex-col justify-between rounded-2xl border border-line/85 bg-card p-6 transition-all duration-200 hover:border-line-strong/70 hover:shadow-sm">
+  <div>
+    <div class="mb-3 flex flex-wrap items-center gap-2 text-xs text-muted">
+      {article.isFreePreview !== false && (
+        <span class="rounded-full bg-accent-soft px-2.5 py-0.5 font-medium text-accent-strong">
+          {t.freeReadBadge}
+        </span>
+      )}
+      {article.category && <span>{article.category}</span>}
+      {article.readTime && (
+        <span class="inline-flex items-center gap-1">
+          <Clock size={12} stroke-width={1.75} aria-hidden="true" />
+          {article.readTime}
+        </span>
+      )}
+    </div>
+    <h3 class="mt-0 mb-2 text-lg font-semibold leading-snug text-ink">
+      <a href={href} class="transition-colors group-hover:text-accent-strong">{article.title}</a>
+    </h3>
+    {article.summary && (
+      <p class="mt-0 mb-5 text-sm leading-relaxed text-muted">{article.summary}</p>
+    )}
+  </div>
+  <div class="flex items-center justify-between border-t border-line/70 pt-4 text-xs text-muted">
+    <span>{article.author || ""}</span>
+    <a href={href} class="inline-flex items-center gap-1 font-medium text-ink transition-colors group-hover:text-accent-strong">
+      <span>{t.freeReadBadge}</span>
+      <ArrowUpRight size={14} stroke-width={1.8} aria-hidden="true" />
+    </a>
+  </div>
+</article>

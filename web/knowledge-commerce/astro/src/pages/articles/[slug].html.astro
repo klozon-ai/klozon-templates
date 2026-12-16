@@ -1,0 +1,79 @@
+---
+import { ArrowLeft, Clock } from "@lucide/astro";
+import ContactCta from "../../components/ContactCta.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import type { Article } from "../../klozon-types";
+import { DEFAULTS, resolveCollection } from "../../lib/defaults";
+import { getLocale, getMessages, localizeList, localizePath, localizeRecord } from "../../lib/i18n";
+import { fetchSiteConfig, getBrandName, getCapabilities, getKlozonClient, getSiteUrl, paragraphs } from "../../lib/klozon";
+
+const { slug } = Astro.params;
+const klz = getKlozonClient();
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
+
+const [siteConfig, articleRes] = await Promise.all([
+  fetchSiteConfig(locale),
+  klz.list("article", { fields: "@detail", filter: { slug: slug ?? "" }, pageSize: 1, fallback: [] }),
+]);
+
+const fallbackMatch = resolveCollection<Article>(localizeList([], locale), DEFAULTS.articles, locale).find((a) => a.slug === slug);
+const article: Article | undefined = articleRes.data[0] ? localizeRecord(articleRes.data[0] as unknown as Article, locale) : fallbackMatch;
+
+if (!article) {
+  return Astro.redirect(localizePath("/articles", locale));
+}
+
+const brand = getBrandName(siteConfig);
+const capabilities = getCapabilities(siteConfig);
+---
+
+<BaseLayout
+  title={`${article.title} · ${brand}`}
+  description={article.summary}
+  canonical={`${getSiteUrl(Astro.url)}${localizePath(`/articles/${article.slug}.html`, locale)}`}
+  siteConfig={siteConfig}
+>
+  <article class="py-14 md:py-20">
+    <div class="container max-w-3xl">
+      <a
+        href={localizePath("/articles", locale)}
+        class="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-ink"
+      >
+        <ArrowLeft size={15} stroke-width={1.8} aria-hidden="true" />
+        <span>{t.backToArticles}</span>
+      </a>
+
+      <div class="mb-4 flex flex-wrap items-center gap-2.5 text-xs text-muted">
+        {article.isFreePreview !== false && (
+          <span class="rounded-full bg-accent-soft px-2.5 py-0.5 font-medium text-accent-strong">
+            {t.freeReadBadge}
+          </span>
+        )}
+        {article.category && <span>{article.category}</span>}
+        {article.readTime && (
+          <span class="inline-flex items-center gap-1">
+            <Clock size={12} stroke-width={1.75} aria-hidden="true" />
+            {article.readTime}
+          </span>
+        )}
+        {article.author && <span>· {article.author}</span>}
+      </div>
+
+      <h1 class="mt-0 mb-5 text-3xl font-bold tracking-tight text-ink md:text-4xl">{article.title}</h1>
+      {article.summary && (
+        <p class="mt-0 mb-8 border-l-2 border-accent pl-4 text-base leading-relaxed text-muted md:text-lg">
+          {article.summary}
+        </p>
+      )}
+
+      <div class="space-y-5 border-t border-line/80 pt-8 text-base leading-relaxed text-ink/90">
+        {paragraphs(article.body).map((para) => (
+          <p class="m-0">{para}</p>
+        ))}
+      </div>
+    </div>
+  </article>
+
+  {capabilities.leadForm && <ContactCta siteConfig={siteConfig} />}
+</BaseLayout>

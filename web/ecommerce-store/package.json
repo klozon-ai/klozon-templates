@@ -1,0 +1,30 @@
+{
+  "name": "@klozon-ai/starter-ecommerce-store",
+  "version": "1.0.0",
+  "description": "Official self-contained E-Commerce Storefront Astro starter for Klozon",
+  "license": "Apache-2.0",
+  "type": "module",
+  "files": [
+    "template.yaml",
+    "template.manifest.json",
+    "astro",
+    "industries",
+    "styles",
+    "LICENSE",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/klozon-ai/klozon-starter.git",
+    "directory": "packages/ecommerce-store"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "klozonStarter": {
+    "schemaVersion": 1,
+    "id": "ecommerce-store",
+    "industry": "industries/ecommerce/industry.yaml",
+    "styles": "styles"
+  }
+}

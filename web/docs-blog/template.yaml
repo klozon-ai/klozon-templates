@@ -1,0 +1,22 @@
+schemaVersion: 1
+name: docs-blog
+version: 1.0.0
+title: Docs & Blog
+industries:
+  - docs
+frameworks:
+  astro:
+    version: 1.0.0
+    directory: astro
+    engine: ">=0.1.0 <1.0.0"
+    sdk: "0.1.0"
+styles:
+  - editorial-light
+  - minimal-light
+  - corporate-blue
+manifest: astro/template.manifest.json
+capabilities:
+  auth: false
+  commerce: false
+  leadForm: true
+  aiSupport: true

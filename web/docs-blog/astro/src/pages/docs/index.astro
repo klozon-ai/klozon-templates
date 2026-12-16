@@ -1,0 +1,57 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import type { DocPage } from "../../klozon-types";
+import { getLocale, getMessages, localizeList, localizePath } from "../../lib/i18n";
+import { fetchSiteConfig, getBrandName, getKlozonClient, getSiteUrl } from "../../lib/klozon";
+
+const locale = getLocale(Astro.locals);
+const t = getMessages(locale);
+const [siteConfig, docsRes] = await Promise.all([
+  fetchSiteConfig(locale),
+  getKlozonClient().list("doc_page", { fields: "@card", pageSize: 200, fallback: [] }),
+]);
+
+const grouped = new Map<string, DocPage[]>();
+for (const doc of localizeList(docsRes.data, locale)) {
+  const key = doc.section || t.generalSection;
+  const bucket = grouped.get(key) ?? [];
+  bucket.push(doc);
+  grouped.set(key, bucket);
+}
+const brand = getBrandName(siteConfig);
+---
+
+<BaseLayout title={`${t.footerDocs} · ${brand}`} canonical={`${getSiteUrl(Astro.url)}${localizePath("/docs", locale)}`} siteConfig={siteConfig}>
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">DOCUMENTATION</p>
+      <h1>{t.footerDocs}</h1>
+      {siteConfig.seoDefaultDescription && <p>{siteConfig.seoDefaultDescription}</p>}
+    </div>
+  </section>
+
+  <section class="py-16 md:py-24">
+    <div class="container flex flex-col gap-14">
+      {[...grouped.entries()].map(([section, items]) => (
+        <div>
+          <h2 class="mt-0 mb-5 font-mono text-xs font-semibold tracking-[0.14em] uppercase text-accent-strong">
+            {section}
+          </h2>
+          <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {items.map((doc) => (
+              <a
+                class="group flex flex-col rounded-2xl border border-line/85 bg-card p-6 transition-all duration-200 hover:border-line-strong/70 hover:bg-surface/60 hover:shadow-sm"
+                href={localizePath(`/docs/${doc.slug}.html`, locale)}
+              >
+                <h3 class="mt-0 mb-2 text-lg font-semibold tracking-tight text-ink transition-colors group-hover:text-accent-strong">
+                  {doc.title}
+                </h3>
+                {doc.summary && <p class="m-0 text-sm leading-relaxed text-muted">{doc.summary}</p>}
+              </a>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

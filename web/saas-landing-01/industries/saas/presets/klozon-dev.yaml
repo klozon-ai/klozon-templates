@@ -1,0 +1,75 @@
+siteType: saas-landing-01
+brandName: Klozon
+title: Klozon
+description: Klozon developer-first product site with features, pricing, changelog, FAQ, lead intake, and AI support
+seoDefaultTitle: "Klozon — Built for developers"
+seoDefaultDescription: "Klozon is the developer-first platform for content, data, and AI workflows — all in one console."
+capabilities:
+  auth: false
+  commerce: false
+  leadForm: true
+  aiSupport: true
+headerNav:
+  - id: nav_home
+    label: Home
+    href: /
+  - id: nav_features
+    label: Features
+    href: /features
+  - id: nav_pricing
+    label: Pricing
+    href: /pricing
+  - id: nav_changelog
+    label: Changelog
+    href: /changelog
+  - id: nav_contact
+    label: Contact
+    href: /contact
+footerNav:
+  - id: footer_privacy
+    label: Privacy Policy
+    href: /privacy
+  - id: footer_terms
+    label: Terms of Service
+    href: /terms
+defaultPages:
+  - slug: home
+    title: "Built for developers"
+    summary: "Content, data, and AI workflows — all in one console."
+    template: landing
+    body: Klozon product launch home page.
+  - slug: contact
+    title: Book a Demo
+    summary: Talk to the Klozon team or join the waitlist
+    template: contact
+    body: Share your use case and the Klozon team will reach out shortly.
+rolePermissions:
+  reader:
+    - schema:read
+    - content:*:read
+    - stats:read
+    - view:read
+    - template:read
+    - search:read
+  drafter:
+    - schema:read
+    - content:*:read
+    - content:*:write
+    - media:upload
+    - stats:read
+    - view:read
+    - template:read
+    - search:read
+defaultAgents:
+  - name: content-drafter
+    role: drafter
+    allowedTypes:
+      - feature
+      - pricing_plan
+      - changelog
+      - faq
+      - page
+  - name: support-agent
+    role: reader
+    extraPermissions:
+      - intake:lead

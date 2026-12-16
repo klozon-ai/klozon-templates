@@ -1,0 +1,66 @@
+type: course
+description: Paid knowledge course, column, or workshop
+singleton: false
+fields:
+  slug:
+    type: string
+    required: true
+    filterable: true
+    description: URL slug for the course
+  title:
+    type: string
+    required: true
+    description: Course title
+  summary:
+    type: text
+    description: Short positioning summary for course cards
+  category:
+    type: string
+    filterable: true
+    description: Course category (e.g. AI 实战, 产品增长, 架构工程)
+  instructor:
+    type: string
+    description: Lead instructor name
+  level:
+    type: string
+    enum: ["beginner", "intermediate", "advanced"]
+    filterable: true
+    description: Target learner proficiency level
+  duration:
+    type: string
+    description: Total learning duration (e.g. 12 小时)
+  lessonCount:
+    type: number
+    description: Total number of lessons or chapters
+  price:
+    type: number
+    description: Current selling price
+  originalPrice:
+    type: number
+    description: Original list price for discount display
+  currency:
+    type: string
+    description: ISO currency code (e.g. CNY, USD)
+  coverImage:
+    type: string
+    description: Course cover image media key or URL
+  featured:
+    type: boolean
+    filterable: true
+    description: Highlight on homepage featured section
+  freePreview:
+    type: boolean
+    filterable: true
+    description: Whether at least one chapter is open for free preview
+  chapters:
+    type: array
+    description: Ordered syllabus chapters ({ title, duration, free })
+  body:
+    type: text
+    description: Detailed course introduction and learning outcomes
+  i18n:
+    type: json
+    description: Optional locale overrides for course copy
+fieldSets:
+  card: ["id", "slug", "title", "summary", "category", "instructor", "level", "duration", "lessonCount", "price", "originalPrice", "currency", "coverImage", "featured", "freePreview", "i18n"]
+  detail: ["id", "slug", "title", "summary", "category", "instructor", "level", "duration", "lessonCount", "price", "originalPrice", "currency", "coverImage", "featured", "freePreview", "chapters", "body", "i18n"]

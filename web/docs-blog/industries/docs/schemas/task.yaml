@@ -1,0 +1,63 @@
+type: task
+description: Work item routed between agents inside one site, used as the backbone of the agent team loop
+singleton: false
+fields:
+  slug:
+    type: string
+    required: true
+    filterable: true
+    description: URL-safe unique identifier within the site
+  title:
+    type: string
+    required: true
+    description: Short imperative summary of the work item
+  summary:
+    type: text
+    description: Full task description, acceptance criteria and handoff context
+  taskStatus:
+    type: string
+    enum: ["open", "claimed", "in_progress", "review", "done", "blocked"]
+    filterable: true
+    sortable: true
+    description: Workflow state. The built-in contents.status only tracks draft, published and archived, so the fine grained workflow lives here
+  assignedAgent:
+    type: string
+    filterable: true
+    description: Agent name that currently owns the task
+  assignedRole:
+    type: string
+    filterable: true
+    description: Role expected to pick up the task when no agent is assigned yet
+  priority:
+    type: string
+    enum: ["low", "normal", "high", "urgent"]
+    filterable: true
+    sortable: true
+    default: normal
+    description: Task priority used for board ordering
+  kind:
+    type: string
+    enum: ["feature", "fix", "content", "ops", "finance", "other"]
+    filterable: true
+    description: Work category driving routing and reporting
+  sourceType:
+    type: string
+    filterable: true
+    description: Content type the task was raised from, for example lead, feedback or goal
+  sourceId:
+    type: string
+    description: Content id of the origin record, used to close the feedback loop
+  sourceRef:
+    type: string
+    description: Human readable reference to the origin record, for example a lead slug
+  dueAt:
+    type: datetime
+    filterable: true
+    sortable: true
+    description: Optional deadline for the task
+  notes:
+    type: text
+    description: Handoff notes exchanged between agents
+fieldSets:
+  card: ["id", "slug", "title", "summary", "taskStatus", "assignedAgent", "priority", "kind", "dueAt"]
+  detail: ["id", "slug", "title", "summary", "taskStatus", "assignedAgent", "assignedRole", "priority", "kind", "sourceType", "sourceId", "sourceRef", "dueAt", "notes", "status", "created_at", "updated_at"]

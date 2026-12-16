@@ -1,0 +1,71 @@
+siteType: agency-advisory
+description: B2B consulting, agency, and legal services site with case studies, team directory, testimonials, and lead intake
+capabilities:
+  auth: false
+  commerce: false
+  leadForm: true
+  aiSupport: true
+headerNav:
+  - id: nav_home
+    label: Home
+    href: /
+  - id: nav_services
+    label: Services
+    href: /services
+  - id: nav_cases
+    label: Case Studies
+    href: /cases
+  - id: nav_team
+    label: Team
+    href: /team
+  - id: nav_contact
+    label: Consult
+    href: /contact
+footerNav:
+  - id: footer_privacy
+    label: Privacy Policy
+    href: /privacy
+  - id: footer_terms
+    label: Terms of Service
+    href: /terms
+defaultPages:
+  - slug: home
+    title: Advisory & Services
+    summary: Trusted expertise for complex business challenges
+    template: landing
+    body: Official consulting and professional services home page.
+  - slug: contact
+    title: Book a Consultation
+    summary: Speak with a partner about your project
+    template: contact
+    body: Reach out to schedule an initial consultation.
+rolePermissions:
+  reader:
+    - schema:read
+    - content:*:read
+    - stats:read
+    - view:read
+    - template:read
+    - search:read
+  drafter:
+    - schema:read
+    - content:*:read
+    - content:*:write
+    - media:upload
+    - stats:read
+    - view:read
+    - template:read
+    - search:read
+defaultAgents:
+  - name: content-drafter
+    role: drafter
+    allowedTypes:
+      - service
+      - case_study
+      - team_member
+      - testimonial
+      - page
+  - name: support-agent
+    role: reader
+    extraPermissions:
+      - intake:lead

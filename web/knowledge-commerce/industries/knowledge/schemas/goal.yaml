@@ -1,0 +1,45 @@
+type: goal
+description: Business goal owned by the orchestrator agent, used as the top of the agent team loop
+singleton: false
+fields:
+  slug:
+    type: string
+    required: true
+    filterable: true
+    description: URL-safe unique identifier within the site
+  title:
+    type: string
+    required: true
+    description: Goal statement in one sentence
+  summary:
+    type: text
+    description: Context, scope and guardrails for the goal
+  goalStatus:
+    type: string
+    enum: ["active", "achieved", "paused", "dropped"]
+    filterable: true
+    sortable: true
+    description: Goal lifecycle state. The built-in contents.status only tracks draft, published and archived
+  owner:
+    type: string
+    filterable: true
+    description: Agent or role accountable for the goal
+  metric:
+    type: string
+    description: Name of the metric that measures progress, for example qualified_leads
+  targetValue:
+    type: number
+    description: Target value for the metric within the period
+  currentValue:
+    type: number
+    description: Latest observed value for the metric
+  period:
+    type: string
+    filterable: true
+    description: Measurement period, for example 2026-Q4
+  linkedTaskType:
+    type: string
+    description: Reserved content type used to bind tasks to this goal
+fieldSets:
+  card: ["id", "slug", "title", "summary", "goalStatus", "metric", "targetValue", "currentValue", "period"]
+  detail: ["id", "slug", "title", "summary", "goalStatus", "owner", "metric", "targetValue", "currentValue", "period", "linkedTaskType", "status", "created_at", "updated_at"]

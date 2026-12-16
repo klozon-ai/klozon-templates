@@ -1,0 +1,33 @@
+schemaVersion: 1
+name: topic
+version: 1.0.0
+title: Topic & Feature Showcase
+preset: topic-editorial
+schemas:
+  - schemas/site_config.yaml
+  - schemas/page.yaml
+  - schemas/story.yaml
+  - schemas/highlight.yaml
+  - schemas/faq.yaml
+  - schemas/lead.yaml
+  - schemas/task.yaml
+  - schemas/feedback.yaml
+  - schemas/goal.yaml
+presets:
+  - presets/topic-editorial.yaml
+views:
+  - views/featured_stories.sqlite.sql
+  - views/featured_stories.postgres.sql
+  - views/featured_stories.mysql.sql
+  - views/topic_highlights.sqlite.sql
+  - views/topic_highlights.postgres.sql
+  - views/topic_highlights.mysql.sql
+  - views/task_board.sqlite.sql
+  - views/task_board.postgres.sql
+  - views/task_board.mysql.sql
+  - views/audit_trail.sqlite.sql
+  - views/audit_trail.postgres.sql
+  - views/audit_trail.mysql.sql
+examples:
+  directory: content
+  optional: true

@@ -1,0 +1,85 @@
+siteType: retail-storefront
+description: Direct-to-consumer and retail e-commerce storefront with catalog, categories, collections, shopping cart, order intake, and AI support
+capabilities:
+  auth: false
+  commerce: true
+  leadForm: true
+  aiSupport: true
+headerNav:
+  - id: nav_home
+    label: Home
+    href: /
+  - id: nav_products
+    label: Shop
+    href: /products
+  - id: nav_collections
+    label: Collections
+    href: /collections
+  - id: nav_about
+    label: About
+    href: /about
+  - id: nav_contact
+    label: Support
+    href: /contact
+footerNav:
+  - id: footer_shipping
+    label: Shipping & Returns
+    href: /shipping
+  - id: footer_privacy
+    label: Privacy Policy
+    href: /privacy
+  - id: footer_terms
+    label: Terms of Service
+    href: /terms
+defaultPages:
+  - slug: home
+    title: Curated Essentials for Everyday Living
+    summary: Discover thoughtfully crafted goods, transparent pricing, and fast direct delivery.
+    template: landing
+    body: Official storefront home page.
+  - slug: about
+    title: About Our Store
+    summary: Crafted with intention, backed by direct service and transparent quality standards.
+    template: standard
+    body: We partner directly with makers and suppliers to bring durable, everyday essentials to your doorstep.
+  - slug: shipping
+    title: Shipping & Returns
+    summary: Clear dispatch timelines, tracked delivery, and hassle-free 30-day returns.
+    template: standard
+    body: Orders are processed within 1-2 business days. Unused items in original packaging can be returned within 30 days.
+  - slug: contact
+    title: Customer Support
+    summary: Questions about an order, sizing, or wholesale inquiries? Reach our team anytime.
+    template: contact
+    body: Share your question or order details and our support team will respond promptly.
+rolePermissions:
+  reader:
+    - schema:read
+    - content:*:read
+    - stats:read
+    - view:read
+    - template:read
+    - search:read
+  drafter:
+    - schema:read
+    - content:*:read
+    - content:*:write
+    - media:upload
+    - stats:read
+    - view:read
+    - template:read
+    - search:read
+defaultAgents:
+  - name: catalog-merchandiser
+    role: drafter
+    allowedTypes:
+      - product
+      - category
+      - collection
+      - faq
+      - page
+  - name: order-support-agent
+    role: reader
+    extraPermissions:
+      - intake:order_inquiry
+      - intake:lead

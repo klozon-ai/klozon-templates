@@ -1,0 +1,38 @@
+:root {
+  color-scheme: dark;
+  --color-paper: #050506;
+  --color-ink: #f4f4f5;
+  --color-muted: #a1a1aa;
+  --color-line: #26262b;
+  --color-accent: #8b7cf6;
+  --color-accent-text: #0a0a0c;
+  --color-accent-hover: #a99bfa;
+  --color-accent-soft: #241d47;
+  --color-accent-strong: #c3b8fb;
+  --color-error: #f87171;
+  --color-success: #34d399;
+  --font-sans: Inter, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --radius-small: 0.25rem;
+  --radius-medium: 0.375rem;
+  --radius-large: 0.5rem;
+  --space-unit: 0.25rem;
+  --space-container: 6rem;
+  --space-section: 6.5rem;
+  --icon-radius: 6px;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-paper: var(--klozon-light-paper, #fafafa);
+  --color-ink: var(--klozon-light-ink, #18181b);
+  --color-muted: var(--klozon-light-muted, #52525b);
+  --color-line: var(--klozon-light-line, #e4e4e7);
+  --color-accent: var(--klozon-light-accent, #6d5ef0);
+  --color-accent-text: var(--klozon-light-accent-text, #ffffff);
+  --color-accent-hover: var(--klozon-light-accent-hover, #5a4be0);
+  --color-accent-soft: var(--klozon-light-accent-soft, #ece9fd);
+  --color-accent-strong: var(--klozon-light-accent-strong, #5446d6);
+  --color-error: var(--klozon-light-error, #b91c1c);
+  --color-success: var(--klozon-light-success, #15803d);
+}
