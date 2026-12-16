@@ -1,7 +1,7 @@
 # Starter registry contracts
 
 This directory owns the curated registry and shared fixture contract used by
-the Go CLI and `@klozon-ai/create-site`. It is not a public template marketplace.
+the Go CLI. It is not a public template marketplace.
 
 ```sh
 pnpm --dir registry test
