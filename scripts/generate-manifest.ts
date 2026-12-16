@@ -203,7 +203,7 @@ function resolveOutPath(argv: string[], rootDir: string): string {
   if (outIdx !== -1 && argv[outIdx + 1]) {
     return resolve(rootDir, argv[outIdx + 1]);
   }
-  return join(rootDir, "dist", "templates.json");
+  return join(rootDir, "", "templates.json");
 }
 
 function main(): void {
