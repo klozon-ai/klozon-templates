@@ -5,11 +5,7 @@
   "license": "Apache-2.0",
   "type": "module",
   "files": [
-    "template.yaml",
-    "template.manifest.json",
-    "astro",
-    "industries",
-    "styles",
+    "template",
     "docs",
     "LICENSE",
     "README.md"
@@ -25,7 +21,7 @@
   "klozonStarter": {
     "schemaVersion": 1,
     "id": "corporate-standard",
-    "industry": "industries/corporate/industry.yaml",
-    "styles": "styles"
+    "industry": "template/industries/corporate/industry.yaml",
+    "styles": "template/styles"
   }
 }

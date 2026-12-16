@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { integrityFor, parseStarterRegistry } from "./contract.mjs";
@@ -18,16 +19,65 @@ const expectedErrors = {
   "missing-integrity": "MISSING_INTEGRITY",
 };
 
+const IGNORED_STAGE_ENTRIES = new Set([
+  "node_modules",
+  "dist",
+  "build",
+  "out",
+  ".astro",
+  ".logs",
+  ".DS_Store",
+]);
+
+function resolveTemplateDir(starterDirectory) {
+  const nested = join(starterDirectory, "template");
+  return existsSync(join(nested, "template.yaml")) ? nested : starterDirectory;
+}
+
 export function packStarter(starterId, destination) {
   const starterDirectory = resolve(packagesDirectory, starterId);
-  const output = execFileSync(
-    "pnpm",
-    ["pack", "--pack-destination", destination],
-    { cwd: starterDirectory, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] },
-  );
-  const filename = output.trim().split("\n").at(-1).trim();
-  const tarball = resolve(destination, filename);
-  return { filename, path: tarball, data: readFileSync(tarball) };
+  const nestedTemplateDir = join(starterDirectory, "template");
+  let packCwd = starterDirectory;
+  let stageTmp = null;
+
+  if (existsSync(join(nestedTemplateDir, "template.yaml"))) {
+    stageTmp = mkdtempSync(join(tmpdir(), "klozon-fixture-stage-"));
+    const filter = (src) => !IGNORED_STAGE_ENTRIES.has(basename(src));
+    const templateEntries = readdirSync(nestedTemplateDir);
+    for (const entry of templateEntries) {
+      if (IGNORED_STAGE_ENTRIES.has(entry)) continue;
+      cpSync(join(nestedTemplateDir, entry), join(stageTmp, entry), { recursive: true, filter });
+    }
+    for (const rootEntry of ["README.md", "LICENSE", "docs"]) {
+      const srcPath = join(starterDirectory, rootEntry);
+      if (existsSync(srcPath)) {
+        cpSync(srcPath, join(stageTmp, rootEntry), { recursive: true, filter });
+      }
+    }
+    const pkg = JSON.parse(readFileSync(join(starterDirectory, "package.json"), "utf8"));
+    if (Array.isArray(pkg.files)) {
+      pkg.files = pkg.files.flatMap((entry) =>
+        entry === "template" ? templateEntries.filter((e) => !IGNORED_STAGE_ENTRIES.has(e)) : [entry],
+      );
+    }
+    writeFileSync(join(stageTmp, "package.json"), `${JSON.stringify(pkg, null, 2)}\n`, "utf8");
+    packCwd = stageTmp;
+  }
+
+  try {
+    const output = execFileSync(
+      "pnpm",
+      ["pack", "--pack-destination", destination],
+      { cwd: packCwd, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] },
+    );
+    const filename = output.trim().split("\n").at(-1).trim();
+    const tarball = resolve(destination, filename);
+    return { filename, path: tarball, data: readFileSync(tarball) };
+  } finally {
+    if (stageTmp) {
+      rmSync(stageTmp, { recursive: true, force: true });
+    }
+  }
 }
 
 export function packCorporateStandard(destination) {
@@ -66,7 +116,7 @@ export function loadStarterRegistry() {
     .map((entry) => {
       const id = entry.name;
       const pkg = JSON.parse(readFileSync(join(packagesDirectory, id, "package.json"), "utf8"));
-      const yaml = readFileSync(join(packagesDirectory, id, "template.yaml"), "utf8");
+      const yaml = readFileSync(join(resolveTemplateDir(join(packagesDirectory, id)), "template.yaml"), "utf8");
       const engine = yaml.match(/^\s+engine:\s*["']?([^"'\n]+)["']?/m)?.[1]?.trim() ?? ">=0.1.0 <1.0.0";
       const sdk = yaml.match(/^\s+sdk:\s*["']?([^"'\n]+)["']?/m)?.[1]?.trim() ?? "0.1.0";
       return {

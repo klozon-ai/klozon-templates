@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -11,7 +12,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 type Platform = "web" | "app" | "miniprogram";
@@ -177,9 +178,30 @@ function parseTemplateYaml(content: string): ParsedTemplateYaml {
   return result;
 }
 
-function readDescriptionFallback(templateDir: string): string {
-  for (const file of ["template.manifest.json", "package.json"]) {
-    const filePath = join(templateDir, file);
+const IGNORED_STAGE_ENTRIES = new Set([
+  "node_modules",
+  "dist",
+  "build",
+  "out",
+  ".astro",
+  ".logs",
+  ".DS_Store",
+]);
+
+function resolveTemplateDir(starterDir: string): string {
+  const nested = join(starterDir, "template");
+  if (existsSync(join(nested, "template.yaml"))) {
+    return nested;
+  }
+  return starterDir;
+}
+
+function readDescriptionFallback(starterDir: string): string {
+  const candidates = [
+    join(resolveTemplateDir(starterDir), "template.manifest.json"),
+    join(starterDir, "package.json"),
+  ];
+  for (const filePath of candidates) {
     if (!existsSync(filePath)) continue;
     try {
       const parsed = JSON.parse(readFileSync(filePath, "utf8")) as { description?: unknown };
@@ -205,7 +227,10 @@ function packOne(rootDir: string, platform: Platform, starterId: string): void {
     throw new Error(`starter package not found: ${pkgJsonPath}`);
   }
 
-  const pkg = JSON.parse(readFileSync(pkgJsonPath, "utf8")) as { version?: string };
+  const pkg = JSON.parse(readFileSync(pkgJsonPath, "utf8")) as {
+    version?: string;
+    files?: string[];
+  };
   const version = pkg.version || "0.0.0";
   const outDir = join(rootDir, "artifacts", platform);
   mkdirSync(outDir, { recursive: true });
@@ -213,7 +238,42 @@ function packOne(rootDir: string, platform: Platform, starterId: string): void {
   const tmpDir = mkdtempSync(join(tmpdir(), "klozon-pack-"));
   try {
     console.log(`--- packing ${platform}/${starterId}@${version} ---`);
-    execFileSync("pnpm", ["--dir", pkgDir, "pack", "--pack-destination", tmpDir], {
+    let packSourceDir = pkgDir;
+    const nestedTemplateDir = join(pkgDir, "template");
+    if (existsSync(join(nestedTemplateDir, "template.yaml"))) {
+      // Flatten template/ into package root inside a staging dir to preserve the
+      // engine's package/template.yaml tarball contract.
+      const stageDir = join(tmpDir, "stage");
+      mkdirSync(stageDir, { recursive: true });
+      const filter = (src: string) => !IGNORED_STAGE_ENTRIES.has(basename(src));
+
+      const templateEntries = readdirSync(nestedTemplateDir);
+      for (const entry of templateEntries) {
+        if (IGNORED_STAGE_ENTRIES.has(entry)) continue;
+        cpSync(join(nestedTemplateDir, entry), join(stageDir, entry), {
+          recursive: true,
+          filter,
+        });
+      }
+
+      for (const rootEntry of ["README.md", "LICENSE", "docs"]) {
+        const srcPath = join(pkgDir, rootEntry);
+        if (existsSync(srcPath)) {
+          cpSync(srcPath, join(stageDir, rootEntry), { recursive: true, filter });
+        }
+      }
+
+      const stagedPkg = { ...pkg };
+      if (Array.isArray(pkg.files)) {
+        stagedPkg.files = pkg.files.flatMap((entry) =>
+          entry === "template" ? templateEntries.filter((e) => !IGNORED_STAGE_ENTRIES.has(e)) : [entry],
+        );
+      }
+      writeFileSync(join(stageDir, "package.json"), `${JSON.stringify(stagedPkg, null, 2)}\n`, "utf8");
+      packSourceDir = stageDir;
+    }
+
+    execFileSync("pnpm", ["--dir", packSourceDir, "pack", "--pack-destination", tmpDir], {
       stdio: ["ignore", "ignore", "inherit"],
     });
 
@@ -275,8 +335,8 @@ function scanPlatform(
     .sort((a, b) => a.name.localeCompare(b.name));
 
   for (const entry of entries) {
-    const templateDir = join(platformDir, entry.name);
-    const yamlPath = join(templateDir, "template.yaml");
+    const starterDir = join(platformDir, entry.name);
+    const yamlPath = join(resolveTemplateDir(starterDir), "template.yaml");
     if (!existsSync(yamlPath)) continue;
 
     const meta = parseTemplateYaml(readFileSync(yamlPath, "utf8"));
@@ -288,7 +348,7 @@ function scanPlatform(
     const item: TemplateEntry = {
       name,
       title: meta.title || name,
-      description: meta.description || readDescriptionFallback(templateDir),
+      description: meta.description || readDescriptionFallback(starterDir),
       version,
       industries: meta.industries,
       styles: meta.styles,
