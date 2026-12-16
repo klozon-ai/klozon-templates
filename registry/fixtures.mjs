@@ -8,7 +8,7 @@ import { integrityFor, parseStarterRegistry } from "./contract.mjs";
 
 const registryDirectory = dirname(fileURLToPath(import.meta.url));
 const packagesDirectory = resolve(registryDirectory, "../web");
-const distRegistryPath = resolve(registryDirectory, "../dist/starters.json");
+const templatesManifestPath = resolve(registryDirectory, "../templates.json");
 const expectedErrors = {
   valid: null,
   tampered: "INTEGRITY_MISMATCH",
@@ -34,10 +34,32 @@ export function packCorporateStandard(destination) {
   return packStarter("corporate-standard", destination);
 }
 
-// Reads dist/starters.json when present; otherwise builds a fallback from packages/ so tests pass before packing.
+// Reads templates.json when present; otherwise builds a fallback from web/ so tests pass before packing.
 export function loadStarterRegistry() {
-  if (existsSync(distRegistryPath)) {
-    return { fromDist: true, raw: readFileSync(distRegistryPath, "utf8") };
+  if (existsSync(templatesManifestPath)) {
+    const manifest = JSON.parse(readFileSync(templatesManifestPath, "utf8"));
+    const entries = [...(manifest.web ?? []), ...(manifest.app ?? []), ...(manifest.miniprogram ?? [])];
+    const starters = entries.map((item) => {
+      const frameworkNames = Object.keys(item.frameworks ?? {});
+      const firstFw = frameworkNames.length > 0 ? item.frameworks[frameworkNames[0]] : {};
+      return {
+        id: item.name,
+        version: item.version,
+        source: item.source,
+        integrity: item.integrity,
+        frameworks: frameworkNames,
+        styles: item.styles ?? [],
+        engine: firstFw?.engine ?? ">=0.1.0 <1.0.0",
+        sdk: firstFw?.sdk ?? "0.1.0",
+        capabilities: item.capabilities ?? {},
+      };
+    });
+    const payload = {
+      schemaVersion: manifest.schemaVersion ?? 1,
+      default: manifest.default ?? starters[0]?.id ?? "corporate-standard",
+      starters,
+    };
+    return { fromDist: true, raw: `${JSON.stringify(payload)}\n` };
   }
   const starters = readdirSync(packagesDirectory, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && existsSync(join(packagesDirectory, entry.name, "package.json")))
@@ -50,7 +72,7 @@ export function loadStarterRegistry() {
       return {
         id,
         version: pkg.version,
-        source: `https://raw.githubusercontent.com/klozon-ai/klozon-releases/main/artifacts/${id}-${pkg.version}.tgz`,
+        source: `https://raw.githubusercontent.com/klozon-ai/klozon-templates/main/artifacts/web/${id}-${pkg.version}.tgz`,
         integrity: integrityFor(id),
         frameworks: ["astro"],
         styles: ["editorial-light"],

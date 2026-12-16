@@ -10,5 +10,5 @@ Official industry templates for Klozon, organized by target platform morphology:
 
 ```bash
 pnpm test
-./scripts/pack.sh --all --no-copy
+node scripts/pack.ts --all
 ```
