@@ -6,8 +6,8 @@ export const REGISTRY_MAX_STARTERS = 32;
 
 // Mirrors the engine's `internal/naming.ValidIdentifier`. Capability and
 // framework names are data, not a whitelist, so this must stay behaviourally
-// identical to Go and to `@klozon-ai/create-site`'s `validIdentifier`: an entry
-// this module accepts must not be rejected later by `klz init` or `npm create`.
+// identical to Go's `validIdentifier`: an entry
+// this module accepts must not be rejected later by `klz init`.
 const IDENTIFIER = /^[A-Za-z][A-Za-z0-9]*(?:[-_][A-Za-z0-9]+)*$/;
 
 /** Reports whether value is a safe, portable declarative name. */

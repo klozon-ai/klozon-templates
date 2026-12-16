@@ -15,23 +15,21 @@ import { loadStarterRegistry } from "./fixtures.mjs";
 /**
  * Cross-repository drift guard.
  *
- * The curated registry is consumed by three independent implementations: this
- * module, the Go engine (`internal/starter/remote`) and `@klozon-ai/create-site`.
+ * The curated registry is consumed by two implementations: this module and
+ * the Go engine (`internal/starter/remote`).
  * Nothing in the type system links them, so a silent divergence means an entry
- * is accepted here but rejected by `klz init` or `npm create` (or the reverse).
+ * is accepted here but rejected by `klz init` (or the reverse).
  *
- * These assertions read the sibling checkouts when they are available and skip
+ * These assertions read the sibling engine checkout when available and skip
  * otherwise, so the published repository stays testable standalone. Set
- * KLZ_ENGINE_REPO / KLZ_SDK_REPO to point at explicit checkouts.
+ * KLZ_ENGINE_REPO to point at an explicit checkout.
  */
 
 const registryDirectory = dirname(fileURLToPath(import.meta.url));
 // registry/ -> klozon-templates/ -> GolandProjects/ -> sibling checkouts.
 const defaultEngineRepo = resolve(registryDirectory, "../../klozon");
-const defaultSdkRepo = resolve(registryDirectory, "../../klozon-sdk");
 
 const engineRepo = process.env.KLZ_ENGINE_REPO ?? defaultEngineRepo;
-const sdkRepo = process.env.KLZ_SDK_REPO ?? defaultSdkRepo;
 
 function readIfPresent(path) {
   return existsSync(path) ? readFileSync(path, "utf8") : null;
@@ -67,30 +65,6 @@ test("declarative-name rule matches the engine's naming package", (context) => {
   for (const name of ["astro", "leadForm", "ai-support", "member_portal", "a", "A1", "1bad", "", "astro-", "astro x"]) {
     const expected = engineIdentifier.test(name) && name.length > 0 && name.length <= 64;
     assert.equal(validIdentifier(name), expected, JSON.stringify(name));
-  }
-});
-
-test("registry limits and name rule match @klozon-ai/create-site", (context) => {
-  const registrySource = readIfPresent(resolve(sdkRepo, "packages/create-site/src/registry.ts"));
-  const compatSource = readIfPresent(resolve(sdkRepo, "packages/create-site/src/compat.ts"));
-  if (registrySource === null || compatSource === null) {
-    context.skip("klozon-sdk checkout not available");
-    return;
-  }
-
-  // create-site may write the limit as a literal or as `64 * 1024`.
-  assert.match(
-    registrySource,
-    new RegExp(`MAX_STARTERS_BYTES = (?:${REGISTRY_MAX_BYTES}|${REGISTRY_MAX_BYTES / 1024} \\* 1024)\\b`),
-  );
-  assert.match(registrySource, new RegExp(`MAX_FEATURED_STARTERS = ${REGISTRY_MAX_STARTERS}\\b`));
-
-  const pattern = compatSource.match(/const IDENTIFIER = \/([^/]+)\/;/)?.[1];
-  assert.ok(pattern, "create-site compat.ts must declare an identifier pattern");
-  const sdkIdentifier = new RegExp(pattern);
-
-  for (const name of ["astro", "leadForm", "ai-support", "member_portal", "1bad", "", "astro-", "astro x"]) {
-    assert.equal(validIdentifier(name), sdkIdentifier.test(name) && name.length > 0 && name.length <= 64, JSON.stringify(name));
   }
 });
 
