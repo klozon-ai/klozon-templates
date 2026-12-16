@@ -15,7 +15,7 @@ styles:
   - minimal-light
   - corporate-blue
   - tech-dark
-manifest: astro/template.manifest.json
+manifest: template.manifest.json
 capabilities:
   auth: false
   commerce: true

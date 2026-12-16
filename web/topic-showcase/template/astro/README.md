@@ -32,4 +32,4 @@ KLOZON_SITE=default pnpm dev
 
 常用环境变量：`KLOZON_BASE_URL`（默认 `http://127.0.0.1:8080`）、`KLOZON_SITE`（默认 `default`）、`KLOZON_MEDIA_BASE_URL`、`PUBLIC_SITE_URL`。
 
-模板字段契约以 `template.manifest.json` 为准，修改模板后可运行 `klz template check --manifest ./template.manifest.json --format json` 校验。
+模板字段契约以 `template.manifest.json` 为准，修改模板后可运行 `klz template check --manifest ../template.manifest.json --format json` 校验。

@@ -12,7 +12,7 @@ frameworks:
     sdk: "0.1.0"
 styles:
   - klozon-dark
-manifest: astro/template.manifest.json
+manifest: template.manifest.json
 capabilities:
   auth: false
   commerce: false

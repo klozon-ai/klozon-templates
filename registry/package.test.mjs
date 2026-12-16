@@ -44,9 +44,7 @@ function assertCommonContract(starter, entries) {
 
   for (const framework of starter.frameworks) {
     const manifestPath = `package/${framework}/template.manifest.json`;
-    if (byName.has(manifestPath)) {
-      assert.equal(byName.get(manifestPath).content.toString("utf8"), rootManifestText);
-    }
+    assert.ok(!byName.has(manifestPath), `${starter.id}: unexpected duplicate ${manifestPath}`);
     const frameworkPkgPath = `package/${framework}/package.json`;
     if (byName.has(frameworkPkgPath)) {
       const frameworkPkg = JSON.parse(byName.get(frameworkPkgPath).content.toString("utf8"));
@@ -71,7 +69,6 @@ for (const starter of registry.starters) {
       assert.ok(entries.length > 40);
       const names = new Set(entries.map((entry) => entry.name));
       for (const required of [
-        "package/astro/template.manifest.json",
         "package/astro/package.json",
         "package/astro/astro.config.mjs",
         "package/astro/src/styles/global.css",

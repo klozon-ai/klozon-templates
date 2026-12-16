@@ -14,7 +14,7 @@ styles:
   - tech-dark
   - editorial-light
   - minimal-light
-manifest: astro/template.manifest.json
+manifest: template.manifest.json
 capabilities:
   auth: false
   commerce: false
