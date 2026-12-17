@@ -390,7 +390,7 @@ function loadExistingSourceOverrides(outPath: string, sourceBase: string): Map<s
 
 function parseCliArgs(argv: string[], rootDir: string): CliOptions {
   const options: CliOptions = {
-    starterId: "corporate-standard",
+    starterId: "",
     platform: "web",
     packAll: false,
     manifestOnly: false,
@@ -437,8 +437,13 @@ function parseCliArgs(argv: string[], rootDir: string): CliOptions {
     }
   }
 
+  // Default to packing all templates when no starter-id is specified.
+  if (!options.starterId) {
+    options.packAll = true;
+  }
+
   if (options.packAll && options.sourceOverride) {
-    throw new Error("--source cannot be used with --all");
+    throw new Error("--source cannot be used with --all or without a starter-id");
   }
 
   return options;
