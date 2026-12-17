@@ -14,6 +14,9 @@ export default defineConfig({
     },
   },
   vite: {
+    ssr: {
+      noExternal: true,
+    },
     plugins: [tailwindcss()],
     define: {
       "import.meta.env.PUBLIC_SITE_URL": JSON.stringify(process.env.PUBLIC_SITE_URL ?? ""),
