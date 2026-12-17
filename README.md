@@ -12,3 +12,15 @@ Official industry templates for Klozon, organized by target platform morphology:
 pnpm test
 node scripts/pack.ts --all
 ```
+
+`web/<template>/package.json` is the canonical template version. Packing syncs it into `template.yaml`, framework package manifests, `template.manifest.json`, and `templates.json`. To bump and repack one template:
+
+```bash
+pnpm run pack:starter -- agency-services --bump patch
+```
+
+Use `--all` to bump and repack every template:
+
+```bash
+pnpm run pack:starter -- --all --bump patch
+```

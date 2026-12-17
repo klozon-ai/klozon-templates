@@ -1,13 +1,68 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { integrityFor, parseStarterRegistry } from "./contract.mjs";
 import { loadStarterRegistry, packStarter, readTarEntries } from "./fixtures.mjs";
+import { nextSemver, parseCliArgs, syncTemplateVersions } from "../scripts/pack.ts";
 
 const { fromDist, raw } = loadStarterRegistry();
 const registry = parseStarterRegistry(raw);
+
+test("template bump synchronizes metadata from the root package version", () => {
+  const root = mkdtempSync(join(tmpdir(), "klozon-template-version-"));
+  const packageDir = join(root, "sample");
+  const templateDir = join(packageDir, "template");
+  const astroDir = join(templateDir, "astro");
+  mkdirSync(astroDir, { recursive: true });
+
+  const packagePath = join(packageDir, "package.json");
+  const templatePath = join(templateDir, "template.yaml");
+  const manifestPath = join(templateDir, "template.manifest.json");
+  const frameworkPackagePath = join(astroDir, "package.json");
+
+  writeFileSync(packagePath, JSON.stringify({ name: "sample", version: "1.2.3" }));
+  writeFileSync(
+    templatePath,
+    [
+      "schemaVersion: 1",
+      "name: sample",
+      "version: 1.2.3",
+      "frameworks:",
+      "  astro:",
+      "    version: 1.2.3",
+      "    directory: astro",
+      "manifest: template.manifest.json",
+      "",
+    ].join("\n"),
+  );
+  writeFileSync(manifestPath, JSON.stringify({ name: "sample", version: "1.2.3", requires: {} }));
+  writeFileSync(frameworkPackagePath, JSON.stringify({ name: "sample-astro", version: "1.2.3" }));
+
+  try {
+    assert.equal(nextSemver("1.2.3", "patch"), "1.2.4");
+    assert.equal(nextSemver("1.2.3", "minor"), "1.3.0");
+    assert.equal(nextSemver("1.2.3", "major"), "2.0.0");
+    assert.equal(syncTemplateVersions(packageDir, "patch"), "1.2.4");
+
+    assert.equal(JSON.parse(readFileSync(packagePath, "utf8")).version, "1.2.4");
+    assert.equal(JSON.parse(readFileSync(manifestPath, "utf8")).version, "1.2.4");
+    assert.equal(JSON.parse(readFileSync(frameworkPackagePath, "utf8")).version, "1.2.4");
+    assert.match(readFileSync(templatePath, "utf8"), /^version: 1\.2\.4$/m);
+    assert.match(readFileSync(templatePath, "utf8"), /^\s+version: 1\.2\.4$/m);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("version bumps require an explicit template or --all", () => {
+  assert.equal(parseCliArgs(["agency-services", "--bump", "patch"], "/tmp").bump, "patch");
+  assert.equal(parseCliArgs(["--", "agency-services", "--bump", "patch"], "/tmp").starterId, "agency-services");
+  assert.equal(parseCliArgs(["--all", "--bump", "minor"], "/tmp").bump, "minor");
+  assert.throws(() => parseCliArgs(["--bump", "patch"], "/tmp"), /requires a starter-id or explicit --all/);
+  assert.throws(() => parseCliArgs(["sample", "--bump", "next"], "/tmp"), /must be patch, minor, or major/);
+});
 
 function assertCommonContract(starter, entries) {
   for (const entry of entries) {

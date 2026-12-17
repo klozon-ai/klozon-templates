@@ -16,6 +16,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 type Platform = "web" | "app" | "miniprogram";
+type VersionBump = "patch" | "minor" | "major";
 
 interface FrameworkMeta {
   version?: string;
@@ -63,6 +64,7 @@ interface CliOptions {
   platform: Platform;
   packAll: boolean;
   manifestOnly: boolean;
+  bump: VersionBump | null;
   pretty: boolean;
   sourceOverride: string;
   sourceBase: string;
@@ -196,6 +198,101 @@ function resolveTemplateDir(starterDir: string): string {
   return starterDir;
 }
 
+export function nextSemver(version: string, bump: VersionBump): string {
+  const match = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.exec(version);
+  if (!match) {
+    throw new Error(`cannot bump invalid semantic version: ${version}`);
+  }
+
+  let [major, minor, patch] = match.slice(1).map(Number);
+  if (bump === "major") {
+    major += 1;
+    minor = 0;
+    patch = 0;
+  } else if (bump === "minor") {
+    minor += 1;
+    patch = 0;
+  } else {
+    patch += 1;
+  }
+  return `${major}.${minor}.${patch}`;
+}
+
+function updateTemplateYamlVersion(content: string, version: string): string {
+  let inFrameworks = false;
+  let templateVersions = 0;
+  let frameworkVersions = 0;
+  const lines = content.split(/\r?\n/).map((line) => {
+    const trimmed = line.trim();
+    const indent = line.length - line.trimStart().length;
+
+    if (indent === 0) {
+      inFrameworks = /^frameworks:\s*$/.test(trimmed);
+      if (/^version\s*:/.test(trimmed)) {
+        templateVersions += 1;
+        return `version: ${version}`;
+      }
+      return line;
+    }
+
+    if (inFrameworks && indent >= 4 && /^version\s*:/.test(trimmed)) {
+      frameworkVersions += 1;
+      return `${line.slice(0, indent)}version: ${version}`;
+    }
+    return line;
+  });
+
+  if (templateVersions !== 1 || frameworkVersions === 0) {
+    throw new Error("template.yaml must declare one template version and framework versions");
+  }
+  return lines.join("\n");
+}
+
+function updateJsonVersion(path: string, version: string): string {
+  const parsed = JSON.parse(readFileSync(path, "utf8")) as Record<string, unknown>;
+  parsed.version = version;
+  return `${JSON.stringify(parsed, null, 2)}\n`;
+}
+
+export function syncTemplateVersions(pkgDir: string, bump: VersionBump | null = null): string {
+  const pkgJsonPath = join(pkgDir, "package.json");
+  const pkg = JSON.parse(readFileSync(pkgJsonPath, "utf8")) as Record<string, unknown>;
+  if (typeof pkg.version !== "string") {
+    throw new Error(`package.json must declare a version: ${pkgJsonPath}`);
+  }
+
+  const version = bump ? nextSemver(pkg.version, bump) : pkg.version;
+  const templateDir = resolveTemplateDir(pkgDir);
+  const yamlPath = join(templateDir, "template.yaml");
+  const yamlContent = readFileSync(yamlPath, "utf8");
+  const metadata = parseTemplateYaml(yamlContent);
+  const updates = new Map<string, string>([
+    [yamlPath, updateTemplateYamlVersion(yamlContent, version)],
+    [pkgJsonPath, updateJsonVersion(pkgJsonPath, version)],
+  ]);
+
+  if (metadata.manifest) {
+    const manifestPath = join(templateDir, metadata.manifest);
+    if (!existsSync(manifestPath)) {
+      throw new Error(`template manifest not found: ${manifestPath}`);
+    }
+    updates.set(manifestPath, updateJsonVersion(manifestPath, version));
+  }
+
+  for (const framework of Object.values(metadata.frameworks)) {
+    if (!framework.directory) continue;
+    const frameworkPackagePath = join(templateDir, framework.directory, "package.json");
+    if (existsSync(frameworkPackagePath)) {
+      updates.set(frameworkPackagePath, updateJsonVersion(frameworkPackagePath, version));
+    }
+  }
+
+  for (const [path, content] of updates) {
+    writeFileSync(path, content, "utf8");
+  }
+  return version;
+}
+
 function readDescriptionFallback(starterDir: string): string {
   const candidates = [
     join(resolveTemplateDir(starterDir), "template.manifest.json"),
@@ -220,18 +317,18 @@ function computeIntegrity(filePath: string): string {
   return `sha256-${createHash("sha256").update(data).digest("base64")}`;
 }
 
-function packOne(rootDir: string, platform: Platform, starterId: string): void {
+function packOne(rootDir: string, platform: Platform, starterId: string, bump: VersionBump | null): void {
   const pkgDir = join(rootDir, platform, starterId);
   const pkgJsonPath = join(pkgDir, "package.json");
   if (!existsSync(pkgJsonPath)) {
     throw new Error(`starter package not found: ${pkgJsonPath}`);
   }
 
+  const version = syncTemplateVersions(pkgDir, bump);
   const pkg = JSON.parse(readFileSync(pkgJsonPath, "utf8")) as {
-    version?: string;
+    version: string;
     files?: string[];
   };
-  const version = pkg.version || "0.0.0";
   const outDir = join(rootDir, "artifacts", platform);
   mkdirSync(outDir, { recursive: true });
 
@@ -311,12 +408,12 @@ function packTargets(rootDir: string, options: CliOptions): void {
         .filter((d) => d.isDirectory() && existsSync(join(platformDir, d.name, "package.json")))
         .sort((a, b) => a.name.localeCompare(b.name));
       for (const dir of dirs) {
-        packOne(rootDir, platform, dir.name);
+        packOne(rootDir, platform, dir.name, options.bump);
       }
     }
     return;
   }
-  packOne(rootDir, options.platform, options.starterId);
+  packOne(rootDir, options.platform, options.starterId, options.bump);
 }
 
 function scanPlatform(
@@ -388,24 +485,34 @@ function loadExistingSourceOverrides(outPath: string, sourceBase: string): Map<s
   return overrides;
 }
 
-function parseCliArgs(argv: string[], rootDir: string): CliOptions {
+export function parseCliArgs(argv: string[], rootDir: string): CliOptions {
   const options: CliOptions = {
     starterId: "",
     platform: "web",
     packAll: false,
     manifestOnly: false,
+    bump: null,
     pretty: false,
     sourceOverride: "",
     sourceBase: DEFAULT_SOURCE_BASE,
     outPath: join(rootDir, "templates.json"),
   };
+  const explicitAll = argv.includes("--all");
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (arg === "--all") {
+    if (arg === "--") {
+      continue;
+    } else if (arg === "--all") {
       options.packAll = true;
     } else if (arg === "--manifest-only") {
       options.manifestOnly = true;
+    } else if (arg === "--bump") {
+      const value = argv[++i];
+      if (value !== "patch" && value !== "minor" && value !== "major") {
+        throw new Error("--bump must be patch, minor, or major");
+      }
+      options.bump = value;
     } else if (arg === "--pretty") {
       options.pretty = true;
     } else if (arg === "--platform" && argv[i + 1]) {
@@ -424,8 +531,8 @@ function parseCliArgs(argv: string[], rootDir: string): CliOptions {
       console.log(
         [
           "Usage:",
-          "  node scripts/pack.ts [starter-id] [--platform <web|app|miniprogram>] [--source <https-url>]",
-          "  node scripts/pack.ts --all",
+          "  node scripts/pack.ts [starter-id] [--platform <web|app|miniprogram>] [--source <https-url>] [--bump <patch|minor|major>]",
+          "  node scripts/pack.ts --all [--bump <patch|minor|major>]",
           "  node scripts/pack.ts --manifest-only [--pretty] [--out <path>]",
         ].join("\n"),
       );
@@ -442,6 +549,12 @@ function parseCliArgs(argv: string[], rootDir: string): CliOptions {
     options.packAll = true;
   }
 
+  if (options.bump && !options.starterId && !explicitAll) {
+    throw new Error("--bump requires a starter-id or explicit --all");
+  }
+  if (options.bump && options.manifestOnly) {
+    throw new Error("--bump cannot be used with --manifest-only");
+  }
   if (options.packAll && options.sourceOverride) {
     throw new Error("--source cannot be used with --all or without a starter-id");
   }
@@ -486,4 +599,6 @@ function main(): void {
   console.log(`Generated ${options.outPath} (${counts})`);
 }
 
-main();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main();
+}

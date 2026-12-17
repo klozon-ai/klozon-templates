@@ -1,12 +1,12 @@
 schemaVersion: 1
 name: agency-services
-version: 1.0.0
+version: 1.0.1
 title: Agency & Advisory Services
 industries:
   - agency
 frameworks:
   astro:
-    version: 1.0.0
+    version: 1.0.1
     directory: astro
     engine: ">=0.1.0 <1.0.0"
     sdk: "0.1.0"

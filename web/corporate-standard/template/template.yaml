@@ -1,12 +1,12 @@
 schemaVersion: 1
 name: corporate-standard
-version: 1.1.0
+version: 1.1.1
 title: Corporate Standard
 industries:
   - corporate
 frameworks:
   astro:
-    version: 1.1.0
+    version: 1.1.1
     directory: astro
     engine: ">=0.1.0 <1.0.0"
     sdk: "0.1.0"
