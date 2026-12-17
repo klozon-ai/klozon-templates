@@ -5,7 +5,7 @@
   "scripts": {
     "test": "pnpm --dir registry test",
     "verify:http": "pnpm --dir registry verify:http",
-    "pack:starter": "node scripts/pack.ts",
+    "pack:template": "node scripts/pack.ts",
     "pack:manifest": "node scripts/pack.ts --manifest-only"
   }
 }
