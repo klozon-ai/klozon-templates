@@ -33,7 +33,6 @@ fields:
     enum: ["low", "normal", "high", "urgent"]
     filterable: true
     sortable: true
-    default: normal
     description: Task priority used for board ordering
   kind:
     type: string

@@ -5,7 +5,7 @@ the complete Astro frontend, content schemas, site presets, named SQL views,
 style tokens, template field contract, and engine/SDK compatibility metadata.
 Consumers must validate the archive before copying it into a workspace.
 
-Alongside the marketing schemas (`page`, `product`, `news`, `lead`,
+Alongside the marketing schemas (`page`, `product`, `category`, `news`, `lead`,
 `site_config`) this starter ships the content types and views that support an
 agent team loop: `task`, `feedback` and `goal`, plus the `task_board` and
 `audit_trail` views. See `docs/agent-team-loop.md` for the event wiring,

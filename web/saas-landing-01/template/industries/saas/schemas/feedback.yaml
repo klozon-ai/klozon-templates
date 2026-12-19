@@ -19,7 +19,6 @@ fields:
     enum: ["low", "medium", "high", "critical"]
     filterable: true
     sortable: true
-    default: medium
     description: Impact severity of the feedback
   feedbackStatus:
     type: string

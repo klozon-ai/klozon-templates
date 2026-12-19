@@ -1,0 +1,9 @@
+type: category
+description: Product grouping referenced by product.category
+fields:
+  slug: {type: string, required: true, filterable: true}
+  title: {type: string, required: true, sortable: true}
+  summary: {type: text}
+  i18n: {type: json}
+fieldSets:
+  card: [slug, title, summary, i18n]

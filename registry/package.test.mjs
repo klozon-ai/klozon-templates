@@ -138,6 +138,8 @@ for (const starter of registry.starters) {
 
     if (starter.id === "corporate-standard") {
       assert.ok(entries.length > 40);
+      const industry = entries.find(e => e.name === "package/industries/corporate/industry.yaml");
+      assert.match(industry.content.toString("utf8"), /schemas\/category\.yaml/);
       const names = new Set(entries.map((entry) => entry.name));
       for (const required of [
         "package/astro/package.json",
@@ -146,6 +148,7 @@ for (const starter of registry.starters) {
         "package/astro/src/styles/tokens.css",
         "package/industries/corporate/industry.yaml",
         "package/industries/corporate/schemas/site_config.yaml",
+        "package/industries/corporate/schemas/category.yaml",
         "package/industries/corporate/presets/corporate-showcase.yaml",
         "package/industries/corporate/views/top_products.sqlite.sql",
         "package/styles/editorial-light.yaml",

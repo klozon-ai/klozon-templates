@@ -7,6 +7,7 @@ schemas:
   - schemas/site_config.yaml
   - schemas/page.yaml
   - schemas/product.yaml
+  - schemas/category.yaml
   - schemas/news.yaml
   - schemas/lead.yaml
   - schemas/task.yaml
