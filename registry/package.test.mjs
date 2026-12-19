@@ -159,8 +159,8 @@ for (const starter of registry.starters) {
       }
 
       const template = entries.find((entry) => entry.name === "package/template.yaml").content.toString("utf8");
-      assert.match(template, /engine: ">=0\.1\.0 <1\.0\.0"/);
-      assert.match(template, /sdk: "0\.1\.0"/);
+      assert.match(template, /engine: ">=1\.0\.0 <2\.0\.0"/);
+      assert.match(template, /sdk: "1\.0\.0"/);
       assert.match(template, /leadForm: true/);
     }
   });

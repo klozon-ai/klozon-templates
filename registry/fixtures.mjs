@@ -99,8 +99,8 @@ export function loadStarterRegistry() {
         integrity: item.integrity,
         frameworks: frameworkNames,
         styles: item.styles ?? [],
-        engine: firstFw?.engine ?? ">=0.1.0 <1.0.0",
-        sdk: firstFw?.sdk ?? "0.1.0",
+        engine: firstFw?.engine ?? ">=1.0.0 <2.0.0",
+        sdk: firstFw?.sdk ?? "1.0.0",
         capabilities: item.capabilities ?? {},
       };
     });
@@ -117,8 +117,8 @@ export function loadStarterRegistry() {
       const id = entry.name;
       const pkg = JSON.parse(readFileSync(join(packagesDirectory, id, "package.json"), "utf8"));
       const yaml = readFileSync(join(resolveTemplateDir(join(packagesDirectory, id)), "template.yaml"), "utf8");
-      const engine = yaml.match(/^\s+engine:\s*["']?([^"'\n]+)["']?/m)?.[1]?.trim() ?? ">=0.1.0 <1.0.0";
-      const sdk = yaml.match(/^\s+sdk:\s*["']?([^"'\n]+)["']?/m)?.[1]?.trim() ?? "0.1.0";
+      const engine = yaml.match(/^\s+engine:\s*["']?([^"'\n]+)["']?/m)?.[1]?.trim() ?? ">=1.0.0 <2.0.0";
+      const sdk = yaml.match(/^\s+sdk:\s*["']?([^"'\n]+)["']?/m)?.[1]?.trim() ?? "1.0.0";
       return {
         id,
         version: pkg.version,
@@ -164,7 +164,7 @@ export function generateRegistryFixtures(outputDirectory, starterTarball) {
     "incompatible.tgz": replaceTarText(
       valid,
       "package/template.yaml",
-      'engine: ">=0.1.0 <1.0.0"',
+      'engine: ">=1.0.0 <2.0.0"',
       'engine: ">=9.0.0 <9.1.0"',
     ),
   };

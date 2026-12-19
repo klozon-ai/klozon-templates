@@ -1,6 +1,6 @@
 {
   "name": "@klozon-ai/starter-docs-blog",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Official self-contained Documentation, Knowledge Base & Blog Astro starter for Klozon",
   "license": "Apache-2.0",
   "type": "module",

@@ -1,15 +1,15 @@
 schemaVersion: 1
 name: saas-landing-01
-version: 1.0.4
+version: 1.0.5
 title: Klozon Dev
 industries:
   - saas
 frameworks:
   astro:
-    version: 1.0.4
+    version: 1.0.5
     directory: astro
-    engine: ">=0.1.0 <1.0.0"
-    sdk: "0.1.0"
+    engine: ">=1.0.0 <2.0.0"
+    sdk: "1.0.0"
 styles:
   - klozon-dark
 manifest: template.manifest.json

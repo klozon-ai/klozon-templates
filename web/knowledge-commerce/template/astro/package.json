@@ -1,6 +1,6 @@
 {
   "name": "@klozon-ai/knowledge-commerce-astro",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,8 +11,8 @@
   },
   "dependencies": {
     "@astrojs/node": "^9.0.0",
-    "@klozon-ai/astro": "0.1.0",
-    "@klozon-ai/core": "0.1.0",
+    "@klozon-ai/astro": "1.0.0",
+    "@klozon-ai/core": "1.0.0",
     "@lucide/astro": "^1.91.0",
     "@tailwindcss/vite": "^4.1.0",
     "astro": "^5.7.0",
