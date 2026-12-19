@@ -1,6 +1,6 @@
 # klozon-templates
 
-These templates target operation contract 2. Every schema with `publicIntake: true` must declare `intakeCapability`. The site must enable that capability. For ecommerce-store, configure the server-side `SHOP_API_URL` for a separately deployed klz-shop. The content endpoint does not handle checkout.
+These templates target operation contract 3. Every schema with `publicIntake: true` must declare `intakeCapability`. The site must enable that capability. For ecommerce-store, configure the server-side `SHOP_API_URL` for a separately deployed klz-shop. The content endpoint does not handle checkout.
 
 Official industry templates for Klozon, organized by target platform morphology:
 
@@ -31,8 +31,8 @@ pnpm run pack:template -- --all --bump patch
 
 Inspect the actual site schema and view set. Optional project task and goal schemas do not replace delegated task leases. Keep publicIntake types out of public lists, related projections, published seeds and search. Never strip their privacy declaration to make a build pass.
 
-Use `klz version --format json` to verify operationContract 2. Validate a generated workspace using `klz doctor --intent build`, `klz check --profile release` on reviewed code and `klz doctor --intent deploy` on the target. Verify actual page bindings after deployment. For automation, use the runner identity and a separate operation readiness check.
+Use `klz version --format json` to verify operationContract 3. Validate a generated workspace using `klz doctor --intent build`, `klz check --profile release` on reviewed code and `klz doctor --intent deploy` on the target. Verify actual page bindings after deployment. For automation, use the runner identity and a separate operation readiness check.
 
 ## Contract impact
 
-Use a CLI with features.impact 1. Run `klz schema impact --gate --format json` in a generated site before release. Every relation target must be supplied by the site. Each schema file contains exactly one YAML document. Unknown keys, including field-level default, fail validation. Supply initial values explicitly in site-owned writes.
+Use a CLI with features.impact 1. Run `klz change plan --gate --format json` in a generated site before release. Every relation target must be supplied by the site. Each schema file contains exactly one YAML document. Unknown keys, including field-level default, fail validation. Supply initial values explicitly in site-owned writes.

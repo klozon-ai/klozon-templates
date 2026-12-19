@@ -10,7 +10,7 @@ pnpm --dir registry verify:http
 
 `templates.json` has schema version 1 and is limited to 64 KiB and 32 curated
 entries. `default` names the initially selected entry. Interactive selection and
-`klz starter list` expose only the curated entries and a synthetic `Other`
+`klz template list` expose only the curated entries and a synthetic `Other`
 choice. `Other` is not a JSON entry and has no version or integrity of its own;
 it prompts for an npm identifier or explicit HTTPS tarball. Other resolution
 does not fetch `templates.json`. Explicit HTTPS artifacts require an integrity
