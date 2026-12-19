@@ -1,12 +1,12 @@
 schemaVersion: 1
 name: topic-showcase
-version: 1.0.1
+version: 1.0.2
 title: Topic Showcase
 industries:
   - topic
 frameworks:
   astro:
-    version: 1.0.1
+    version: 1.0.2
     directory: astro
     engine: ">=0.1.0 <1.0.0"
     sdk: "0.1.0"

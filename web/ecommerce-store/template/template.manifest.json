@@ -1,6 +1,6 @@
 {
   "name": "ecommerce-store",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Official Klozon E-Commerce Storefront template with product catalog, categories, collections, shopping cart, order intake, FAQ and SEO",
   "requires": {
     "site_config": {

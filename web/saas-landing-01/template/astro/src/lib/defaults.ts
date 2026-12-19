@@ -1,11 +1,11 @@
-import type { ChangelogEntry, FaqItem, Feature, PricingPlan } from "../klozon-types";
+import type { Changelog, Faq, Feature, PricingPlan } from "../klozon-types";
 import type { Locale } from "./i18n";
 
 export interface ShowcaseDefaults {
   features: Feature[];
   plans: PricingPlan[];
-  changelogs: ChangelogEntry[];
-  faqs: FaqItem[];
+  changelogs: Changelog[];
+  faqs: Faq[];
 }
 
 const DEFAULTS: Record<Locale, ShowcaseDefaults> = {

@@ -1,4 +1,4 @@
-import type { Article, Course, FaqItem, Instructor, MembershipPlan, Testimonial } from "../klozon-types";
+import type { Article, Course, Faq, Instructor, MembershipPlan, Testimonial } from "../klozon-types";
 import type { Locale } from "./i18n";
 
 const DEFAULT_COURSES: Record<Locale, Course[]> = {
@@ -287,7 +287,7 @@ const DEFAULT_TESTIMONIALS: Record<Locale, Testimonial[]> = {
   ],
 };
 
-const DEFAULT_FAQS: Record<Locale, FaqItem[]> = {
+const DEFAULT_FAQS: Record<Locale, Faq[]> = {
   "zh-CN": [
     { slug: "faq-access", title: "购买课程或开通会员后，内容有效期是多久？", category: "学习权益", answer: "单门课程购买后支持永久观看及免费获取该课程的后续迭代更新；年度会员在有效期内可无限畅学全站所有课程。" },
     { slug: "faq-invoice", title: "支持企业报销和开具发票吗？", category: "支付发票", answer: "支持。无论个人单课购买、年度会员还是企业团队采购，均支持开具正规增值税电子普通发票，可直接在咨询页提交开票需求。" },

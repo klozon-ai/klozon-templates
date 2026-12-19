@@ -1,7 +1,7 @@
 ---
 import { ArrowUpRight } from "@lucide/astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import type { ChangelogEntry } from "../../klozon-types";
+import type { Changelog } from "../../klozon-types";
 import { getLocale, getMessages, localizeList, localizePath } from "../../lib/i18n";
 import { fetchSiteConfig, getBrandName, getKlozonClient, getSiteUrl } from "../../lib/klozon";
 
@@ -26,7 +26,7 @@ const brand = getBrandName(siteConfig);
   <section class="py-16 md:py-24">
     <div class="container max-w-4xl">
       <div class="divide-y divide-line/80 border-y border-line/80">
-        {entries.map((entry: ChangelogEntry) => (
+        {entries.map((entry: Changelog) => (
           <article class="group py-7">
             <div class="mb-3 flex flex-wrap items-center gap-2">
               {entry.versionTag && (

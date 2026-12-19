@@ -3,7 +3,7 @@ import ContactCta from "../components/ContactCta.astro";
 import FaqAccordion from "../components/FaqAccordion.astro";
 import MembershipGrid from "../components/MembershipGrid.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import type { FaqItem, MembershipPlan } from "../klozon-types";
+import type { Faq, MembershipPlan } from "../klozon-types";
 import { DEFAULTS, resolveCollection } from "../lib/defaults";
 import { getLocale, getMessages, localizeList, localizePath } from "../lib/i18n";
 import { fetchSiteConfig, getBrandName, getCapabilities, getKlozonClient, getSiteUrl } from "../lib/klozon";
@@ -19,7 +19,7 @@ const [siteConfig, plansRes, faqRes] = await Promise.all([
 ]);
 
 const plans = resolveCollection<MembershipPlan>(localizeList(plansRes.data, locale), DEFAULTS.plans, locale);
-const faqs = resolveCollection<FaqItem>(localizeList(faqRes.data, locale), DEFAULTS.faqs, locale);
+const faqs = resolveCollection<Faq>(localizeList(faqRes.data, locale), DEFAULTS.faqs, locale);
 const brand = getBrandName(siteConfig);
 const capabilities = getCapabilities(siteConfig);
 ---

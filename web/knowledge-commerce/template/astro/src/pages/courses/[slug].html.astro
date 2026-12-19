@@ -26,7 +26,13 @@ if (!course) {
 
 const brand = getBrandName(siteConfig);
 const capabilities = getCapabilities(siteConfig);
-const chapters = Array.isArray(course.chapters) ? course.chapters : [];
+interface Chapter { title: string; duration?: string; free?: boolean }
+const chapters = (course.chapters ?? []).filter((chapter): chapter is Chapter =>
+  typeof chapter === "object" && chapter !== null &&
+  "title" in chapter && typeof chapter.title === "string" &&
+  (!("duration" in chapter) || typeof chapter.duration === "string") &&
+  (!("free" in chapter) || typeof chapter.free === "boolean")
+);
 const levelMap = t.levelLabels as Record<string, string>;
 const levelLabel = course.level ? (levelMap[course.level] ?? course.level) : "";
 ---

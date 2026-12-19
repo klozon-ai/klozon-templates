@@ -38,7 +38,7 @@ const capabilities = getCapabilities(siteConfig);
             {t.deliverablesHeading}
           </h2>
           <ul class="m-0 flex list-none flex-col gap-2.5 p-0 text-sm text-ink/90">
-            {item.deliverables.map((d: string) => (
+            {item.deliverables.filter((value): value is string => typeof value === "string").map((d) => (
               <li class="flex items-start gap-2.5">
                 <Check size={16} stroke-width={2} aria-hidden="true" class="mt-0.5 shrink-0 text-accent-strong" />
                 <span>{d}</span>

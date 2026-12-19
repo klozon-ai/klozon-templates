@@ -1,6 +1,6 @@
 {
   "name": "agency-services",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Official Klozon B2B Consulting, Agency & Legal Services template with services, case studies, team directory, testimonials, lead intake and SEO",
   "requires": {
     "site_config": {

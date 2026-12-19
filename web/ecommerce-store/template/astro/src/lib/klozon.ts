@@ -28,7 +28,7 @@ const DEFAULT_SITE_CONFIG_BY_LOCALE: Record<Locale, SiteConfig> = {
     slug: "site-config",
     title: "Klozon Store",
     brandName: "Klozon Store",
-    siteType: "commerce-store",
+    siteType: "retail-storefront",
     capabilities: { ...CAPABILITY_DEFAULTS },
     headerNav: [
       { id: "nav_home", label: "首页", href: "/" },
@@ -49,7 +49,7 @@ const DEFAULT_SITE_CONFIG_BY_LOCALE: Record<Locale, SiteConfig> = {
     slug: "site-config",
     title: "Klozon Store",
     brandName: "Klozon Store",
-    siteType: "commerce-store",
+    siteType: "retail-storefront",
     capabilities: { ...CAPABILITY_DEFAULTS },
     headerNav: [
       { id: "nav_home", label: "Home", href: "/" },

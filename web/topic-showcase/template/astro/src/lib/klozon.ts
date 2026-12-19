@@ -1,5 +1,6 @@
 import { createAstroKlozonClient } from "@klozon-ai/astro";
-import type { NavItem, SiteConfig } from "../klozon-types";
+import type { NavItem } from "./sections";
+import type { SiteConfig } from "../klozon-types";
 import { getDefaultLocale, localizeRecord, type Locale } from "./i18n";
 
 export interface SiteCapabilities {

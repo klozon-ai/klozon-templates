@@ -1,6 +1,6 @@
 {
   "name": "@klozon-ai/starter-knowledge-commerce",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Official self-contained Knowledge Commerce & Paid Courses Astro starter for Klozon with course catalog, chapter syllabus, membership tiers, instructor profiles, and free preview articles",
   "license": "Apache-2.0",
   "type": "module",

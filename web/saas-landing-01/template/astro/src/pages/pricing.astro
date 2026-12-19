@@ -2,7 +2,7 @@
 import { ArrowUpRight, Check, Plus } from "@lucide/astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ContactCta from "../components/ContactCta.astro";
-import type { FaqItem, PricingPlan } from "../klozon-types";
+import type { Faq, PricingPlan } from "../klozon-types";
 import { getLocale, getMessages, localizeList, localizePath } from "../lib/i18n";
 import { fetchSiteConfig, getBrandName, getCapabilities, getKlozonClient, getSiteUrl } from "../lib/klozon";
 
@@ -77,7 +77,7 @@ const capabilities = getCapabilities(siteConfig);
           <p class="eyebrow">FAQ</p>
           <h2 class="mt-3 mb-8 text-3xl font-semibold tracking-tight text-ink">{t.faqHeading}</h2>
           <div class="divide-y divide-line/80 border-y border-line/80">
-            {faqs.map((item: FaqItem) => (
+            {faqs.map((item: Faq) => (
               <details class="group py-5">
                 <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-semibold text-ink [&::-webkit-details-marker]:hidden">
                   <span>{item.title}</span>

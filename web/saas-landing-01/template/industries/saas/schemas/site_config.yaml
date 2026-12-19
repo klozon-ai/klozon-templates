@@ -16,7 +16,7 @@ fields:
     description: Brand or organization name displayed in header/footer
   siteType:
     type: string
-    enum: ["corporate-showcase", "commerce-store", "member-portal"]
+    enum: ["saas-landing-01"]
     description: Site preset type controlling enabled modules
   capabilities:
     type: object

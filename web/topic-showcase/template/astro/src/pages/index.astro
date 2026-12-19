@@ -6,7 +6,8 @@ import ContactCta from "../components/ContactCta.astro";
 import HighlightGrid from "../components/HighlightGrid.astro";
 import StoryCard from "../components/StoryCard.astro";
 import TopicNavBar, { type TopicChapterLink } from "../components/TopicNavBar.astro";
-import type { FaqItem, Highlight, PageSection, Story } from "../klozon-types";
+import type { PageSection } from "../lib/sections";
+import type { Faq, Highlight, Story } from "../klozon-types";
 import { getLocale, getMessages, localizeList, localizePath, localizeRecord } from "../lib/i18n";
 import { fetchSiteConfig, getBrandName, getCapabilities, getKlozonClient, getMediaUrl, getSiteUrl } from "../lib/klozon";
 
@@ -160,7 +161,7 @@ const DEFAULT_HIGHLIGHTS: Record<"zh-CN" | "en", Highlight[]> = {
 const stories: Story[] = storiesRes.data.length > 0 ? localizeList(storiesRes.data, locale) : DEFAULT_STORIES[locale];
 const highlights: Highlight[] = highlightsRes.data.length > 0 ? localizeList(highlightsRes.data, locale) : DEFAULT_HIGHLIGHTS[locale];
 
-const faqs: FaqItem[] = localizeList(faqRes.data, locale);
+const faqs: Faq[] = localizeList(faqRes.data, locale);
 const leadStory = stories.find((item) => item.featured) ?? stories[0];
 const secondaryStories = stories.filter((item) => item.slug !== leadStory?.slug).slice(0, 6);
 

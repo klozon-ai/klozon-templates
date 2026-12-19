@@ -7,7 +7,7 @@ import CourseCard from "../components/CourseCard.astro";
 import FaqAccordion from "../components/FaqAccordion.astro";
 import MembershipGrid from "../components/MembershipGrid.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import type { Article, Course, FaqItem, Instructor, MembershipPlan, Page, Testimonial } from "../klozon-types";
+import type { Article, Course, Faq, Instructor, MembershipPlan, Page, Testimonial } from "../klozon-types";
 import { DEFAULTS, resolveCollection } from "../lib/defaults";
 import { getLocale, getMessages, localizeList, localizePath, localizeRecord } from "../lib/i18n";
 import { fetchSiteConfig, getBrandName, getCapabilities, getKlozonClient, getSiteUrl } from "../lib/klozon";
@@ -38,7 +38,7 @@ const plans = resolveCollection<MembershipPlan>(localizeList(plansRes.data, loca
 const instructors = resolveCollection<Instructor>(localizeList(instructorsRes.data, locale), DEFAULTS.instructors, locale);
 const articles = resolveCollection<Article>(localizeList(articlesRes.data, locale), DEFAULTS.articles, locale);
 const testimonials = resolveCollection<Testimonial>(localizeList(testimonialsRes.data, locale), DEFAULTS.testimonials, locale);
-const faqs = resolveCollection<FaqItem>(localizeList(faqRes.data, locale), DEFAULTS.faqs, locale);
+const faqs = resolveCollection<Faq>(localizeList(faqRes.data, locale), DEFAULTS.faqs, locale);
 
 const heroTitle = home?.title || t.heroDefaultTitle;
 const heroSummary = home?.summary || siteConfig.seoDefaultDescription || t.heroDefaultSummary;
@@ -46,7 +46,7 @@ const heroSummary = home?.summary || siteConfig.seoDefaultDescription || t.heroD
 const jsonLd = buildJsonLd({
   kind: "Organization",
   siteUrl,
-  data: siteConfig,
+  data: { ...siteConfig },
 });
 ---
 

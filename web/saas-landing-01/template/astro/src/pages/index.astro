@@ -1,7 +1,7 @@
 ---
 import { ArrowUpRight, Plus } from "@lucide/astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import type { ChangelogEntry, FaqItem, PricingPlan } from "../klozon-types";
+import type { Changelog, Faq, PricingPlan } from "../klozon-types";
 import { getLocale, getMessages, localizeList, localizePath, localizeRecord } from "../lib/i18n";
 import { getShowcaseDefaults } from "../lib/defaults";
 import { fetchSiteConfig, getBrandName, getCapabilities, getKlozonClient, getSiteUrl } from "../lib/klozon";
@@ -34,7 +34,7 @@ const faqs = rawFaqs.length > 0 ? rawFaqs : defaults.faqs;
 const brand = getBrandName(siteConfig);
 const capabilities = getCapabilities(siteConfig);
 const siteUrl = getSiteUrl(Astro.url);
-const latestRelease = changelogs[0] as ChangelogEntry | undefined;
+const latestRelease = changelogs[0] as Changelog | undefined;
 
 const isZh = locale === "zh-CN";
 
@@ -351,7 +351,7 @@ const dxPoints = isZh
           </a>
         </div>
         <div class="changelog-list">
-          {changelogs.map((entry: ChangelogEntry) => (
+          {changelogs.map((entry: Changelog) => (
             <a
               class="changelog-row"
               href={localizePath(hasLiveChangelogs ? `/changelog/${entry.slug}.html` : "/changelog", locale)}
@@ -380,7 +380,7 @@ const dxPoints = isZh
           <h2 class="section-title">{sections.faq}</h2>
         </div>
         <div class="faq-list">
-          {faqs.map((item: FaqItem) => (
+          {faqs.map((item: Faq) => (
             <details class="faq-item">
               <summary class="faq-question">
                 <span>{item.title}</span>
