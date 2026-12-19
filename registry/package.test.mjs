@@ -88,6 +88,13 @@ function assertCommonContract(starter, entries) {
   const pkg = JSON.parse(byName.get("package/package.json").content.toString("utf8"));
   const template = byName.get("package/template.yaml").content.toString("utf8");
 
+  // Intake declarations must survive packing. Removing this bit silently turns
+  // private submissions into ordinary publishable content.
+  const forms = entries.filter(e => e.name.endsWith("/schemas/lead.yaml"));
+  if (/^\s+leadForm:\s*true\s*$/m.test(template)) assert.ok(forms.length, starter.id);
+  for (const entry of forms) {
+    assert.match(entry.content.toString("utf8"), /^publicIntake:\s*true\s*$/m, entry.name);
+  }
   assert.equal(rootManifest.name, starter.id);
   // One version, declared everywhere. A stale copy ships a package whose
   // manifest or template disagrees with the curated entry.
