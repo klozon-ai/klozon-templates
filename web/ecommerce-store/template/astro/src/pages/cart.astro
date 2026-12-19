@@ -9,6 +9,8 @@ const t = getMessages(locale);
 const siteConfig = await fetchSiteConfig(locale);
 const brand = getBrandName(siteConfig);
 const capabilities = getCapabilities(siteConfig);
+const wechat = capabilities.auth && capabilities.wechatPay;
+const zh = locale === "zh-CN";
 const siteUrl = getSiteUrl(Astro.url);
 ---
 
@@ -35,6 +37,7 @@ const siteUrl = getSiteUrl(Astro.url);
       ) : (
         <div
           id="cart-root"
+          data-wechat={wechat ? "yes" : "no"}
           data-locale={locale}
           data-remove-label={t.cartRemove}
           data-empty-label={t.cartEmpty}
@@ -68,7 +71,7 @@ const siteUrl = getSiteUrl(Astro.url);
 
           <div id="checkout-panel" class="hidden rounded-2xl border border-line/85 bg-card p-6 sm:p-8">
             <h2 class="mt-0 mb-2 text-xl font-semibold text-ink">{t.checkoutHeading}</h2>
-            <p class="mt-0 mb-6 text-sm text-muted">{t.checkoutIntro}</p>
+            <p class="mt-0 mb-6 text-sm text-muted">{wechat ? (zh ? "登录或注册后使用微信扫码支付，金额以订单为准。" : "Sign in or register to pay by WeChat. Check the order total before scanning.") : t.checkoutIntro}</p>
 
             <form id="checkout-form" class="space-y-4">
               <input type="hidden" name="locale" value={locale} />
@@ -94,6 +97,15 @@ const siteUrl = getSiteUrl(Astro.url);
                 <label class="mb-1.5 block text-xs font-medium text-ink" for="checkout-notes">{t.checkoutNotes}</label>
                 <textarea id="checkout-notes" name="notes" rows={2} class="w-full rounded-xl border border-line bg-paper p-3.5 text-sm text-ink focus:border-accent focus:outline-none"></textarea>
               </div>
+              {wechat && (
+                <div class="space-y-3">
+                  <label class="block">{zh ? "会员密码" : "Account password"}
+                    <input required name="password" type="password" autocomplete="current-password" class="h-10 w-full rounded-xl border border-line px-3" />
+                  </label>
+                  <label><input type="checkbox" name="register" /> {zh ? "使用此邮箱注册新账号" : "Register this email as a new account"}</label>
+                  <img id="wechat-qr" class="mx-auto hidden" width="288" height="288" alt={zh ? "微信支付二维码" : "WeChat Pay QR code"} />
+                </div>
+              )}
               <p id="checkout-status" class="hidden rounded-xl px-4 py-3 text-xs font-medium" role="status"></p>
               <button type="submit" id="checkout-submit-btn" class="button button-primary w-full justify-center">
                 {t.checkoutSubmit}
@@ -192,6 +204,12 @@ const siteUrl = getSiteUrl(Astro.url);
     window.addEventListener("storage", render);
     render();
 
+    const wechat = root.dataset.wechat === "yes";
+    const zh = root.dataset.locale === "zh-CN";
+    const qr = document.querySelector<HTMLImageElement>("#wechat-qr");
+    let waiting = false;
+    let requestKey = "";
+    let previousCheckout = "";
     form?.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (!(form instanceof HTMLFormElement) || !(submitBtn instanceof HTMLButtonElement) || !(statusEl instanceof HTMLElement)) return;
@@ -200,16 +218,23 @@ const siteUrl = getSiteUrl(Astro.url);
 
       const data = Object.fromEntries(new FormData(form).entries());
       const currency = items[0]?.currency || "CNY";
+      if (wechat) {
+        const fingerprint = JSON.stringify([data.email, data.customerName, data.phone, data.shippingAddress, data.notes, items]);
+        if (previousCheckout !== fingerprint) {
+          requestKey = crypto.randomUUID();
+          previousCheckout = fingerprint;
+        }
+      }
       submitBtn.disabled = true;
       submitBtn.textContent = root.dataset.submittingMsg || "Submitting…";
       statusEl.classList.add("hidden");
 
       try {
-        const res = await fetch("/api/order", {
+        const res = await fetch(wechat ? "/api/checkout" : "/api/order", {
           method: "POST",
           headers: { "Content-Type": "application/json", Accept: "application/json" },
           body: JSON.stringify({
-            ...data,
+            ...data, requestKey,
             items,
             totalAmount: getCartSubtotal(items),
             currency,
@@ -219,15 +244,42 @@ const siteUrl = getSiteUrl(Astro.url);
         if (!res.ok || !payload.ok) {
           throw new Error(payload?.error?.message || root.dataset.errorMsg || "Error");
         }
-        clearCart();
+        if (wechat && qr) {
+          const register = form.querySelector<HTMLInputElement>('input[name="register"]');
+          if (register) register.checked = false;
+          const order = payload.order;
+          if (payload.qrCode) {
+            qr.src = payload.qrCode;
+            qr.classList.remove("hidden");
+            waiting = true;
+            statusEl.classList.remove("hidden");
+            statusEl.textContent = order.orderNo + " · ¥" + order.totalAmount.toFixed(2) + (zh ? " 请用微信扫码支付" : " Scan with WeChat Pay");
+            for (let i=0; i<120; i++) {
+              await new Promise(resolve => setTimeout(resolve, 3000));
+              const check = await fetch("/api/checkout?id="+encodeURIComponent(order.id), {cache:"no-store"});
+              if (!check.ok) break;
+              order.status = (await check.json()).order.status;
+              if (order.status !== "pending") break;
+            }
+            qr.classList.add("hidden");
+            waiting = false;
+          }
+          if (!["paid","shipped","completed"].includes(order.status)) {
+            throw new Error(zh ? "尚未确认收款，请核对订单后重试。" : "Payment unconfirmed. Check the order before retrying.");
+          }
+        }
+        if (JSON.stringify(readCart()) === JSON.stringify(items)) clearCart();
+        previousCheckout = "";
         form.reset();
-        statusEl.textContent = root.dataset.successMsg || "Order submitted";
+        statusEl.textContent = wechat ? (zh ? "支付成功" : "Payment confirmed") : root.dataset.successMsg || "Order submitted";
         statusEl.className = "rounded-xl bg-accent-soft px-4 py-3 text-xs font-medium text-accent-strong";
         checkoutPanel?.classList.remove("hidden");
       } catch (err) {
         statusEl.textContent = err instanceof Error ? err.message : (root.dataset.errorMsg || "Error");
         statusEl.className = "rounded-xl bg-error/10 px-4 py-3 text-xs font-medium text-error";
       } finally {
+        if (waiting) qr?.classList.add("hidden");
+        waiting = false;
         submitBtn.disabled = false;
         submitBtn.textContent = root.dataset.submitMsg || "Place Order";
       }

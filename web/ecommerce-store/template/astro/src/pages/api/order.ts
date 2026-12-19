@@ -9,7 +9,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const locale = normalizeLocale(typeof body?.locale === "string" ? body.locale : "") ?? getLocale(locals);
   const t = getMessages(locale);
 
-  if (!getCapabilities(await fetchSiteConfig(locale)).commerce) {
+  const caps = getCapabilities(await fetchSiteConfig(locale));
+  if (!caps.commerce || (caps.auth && caps.wechatPay)) {
     return Response.json({ ok: false, error: { code: "FEATURE_DISABLED", message: t.apiFeatureDisabled } }, { status: 403 });
   }
 

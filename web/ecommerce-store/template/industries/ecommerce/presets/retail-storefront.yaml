@@ -3,6 +3,7 @@ description: Direct-to-consumer and retail e-commerce storefront with catalog, c
 capabilities:
   auth: false
   commerce: true
+  wechatPay: false
   leadForm: true
   aiSupport: true
 headerNav:
