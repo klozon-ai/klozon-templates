@@ -1,12 +1,12 @@
 schemaVersion: 1
 name: knowledge-commerce
-version: 1.0.5
+version: 1.0.6
 title: Knowledge Commerce
 industries:
   - knowledge
 frameworks:
   astro:
-    version: 1.0.5
+    version: 1.0.6
     directory: astro
     engine: ">=1.0.0 <2.0.0"
     sdk: "1.0.0"

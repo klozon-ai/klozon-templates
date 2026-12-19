@@ -1,6 +1,6 @@
 {
   "name": "knowledge-commerce",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "Official Klozon Knowledge Commerce template with paid course catalog, chapter syllabus, membership tiers, instructor profiles, free preview articles, testimonials, FAQ, lead intake, and SEO",
   "requires": {
     "site_config": {

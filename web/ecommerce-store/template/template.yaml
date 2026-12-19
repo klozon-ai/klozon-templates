@@ -1,12 +1,12 @@
 schemaVersion: 1
 name: ecommerce-store
-version: 1.0.6
+version: 1.0.7
 title: E-Commerce Store
 industries:
   - ecommerce
 frameworks:
   astro:
-    version: 1.0.6
+    version: 1.0.7
     directory: astro
     engine: ">=1.0.0 <2.0.0"
     sdk: "1.0.0"

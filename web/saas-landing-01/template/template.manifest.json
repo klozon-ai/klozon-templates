@@ -1,6 +1,6 @@
 {
   "name": "saas-landing-01",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "Official Klozon SaaS & AI Product Launch template with features, pricing tiers, changelog, FAQ, waitlist lead intake and SEO",
   "requires": {
     "site_config": {
