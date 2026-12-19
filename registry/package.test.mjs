@@ -83,6 +83,14 @@ function assertCommonContract(starter, entries) {
     assert.ok(byName.has(required), `${starter.id}: missing ${required}`);
   }
 
+  if (starter.id === "ecommerce-store") {
+    const checkout = byName.get("package/astro/src/pages/api/checkout.ts").content.toString("utf8");
+    assert.match(checkout, /process.env.SHOP_API_URL/);
+    assert.doesNotMatch(checkout, /KLOZON_BASE_URL/);
+    const inquiry = byName.get("package/industries/ecommerce/schemas/order_inquiry.yaml").content.toString("utf8");
+    assert.match(inquiry, /^publicIntake: true$/m);
+    assert.match(inquiry, /^intakeCapability: leadForm$/m);
+  }
   const rootManifestText = byName.get("package/template.manifest.json").content.toString("utf8");
   const rootManifest = JSON.parse(rootManifestText);
   const pkg = JSON.parse(byName.get("package/package.json").content.toString("utf8"));
@@ -93,6 +101,7 @@ function assertCommonContract(starter, entries) {
   const forms = entries.filter(e => e.name.endsWith("/schemas/lead.yaml"));
   if (/^\s+leadForm:\s*true\s*$/m.test(template)) assert.ok(forms.length, starter.id);
   for (const entry of forms) {
+    assert.match(entry.content.toString("utf8"), /^intakeCapability: leadForm$/m);
     assert.match(entry.content.toString("utf8"), /^publicIntake:\s*true\s*$/m, entry.name);
   }
   assert.equal(rootManifest.name, starter.id);

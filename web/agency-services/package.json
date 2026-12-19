@@ -1,6 +1,6 @@
 {
   "name": "@klozon-ai/starter-agency-services",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Official self-contained B2B Consulting, Agency & Legal Services Astro starter for Klozon",
   "license": "Apache-2.0",
   "type": "module",

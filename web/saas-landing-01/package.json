@@ -1,6 +1,6 @@
 {
   "name": "@klozon-ai/starter-saas-landing-01",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Klozon developer-experience SaaS landing starter with dark/light theming and bilingual content",
   "license": "Apache-2.0",
   "type": "module",

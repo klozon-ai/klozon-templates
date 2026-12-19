@@ -2,6 +2,7 @@ type: lead
 description: Public project inquiry submitted through the lead form
 singleton: false
 publicIntake: true
+intakeCapability: leadForm
 fields:
   name:
     type: string

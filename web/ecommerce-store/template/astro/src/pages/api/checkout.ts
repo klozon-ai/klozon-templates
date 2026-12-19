@@ -6,9 +6,13 @@ const json = (data: unknown, status = 200) =>
   Response.json(data, { status, headers: { "Cache-Control": "private, no-store" } });
 
 async function api(path: string, token?: string, body?: unknown) {
-  const base = process.env.KLOZON_BASE_URL || import.meta.env.PUBLIC_KLOZON_BASE_URL;
+  const base = process.env.SHOP_API_URL;
   const site = process.env.KLOZON_SITE || import.meta.env.PUBLIC_KLOZON_SITE;
   if (!base || !site) throw new Error("Missing API configuration");
+  const origin = new URL(base);
+  if (origin.username || origin.password || origin.search || origin.hash ||
+      (origin.protocol !== "https:" && !(origin.protocol === "http:" && ["127.0.0.1", "localhost", "[::1]"].includes(origin.hostname))))
+    throw new Error("Unsafe storefront origin");
   const url = new URL(base.replace(/\/+$/, "") + "/api/v1/" + path);
   url.searchParams.set("site", site);
   const response = await fetch(url, {
@@ -25,6 +29,7 @@ export const POST: APIRoute = async ({ request, cookies, locals, url }) => {
   if (!request.headers.get("content-type")?.startsWith("application/json")) return json({ok:false}, 415);
   const caps = getCapabilities(await fetchSiteConfig(getLocale(locals)));
   if (!caps.auth || !caps.commerce || !caps.wechatPay) return json({ok:false}, 403);
+  if (!process.env.SHOP_API_URL) return json({ok:false, error:"SHOP_UNAVAILABLE"},503);
   try {
     const status = await api("payments/status");
     if (status.provider !== "wechat") return json({ok:false}, 503);

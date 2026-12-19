@@ -1,7 +1,8 @@
 type: order_inquiry
 description: Customer checkout order or purchase inquiry submitted from the storefront cart
 singleton: false
-intake: true
+publicIntake: true
+intakeCapability: leadForm
 fields:
   customerName:
     type: string

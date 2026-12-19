@@ -1,6 +1,6 @@
 {
   "name": "@klozon-ai/starter-ecommerce-store",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Official self-contained E-Commerce Storefront Astro starter for Klozon",
   "license": "Apache-2.0",
   "type": "module",

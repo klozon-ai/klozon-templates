@@ -589,7 +589,7 @@ declare module "@klozon-ai/core" {
     };
     "order_inquiry": {
       singleton: false;
-      publicIntake: false;
+      publicIntake: true;
       relations: {};
       fieldSets: {
         card: "id" | "customerName" | "email" | "totalAmount" | "currency" | "created_at";

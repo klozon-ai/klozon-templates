@@ -9,6 +9,6 @@ Includes:
 
 ## 微信扫码结账
 
-默认提交订单意向。要启用微信 Native 支付，请使用带 0012_operations 的引擎，配置直连商户的密钥和回调，按已发布商品 slug 设置可售库存，再启用 auth、commerce、wechatPay。模板在提交前会检查 payments/status 的 provider 是否为 wechat。会员登录或注册后，服务端按商品重新计价，页面展示微信二维码并查询会员订单状态。关闭页面不会撤销待支付订单。运营人员需在确认未支付后关单释放库存。
+默认使用独立的私有收件契约 order_inquiry 接受意向，未创建交易订单。实际收款需单独构建并部署 klozon-modules/services/commerce 的 klz-shop，在本站执行其 migrate，配置商户凭证、库存和回调路径。模板服务端进程配置 SHOP_API_URL 指向交易服务的 HTTPS 地址或本地回环地址。KLOZON_BASE_URL 只用于内容和表单，缺少交易地址时不回退。交易站需显式开启 auth、commerce、wechatPay 并核验支付状态端点。生产密钥和服务令牌不得放入网页。
 
-设置 KLOZON_BASE_URL 与 KLOZON_SITE 指向后端。线上使用 HTTPS，商户密钥只交给 Go 服务。订单接口不接受前端报价作为结算依据。规格作为配送备注，库存和计价按商品 slug 管理。详见引擎仓库 docs/operations.md。
+在测试环境核对服务端重算价格、库存预留、支付回执、订单归属和金额。交易操作使用 klz-shop，内容和网站治理仍使用 klz。跨环境恢复前先初始化目标交易表。
