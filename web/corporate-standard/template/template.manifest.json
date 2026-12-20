@@ -1,6 +1,6 @@
 {
   "name": "corporate-standard",
-  "version": "1.1.5",
+  "version": "1.1.6",
   "description": "Official Klozon Corporate Standard template with capability-driven inquiry conversion, dynamic content pages, pagination and SEO",
   "requires": {
     "site_config": {
@@ -68,56 +68,6 @@
         "phone": "string",
         "product": "string",
         "message": "text"
-      }
-    },
-    "task": {
-      "singleton": false,
-      "fields": {
-        "slug": "string",
-        "title": "string",
-        "summary": "text",
-        "taskStatus": "string",
-        "assignedAgent": "string",
-        "assignedRole": "string",
-        "priority": "string",
-        "kind": "string",
-        "sourceType": "string",
-        "sourceId": "string",
-        "sourceRef": "string",
-        "dueAt": "datetime",
-        "notes": "text"
-      }
-    },
-    "feedback": {
-      "singleton": false,
-      "fields": {
-        "slug": "string",
-        "title": "string",
-        "summary": "text",
-        "severity": "string",
-        "feedbackStatus": "string",
-        "sourceType": "string",
-        "sourceId": "string",
-        "sourceRef": "string",
-        "raisedBy": "string",
-        "productArea": "string",
-        "customerImpact": "text",
-        "resolution": "text"
-      }
-    },
-    "goal": {
-      "singleton": false,
-      "fields": {
-        "slug": "string",
-        "title": "string",
-        "summary": "text",
-        "goalStatus": "string",
-        "owner": "string",
-        "metric": "string",
-        "targetValue": "number",
-        "currentValue": "number",
-        "period": "string",
-        "linkedTaskType": "string"
       }
     }
   }

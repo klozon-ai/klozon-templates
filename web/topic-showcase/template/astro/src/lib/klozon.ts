@@ -15,7 +15,7 @@ const CAPABILITY_DEFAULTS: Record<string, boolean> = {
   auth: false,
   commerce: false,
   leadForm: true,
-  aiSupport: true,
+  aiSupport: false,
 };
 
 const DEFAULT_SITE_CONFIG_BY_LOCALE: Record<Locale, SiteConfig> = {

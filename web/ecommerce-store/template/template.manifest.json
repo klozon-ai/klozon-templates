@@ -1,6 +1,6 @@
 {
   "name": "ecommerce-store",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "Official Klozon E-Commerce Storefront template with product catalog, categories, collections, shopping cart, order intake, FAQ and SEO",
   "requires": {
     "site_config": {
@@ -103,56 +103,6 @@
         "phone": "string",
         "product": "string",
         "message": "text"
-      }
-    },
-    "task": {
-      "singleton": false,
-      "fields": {
-        "slug": "string",
-        "title": "string",
-        "summary": "text",
-        "taskStatus": "string",
-        "assignedAgent": "string",
-        "assignedRole": "string",
-        "priority": "string",
-        "kind": "string",
-        "sourceType": "string",
-        "sourceId": "string",
-        "sourceRef": "string",
-        "dueAt": "datetime",
-        "notes": "text"
-      }
-    },
-    "feedback": {
-      "singleton": false,
-      "fields": {
-        "slug": "string",
-        "title": "string",
-        "summary": "text",
-        "severity": "string",
-        "feedbackStatus": "string",
-        "sourceType": "string",
-        "sourceId": "string",
-        "sourceRef": "string",
-        "raisedBy": "string",
-        "productArea": "string",
-        "customerImpact": "text",
-        "resolution": "text"
-      }
-    },
-    "goal": {
-      "singleton": false,
-      "fields": {
-        "slug": "string",
-        "title": "string",
-        "summary": "text",
-        "goalStatus": "string",
-        "owner": "string",
-        "metric": "string",
-        "targetValue": "number",
-        "currentValue": "number",
-        "period": "string",
-        "linkedTaskType": "string"
       }
     }
   }

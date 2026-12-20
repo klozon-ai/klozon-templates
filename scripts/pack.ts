@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
+  lstatSync,
   cpSync,
   existsSync,
   mkdirSync,
@@ -186,9 +187,22 @@ const IGNORED_STAGE_ENTRIES = new Set([
   "build",
   "out",
   ".astro",
+  ".git",
+  ".history",
+  ".wrangler",
+  ".playwright-cli",
+  ".npmrc",
+  ".gitkeep",
+  ".idea",
+  ".vscode",
   ".logs",
   ".DS_Store",
 ]);
+
+export function includeStageEntry(src: string): boolean {
+  const name = basename(src);
+  return !IGNORED_STAGE_ENTRIES.has(name) && !name.startsWith(".env") && !lstatSync(src).isSymbolicLink();
+}
 
 function resolveTemplateDir(starterDir: string): string {
   const nested = join(starterDir, "template");
@@ -342,11 +356,9 @@ function packOne(rootDir: string, platform: Platform, starterId: string, bump: V
       // engine's package/template.yaml tarball contract.
       const stageDir = join(tmpDir, "stage");
       mkdirSync(stageDir, { recursive: true });
-      const filter = (src: string) => !IGNORED_STAGE_ENTRIES.has(basename(src));
-
-      const templateEntries = readdirSync(nestedTemplateDir);
+      const filter = includeStageEntry;
+      const templateEntries = readdirSync(nestedTemplateDir).filter((entry) => filter(join(nestedTemplateDir, entry)));
       for (const entry of templateEntries) {
-        if (IGNORED_STAGE_ENTRIES.has(entry)) continue;
         cpSync(join(nestedTemplateDir, entry), join(stageDir, entry), {
           recursive: true,
           filter,
@@ -363,7 +375,7 @@ function packOne(rootDir: string, platform: Platform, starterId: string, bump: V
       const stagedPkg = { ...pkg };
       if (Array.isArray(pkg.files)) {
         stagedPkg.files = pkg.files.flatMap((entry) =>
-          entry === "template" ? templateEntries.filter((e) => !IGNORED_STAGE_ENTRIES.has(e)) : [entry],
+          entry === "template" ? templateEntries : [entry],
         );
       }
       writeFileSync(join(stageDir, "package.json"), `${JSON.stringify(stagedPkg, null, 2)}\n`, "utf8");

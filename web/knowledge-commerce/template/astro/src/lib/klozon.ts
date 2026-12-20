@@ -14,7 +14,7 @@ const CAPABILITY_DEFAULTS: Record<string, boolean> = {
   auth: false,
   commerce: true,
   leadForm: true,
-  aiSupport: true,
+  aiSupport: false,
 };
 
 export interface NavItem {

@@ -4,7 +4,7 @@ capabilities:
   auth: true
   commerce: true
   leadForm: true
-  aiSupport: true
+  aiSupport: false
 headerNav:
   - id: nav_home
     label: Home

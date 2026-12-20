@@ -1,11 +1,11 @@
 siteType: retail-storefront
-description: Direct-to-consumer and retail e-commerce storefront with catalog, categories, collections, shopping cart, order intake, and AI support
+description: Direct-to-consumer and retail e-commerce storefront with catalog, categories, collections, shopping cart, order intake
 capabilities:
   auth: false
   commerce: true
   wechatPay: false
   leadForm: true
-  aiSupport: true
+  aiSupport: false
 headerNav:
   - id: nav_home
     label: Home

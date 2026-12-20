@@ -1,6 +1,6 @@
 {
   "name": "@klozon-ai/starter-corporate-standard",
-  "version": "1.1.5",
+  "version": "1.1.6",
   "description": "Official self-contained Corporate Standard Astro starter for Klozon",
   "license": "Apache-2.0",
   "type": "module",

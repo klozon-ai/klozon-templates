@@ -1,12 +1,12 @@
 schemaVersion: 1
 name: docs-blog
-version: 1.0.6
+version: 1.0.7
 title: Docs & Blog
 industries:
   - docs
 frameworks:
   astro:
-    version: 1.0.6
+    version: 1.0.7
     directory: astro
     engine: ">=1.0.0 <2.0.0"
     sdk: "1.0.0"
@@ -19,4 +19,4 @@ capabilities:
   auth: false
   commerce: false
   leadForm: true
-  aiSupport: true
+  aiSupport: false

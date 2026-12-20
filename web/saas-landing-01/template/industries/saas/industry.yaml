@@ -11,9 +11,6 @@ schemas:
   - schemas/changelog.yaml
   - schemas/faq.yaml
   - schemas/lead.yaml
-  - schemas/task.yaml
-  - schemas/feedback.yaml
-  - schemas/goal.yaml
 presets:
   - presets/saas-landing-01.yaml
 views:
@@ -23,12 +20,6 @@ views:
   - views/recent_changelog.sqlite.sql
   - views/recent_changelog.postgres.sql
   - views/recent_changelog.mysql.sql
-  - views/task_board.sqlite.sql
-  - views/task_board.postgres.sql
-  - views/task_board.mysql.sql
-  - views/audit_trail.sqlite.sql
-  - views/audit_trail.postgres.sql
-  - views/audit_trail.mysql.sql
 examples:
   directory: content
   optional: true

@@ -1,6 +1,6 @@
 {
   "name": "@klozon-ai/starter-topic-showcase",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "Official self-contained Topic & Feature Showcase Astro starter for Klozon with full-bleed hero, sticky chapter navigation, and editorial content grids",
   "license": "Apache-2.0",
   "type": "module",

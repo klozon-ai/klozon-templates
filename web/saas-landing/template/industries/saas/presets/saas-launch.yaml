@@ -1,10 +1,10 @@
 siteType: saas-launch
-description: SaaS and AI product launch site with features, pricing, changelog, FAQ, lead intake, and AI support
+description: SaaS and AI product launch site with features, pricing, changelog, FAQ, lead intake
 capabilities:
   auth: false
   commerce: false
   leadForm: true
-  aiSupport: true
+  aiSupport: false
 headerNav:
   - id: nav_home
     label: Home

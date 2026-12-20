@@ -72,6 +72,13 @@ function assertCommonContract(starter, entries) {
     assert.ok(!entry.name.includes("node_modules/"), entry.name);
     assert.ok(!entry.name.includes("/dist/"), entry.name);
     assert.ok(!entry.name.includes("/.astro/"), entry.name);
+    assert.doesNotMatch(entry.name, /\/(?:\.env[^/]*|\.npmrc|\.logs|\.gitkeep)(?:\/|$)/);
+    if (entry.name.endsWith("/industry.yaml")) {
+      assert.doesNotMatch(entry.content.toString("utf8"), /(?:schemas\/(?:task|feedback|goal)|views\/(?:task_board|audit_trail))\./);
+    }
+    if (entry.name.endsWith("/template.yaml") || entry.name.includes("/presets/")) {
+      assert.doesNotMatch(entry.content.toString("utf8"), /aiSupport:\s*true/);
+    }
   }
 
   const byName = new Map(entries.map((entry) => [entry.name, entry]));

@@ -10,9 +10,6 @@ schemas:
   - schemas/highlight.yaml
   - schemas/faq.yaml
   - schemas/lead.yaml
-  - schemas/task.yaml
-  - schemas/feedback.yaml
-  - schemas/goal.yaml
 presets:
   - presets/topic-editorial.yaml
 views:
@@ -22,12 +19,6 @@ views:
   - views/topic_highlights.sqlite.sql
   - views/topic_highlights.postgres.sql
   - views/topic_highlights.mysql.sql
-  - views/task_board.sqlite.sql
-  - views/task_board.postgres.sql
-  - views/task_board.mysql.sql
-  - views/audit_trail.sqlite.sql
-  - views/audit_trail.postgres.sql
-  - views/audit_trail.mysql.sql
 examples:
   directory: content
   optional: true
