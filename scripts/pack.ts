@@ -331,6 +331,58 @@ function computeIntegrity(filePath: string): string {
   return `sha256-${createHash("sha256").update(data).digest("base64")}`;
 }
 
+// Pin the SDK build in the release bundle until its registry release is available.
+export function stageChatSDK(stage: string): void {
+  const manifest = join(stage, "astro/package.json");
+  if (!existsSync(manifest)) return;
+  const pkg = JSON.parse(readFileSync(manifest, "utf8"));
+  const version = pkg.dependencies?.["@klozon-ai/ai-chat"];
+  if (version !== "1.0.0") return;
+  const name = "klozon-ai-ai-chat-1.0.0.tgz";
+  const asset = fileURLToPath(new URL("../artifacts/sdk/" + name, import.meta.url));
+  const bytes = readFileSync(asset);
+  if (createHash("sha256").update(bytes).digest("hex") !== "5f9304b6f0ac7eddae9ed3cd662b8896a22de1276bb7d7beea1b0dea617fdf66") {
+    throw new Error("Unexpected ai-chat SDK artifact digest");
+  }
+  mkdirSync(join(stage, "astro/vendor"), { recursive: true });
+  writeFileSync(join(stage, "astro/vendor", name), bytes);
+  pkg.dependencies["@klozon-ai/ai-chat"] = "file:./vendor/" + name;
+  writeFileSync(manifest, JSON.stringify(pkg, null, 2) + "\n");
+}
+
+// Build the opt-in industry from the same reviewed assets as the default.
+// No extra copies in source control or changes to site permissions.
+export function stageTeamIndustry(stage: string): void {
+  const file = join(stage, "template.yaml");
+  const yaml = readFileSync(file, "utf8");
+  const { industries } = parseTemplateYaml(yaml);
+  for (const name of industries) {
+    if (!/^[a-zA-Z][a-zA-Z0-9_-]+-team$/.test(name)) continue;
+    const base = name.slice(0, -5);
+    if (!industries.includes(base)) throw new Error("Missing base industry for " + name);
+    const source = join(stage, "industries", base);
+    const target = join(stage, "industries", name);
+    if (existsSync(target)) throw new Error("Duplicate industry " + name);
+    const schemas = ["task", "feedback", "goal"].map(type => "schemas/" + type + ".yaml");
+    const views = ["task_board", "audit_trail"].flatMap(view =>
+      ["sqlite", "postgres", "mysql"].map(db => "views/" + view + "." + db + ".sql"));
+    for (const path of [...schemas, ...views]) {
+      if (!lstatSync(join(source, path)).isFile()) throw new Error("Invalid contract " + path);
+    }
+    cpSync(source, target, { recursive: true });
+    const manifest = join(target, "industry.yaml");
+    const original = readFileSync(manifest, "utf8");
+    const append = (files: string[]) => files.map(path => "  - " + path).join("\n");
+    const updated = original.replace(/^name: .+$/m, "name: " + name)
+      .replace(/^schemas:$/m, "schemas:\n" + append(schemas))
+      .replace(/^views:$/m, "views:\n" + append(views));
+    if (!updated.includes(append(schemas)) || !updated.includes(append(views)) || !updated.includes("name: " + name)) {
+      throw new Error("Incomplete industry " + name);
+    }
+    writeFileSync(manifest, updated);
+  }
+}
+
 function packOne(rootDir: string, platform: Platform, starterId: string, bump: VersionBump | null): void {
   const pkgDir = join(rootDir, platform, starterId);
   const pkgJsonPath = join(pkgDir, "package.json");
@@ -372,6 +424,8 @@ function packOne(rootDir: string, platform: Platform, starterId: string, bump: V
         }
       }
 
+      stageTeamIndustry(stageDir);
+      stageChatSDK(stageDir);
       const stagedPkg = { ...pkg };
       if (Array.isArray(pkg.files)) {
         stagedPkg.files = pkg.files.flatMap((entry) =>

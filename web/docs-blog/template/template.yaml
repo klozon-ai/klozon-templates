@@ -1,12 +1,13 @@
 schemaVersion: 1
 name: docs-blog
-version: 1.0.7
+version: 1.0.8
 title: Docs & Blog
 industries:
   - docs
+  - docs-team
 frameworks:
   astro:
-    version: 1.0.7
+    version: 1.0.8
     directory: astro
     engine: ">=1.0.0 <2.0.0"
     sdk: "1.0.0"

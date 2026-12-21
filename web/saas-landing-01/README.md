@@ -2,8 +2,12 @@
 
 Klozon developer-experience SaaS landing starter for Klozon. A dark-first,
 Resend-inspired single-page marketing site with a built-in dark/light theme
-toggle, bilingual Chinese / English content, lead intake, and the shared
-agent team loop schemas (`task`, `feedback`, `goal`).
+toggle, bilingual Chinese / English content, lead intake.
+
+The default site omits project collaboration contracts. With the packaged template,
+use `klz new demo --template saas-landing-01 --industry saas-team` to include
+`task`, `feedback`, `goal`, the reader-level `task_board` and the auditor-level
+`audit_trail`. This grants no additional permissions.
 
 ## Package Structure
 

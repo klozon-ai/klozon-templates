@@ -1,4 +1,4 @@
-import { includeStageEntry as filter } from "../scripts/pack.ts";
+import { stageChatSDK, stageTeamIndustry, includeStageEntry as filter } from "../scripts/pack.ts";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -43,6 +43,8 @@ export function packStarter(starterId, destination) {
         cpSync(srcPath, join(stageTmp, rootEntry), { recursive: true, filter });
       }
     }
+    stageTeamIndustry(stageTmp);
+    stageChatSDK(stageTmp);
     const pkg = JSON.parse(readFileSync(join(starterDirectory, "package.json"), "utf8"));
     if (Array.isArray(pkg.files)) {
       pkg.files = pkg.files.flatMap((entry) =>

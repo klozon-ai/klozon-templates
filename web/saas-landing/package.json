@@ -1,6 +1,6 @@
 {
   "name": "@klozon-ai/starter-saas-landing",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "Official self-contained SaaS & AI Product Launch Astro starter for Klozon",
   "license": "Apache-2.0",
   "type": "module",

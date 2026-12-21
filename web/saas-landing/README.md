@@ -2,8 +2,12 @@
 
 Official self-contained SaaS & AI Product Launch Astro starter for Klozon.
 Includes content schemas for `feature`, `pricing_plan`, `changelog`, `faq`,
-marketing pages, lead intake, and the shared agent team loop schemas
-(`task`, `feedback`, `goal`).
+marketing pages, lead intake.
+
+The default site omits project collaboration contracts. With the packaged template,
+use `klz new demo --template saas-landing --industry saas-team` to include
+`task`, `feedback`, `goal`, the reader-level `task_board` and the auditor-level
+`audit_trail`. This grants no additional permissions.
 
 ## Package Structure
 

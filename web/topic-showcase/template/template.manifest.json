@@ -1,6 +1,6 @@
 {
   "name": "topic-showcase",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "Official Klozon Topic & Feature Showcase template with full-bleed hero banner, sticky chapter navigation, editorial stories, visual highlights, FAQ, lead intake and SEO",
   "requires": {
     "site_config": {

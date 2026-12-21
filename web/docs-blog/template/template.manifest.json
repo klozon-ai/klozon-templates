@@ -1,6 +1,6 @@
 {
   "name": "docs-blog",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "Official Klozon Documentation, Knowledge Base & Blog template with structured doc trees, articles, authors, tags and AI-ready SEO",
   "requires": {
     "site_config": {

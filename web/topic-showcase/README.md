@@ -2,6 +2,11 @@
 
 Self-contained Topic & Feature Showcase starter for Klozon (Astro).
 
+The default site omits project collaboration contracts. With the packaged template,
+use `klz new demo --template topic-showcase --industry topic-team` to include
+`task`, `feedback`, `goal`, the reader-level `task_board` and the auditor-level
+`audit_trail`. This grants no additional permissions.
+
 ## Highlights
 
 - Full-bleed editorial Hero banner with transparent-to-solid sticky header

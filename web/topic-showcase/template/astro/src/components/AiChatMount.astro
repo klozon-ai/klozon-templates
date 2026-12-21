@@ -1,0 +1,86 @@
+---
+// Lightweight client-only dynamic mount for @klozon-ai/ai-chat.
+// Never reads cookies during SSR and emits nothing when chat capabilities are off.
+export interface Props {
+  brandName: string;
+  capabilities: Record<string, boolean | undefined>;
+  lang?: string;
+  preferredMode?: "basic" | "support";
+  supportEndpoint?: string;
+}
+
+const {
+  brandName,
+  capabilities,
+  lang = "zh",
+  preferredMode,
+  supportEndpoint = import.meta.env.PUBLIC_KLOZON_SUPPORT_ENDPOINT || "",
+} = Astro.props;
+
+const disabled = Boolean(capabilities?.aiChatDisabled);
+const basicOn = Boolean(capabilities?.aiChat);
+const supportOn = Boolean(capabilities?.aiSupport && /^\/(?![\/\\])/.test(supportEndpoint));
+
+let mode: "basic" | "support" | null = null;
+let endpoint = "/api/v1/ai/chat";
+
+if (!disabled) {
+  if (preferredMode === "support") {
+    if (supportOn) {
+      mode = "support";
+      endpoint = supportEndpoint;
+    }
+  } else if (preferredMode === "basic") {
+    if (basicOn) {
+      mode = "basic";
+      endpoint = "/api/v1/ai/chat";
+    }
+  } else if (basicOn) {
+    mode = "basic";
+    endpoint = "/api/v1/ai/chat";
+  } else if (supportOn) {
+    mode = "support";
+    endpoint = supportEndpoint;
+  }
+}
+---
+
+{mode && (
+  <>
+    <div
+      data-klz-ai-chat
+      data-mode={mode}
+      data-endpoint={endpoint}
+      data-brand={brandName}
+      data-lang={lang}
+    />
+    <script>
+      const mountChat = async () => {
+        const anchor = document.querySelector<HTMLElement>("[data-klz-ai-chat]");
+        if (!anchor) return;
+        let active = true;
+        let instance: { destroy: () => void } | null = null;
+        const cleanup = () => {
+          active = false;
+          instance?.destroy();
+          instance = null;
+        };
+        window.addEventListener("pagehide", cleanup, { once: true });
+        document.addEventListener("astro:before-swap", cleanup, { once: true });
+        try {
+          const { createChat } = await import("@klozon-ai/ai-chat");
+          if (!active || !anchor.isConnected) return;
+          instance = createChat({
+            mode: anchor.dataset.mode === "support" ? "support" : "basic",
+            endpoint: anchor.dataset.endpoint || "/api/v1/ai/chat",
+            brand: anchor.dataset.brand || "Klozon",
+            lang: anchor.dataset.lang || document.documentElement.lang || "zh",
+          });
+        } catch {
+          // Degrade gracefully without blocking page content.
+        }
+      };
+      void mountChat();
+    </script>
+  </>
+)}

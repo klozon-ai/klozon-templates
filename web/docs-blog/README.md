@@ -2,7 +2,12 @@
 
 Official self-contained Documentation, Knowledge Base & Blog Astro starter for
 Klozon. Includes schemas for `doc_page`, `article`, `author`, `tag`, plus lead
-intake and the shared agent team loop schemas (`task`, `feedback`, `goal`).
+intake.
+
+The default site omits project collaboration contracts. With the packaged template,
+use `klz new demo --template docs-blog --industry docs-team` to include
+`task`, `feedback`, `goal`, the reader-level `task_board` and the auditor-level
+`audit_trail`. This grants no additional permissions.
 
 ## Package Structure
 

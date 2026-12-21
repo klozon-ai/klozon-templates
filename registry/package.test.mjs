@@ -73,7 +73,7 @@ function assertCommonContract(starter, entries) {
     assert.ok(!entry.name.includes("/dist/"), entry.name);
     assert.ok(!entry.name.includes("/.astro/"), entry.name);
     assert.doesNotMatch(entry.name, /\/(?:\.env[^/]*|\.npmrc|\.logs|\.gitkeep)(?:\/|$)/);
-    if (entry.name.endsWith("/industry.yaml")) {
+    if (entry.name.endsWith("/industry.yaml") && !entry.name.endsWith("-team/industry.yaml")) {
       assert.doesNotMatch(entry.content.toString("utf8"), /(?:schemas\/(?:task|feedback|goal)|views\/(?:task_board|audit_trail))\./);
     }
     if (entry.name.endsWith("/template.yaml") || entry.name.includes("/presets/")) {
@@ -82,6 +82,19 @@ function assertCommonContract(starter, entries) {
   }
 
   const byName = new Map(entries.map((entry) => [entry.name, entry]));
+  const team = entries.find(e => e.name.endsWith("-team/industry.yaml"));
+  assert.ok(team, starter.id);
+  const root = team.name.slice(0, -"industry.yaml".length);
+  const industry = root.split("/").at(-2);
+  assert.ok(byName.get("package/template.yaml").content.toString().includes("  - " + industry + "\n"));
+  for (const file of [
+    ...["task", "feedback", "goal"].map(type => "schemas/" + type + ".yaml"),
+    ...["task_board", "audit_trail"].flatMap(view => ["sqlite","mysql","postgres"].map(db => "views/" + view + "." + db + ".sql")),
+  ]) {
+    assert.ok(team.content.toString().includes("  - " + file + "\n"), file);
+    assert.ok(byName.has(root + file), root + file);
+  }
+  assert.match(byName.get(root + "views/audit_trail.sqlite.sql").content.toString(), /^role: auditor$/m);
   for (const required of [
     "package/package.json",
     "package/template.yaml",
@@ -127,6 +140,14 @@ function assertCommonContract(starter, entries) {
     if (byName.has(frameworkPkgPath)) {
       const frameworkPkg = JSON.parse(byName.get(frameworkPkgPath).content.toString("utf8"));
       assert.equal(frameworkPkg.version, starter.version);
+      if (framework === "astro") {
+        const mount = byName.get("package/astro/src/components/AiChatMount.astro").content.toString();
+        assert.match(mount, /PUBLIC_KLOZON_SUPPORT_ENDPOINT/);
+        assert.doesNotMatch(mount, /\/api\/v1\/(?:support\/chat|workflows\/stream)/);
+        const dep = frameworkPkg.dependencies["@klozon-ai/ai-chat"];
+        assert.match(dep, /^file:\.\/vendor\//);
+        assert.ok(byName.has("package/astro/" + dep.slice(7)));
+      }
     }
   }
 }

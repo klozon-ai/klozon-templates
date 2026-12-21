@@ -1,6 +1,6 @@
 {
   "name": "@klozon-ai/docs-blog-astro",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@astrojs/node": "^9.0.0",
+    "@klozon-ai/ai-chat": "1.0.0",
     "@klozon-ai/astro": "1.0.0",
     "@klozon-ai/core": "1.0.0",
     "@lucide/astro": "^1.91.0",

@@ -1,4 +1,5 @@
 ---
+import AiChatMount from "../components/AiChatMount.astro";
 import type { SiteConfig } from "../klozon-types";
 import { ArrowUpRight, Menu } from "@lucide/astro";
 import Brand from "../components/Brand.astro";
@@ -264,6 +265,7 @@ const mobileNavItems = [
         updateScrollState();
       }
     </script>
+      <AiChatMount brandName={brandName} capabilities={capabilities} />
   </body>
 </html>
 

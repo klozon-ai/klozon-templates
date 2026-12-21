@@ -2,8 +2,12 @@
 
 Official self-contained B2B Consulting, Agency & Legal Services Astro starter
 for Klozon. Includes schemas for `service`, `case_study`, `team_member`,
-`testimonial`, consultation lead intake, and the shared agent team loop schemas
-(`task`, `feedback`, `goal`).
+`testimonial`, consultation lead intake.
+
+The default site omits project collaboration contracts. With the packaged template,
+use `klz new demo --template agency-services --industry agency-team` to include
+`task`, `feedback`, `goal`, the reader-level `task_board` and the auditor-level
+`audit_trail`. This grants no additional permissions.
 
 ## Package Structure
 
