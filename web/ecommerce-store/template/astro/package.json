@@ -1,9 +1,10 @@
 {
   "name": "@klozon-ai/ecommerce-store-astro",
-  "version": "1.0.9",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "scripts": {
+    "payment": "cd .. && node template/src/server/payments/cli.mjs",
     "dev": "astro dev --host 127.0.0.1",
     "build": "astro build",
     "preview": "astro preview --host 127.0.0.1",
@@ -17,11 +18,17 @@
     "@lucide/astro": "^1.91.0",
     "@tailwindcss/vite": "^4.1.0",
     "astro": "^5.7.0",
-    "tailwindcss": "^4.1.0"
+    "tailwindcss": "^4.1.0",
+    "alipay-sdk": "4.14.0",
+    "qrcode": "1.5.4",
+    "csv-parse": "6.1.0",
+    "yauzl": "3.3.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
     "@types/node": "^22.10.0",
-    "typescript": "^5.8.2"
+    "typescript": "^5.8.2",
+    "@types/qrcode": "1.5.6",
+    "@types/yauzl": "2.10.3"
   }
 }

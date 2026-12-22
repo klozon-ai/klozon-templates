@@ -2,7 +2,7 @@
 
 The industry manifest selects which schemas and views a new site receives. AI support is opt-in. Install the support module and configure the model on the server when needed. Basic answers require no workflow token.
 
-These templates target operation contract 3. Every schema with `publicIntake: true` must declare `intakeCapability`. The site must enable that capability. For ecommerce-store, configure the server-side `SHOP_API_URL` for a separately deployed klz-shop. The content endpoint does not handle checkout.
+These templates target operation contract 3. Every schema with `publicIntake: true` must declare `intakeCapability`. The site must enable that capability. For ecommerce-store, see the [payment guide](web/ecommerce-store/README.md) for commerce 1.2.0 and the optional WeChat Pay and Alipay adapters. SHOP_API_URL is for legacy deployments only.
 
 Official industry templates for Klozon, organized by target platform morphology:
 

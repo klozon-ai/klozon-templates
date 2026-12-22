@@ -4,6 +4,7 @@ capabilities:
   auth: false
   commerce: true
   wechatPay: false
+  alipay: false
   leadForm: true
   aiSupport: false
 headerNav:

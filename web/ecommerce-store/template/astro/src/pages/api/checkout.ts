@@ -27,6 +27,7 @@ async function api(path: string, token?: string, body?: unknown) {
 
 export const POST: APIRoute = async ({ request, cookies, locals, url }) => {
   if (!request.headers.get("content-type")?.startsWith("application/json")) return json({ok:false}, 415);
+  if(process.env.PAY_CHANNELS !== undefined) return new Response(null,{status:403});
   const caps = getCapabilities(await fetchSiteConfig(getLocale(locals)));
   if (!caps.auth || !caps.commerce || !caps.wechatPay) return json({ok:false}, 403);
   if (!process.env.SHOP_API_URL) return json({ok:false, error:"SHOP_UNAVAILABLE"},503);
@@ -54,6 +55,7 @@ export const POST: APIRoute = async ({ request, cookies, locals, url }) => {
 };
 
 export const GET: APIRoute = async ({cookies,url,locals}) => {
+  if(process.env.PAY_CHANNELS !== undefined) return new Response(null,{status:403});
   const caps = getCapabilities(await fetchSiteConfig(getLocale(locals)));
   if (!caps.auth || !caps.commerce || !caps.wechatPay) return json({ok:false}, 403);
   const token=cookies.get("shop_session")?.value;
