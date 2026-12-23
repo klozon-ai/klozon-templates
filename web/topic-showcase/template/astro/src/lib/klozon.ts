@@ -68,10 +68,15 @@ export function getDefaultSiteConfig(locale: Locale = getDefaultLocale()): SiteC
 }
 
 export function getKlozonClient() {
+  const baseUrl =
+    process.env.KLOZON_BASE_URL || import.meta.env.PUBLIC_KLOZON_BASE_URL || "http://127.0.0.1:8080";
   return createAstroKlozonClient({
-    baseUrl: process.env.KLOZON_BASE_URL || import.meta.env.PUBLIC_KLOZON_BASE_URL || "http://127.0.0.1:8080",
+    baseUrl,
     site: process.env.KLOZON_SITE || import.meta.env.PUBLIC_KLOZON_SITE || "default",
-    mediaBaseUrl: process.env.KLOZON_MEDIA_BASE_URL || import.meta.env.PUBLIC_KLOZON_MEDIA_BASE_URL || "",
+    mediaBaseUrl:
+      process.env.KLOZON_MEDIA_BASE_URL ||
+      import.meta.env.PUBLIC_KLOZON_MEDIA_BASE_URL ||
+      `${baseUrl.replace(/\/+$/, "")}/media`,
     onError: (error, context) => console.error(`[klozon] ${context.url}`, error),
   });
 }

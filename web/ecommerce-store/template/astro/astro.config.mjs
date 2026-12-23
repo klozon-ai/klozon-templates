@@ -29,7 +29,9 @@ export default defineConfig({
     klozon({
       baseUrl: process.env.KLOZON_BASE_URL ?? "http://127.0.0.1:8080",
       site: process.env.KLOZON_SITE ?? "default",
-      mediaBaseUrl: process.env.KLOZON_MEDIA_BASE_URL ?? "",
+      mediaBaseUrl:
+        process.env.KLOZON_MEDIA_BASE_URL ||
+        `${(process.env.KLOZON_BASE_URL ?? "http://127.0.0.1:8080").replace(/\/+$/, "")}/media`,
     }),
   ],
 });

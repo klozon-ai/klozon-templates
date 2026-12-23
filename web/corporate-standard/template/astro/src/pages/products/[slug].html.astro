@@ -19,7 +19,10 @@ const product = response.data ? localizeRecord(response.data, locale) : null;
 if (!product) Astro.response.status = 404;
 const brandName = getBrandName(siteConfig);
 const capabilities = getCapabilities(siteConfig);
-const mediaBaseUrl = process.env.KLOZON_MEDIA_BASE_URL || import.meta.env.PUBLIC_KLOZON_MEDIA_BASE_URL || "";
+const mediaBaseUrl =
+  process.env.KLOZON_MEDIA_BASE_URL ||
+  import.meta.env.PUBLIC_KLOZON_MEDIA_BASE_URL ||
+  `${(process.env.KLOZON_BASE_URL || import.meta.env.PUBLIC_KLOZON_BASE_URL || "http://127.0.0.1:8080").replace(/\/+$/, "")}/media`;
 const jsonLd = product ? buildProductJsonLd(product, { siteUrl, mediaBaseUrl, url: `${siteUrl}/products/${slug}.html` }) : undefined;
 ---
 

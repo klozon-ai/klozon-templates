@@ -94,8 +94,14 @@ export function getDefaultSiteConfig(locale: Locale = getDefaultLocale()): SiteC
   return DEFAULT_SITE_CONFIG_BY_LOCALE[locale] ?? DEFAULT_SITE_CONFIG_BY_LOCALE["zh-CN"];
 }
 
-function getMediaBaseUrl(): string {
-  return process.env.KLOZON_MEDIA_BASE_URL || import.meta.env.PUBLIC_KLOZON_MEDIA_BASE_URL || "";
+export function getMediaBaseUrl(): string {
+  const baseUrl =
+    process.env.KLOZON_BASE_URL || import.meta.env.PUBLIC_KLOZON_BASE_URL || "http://127.0.0.1:8080";
+  return (
+    process.env.KLOZON_MEDIA_BASE_URL ||
+    import.meta.env.PUBLIC_KLOZON_MEDIA_BASE_URL ||
+    `${baseUrl.replace(/\/+$/, "")}/media`
+  );
 }
 
 export function getKlozonClient() {

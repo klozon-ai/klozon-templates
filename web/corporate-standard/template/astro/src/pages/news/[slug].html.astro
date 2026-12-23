@@ -21,7 +21,10 @@ const jsonLd = article
   ? buildJsonLd({
       kind: "Article",
       siteUrl,
-      mediaBaseUrl: process.env.KLOZON_MEDIA_BASE_URL || import.meta.env.PUBLIC_KLOZON_MEDIA_BASE_URL || "",
+      mediaBaseUrl:
+        process.env.KLOZON_MEDIA_BASE_URL ||
+        import.meta.env.PUBLIC_KLOZON_MEDIA_BASE_URL ||
+        `${(process.env.KLOZON_BASE_URL || import.meta.env.PUBLIC_KLOZON_BASE_URL || "http://127.0.0.1:8080").replace(/\/+$/, "")}/media`,
       data: article as unknown as Record<string, unknown>,
     })
   : undefined;
