@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@astrojs/node": "^9.0.0",
-    "@klozon-ai/ai-chat": "1.0.0",
+    "@klozon-ai/ai-chat": "1.1.1",
     "@klozon-ai/astro": "1.0.0",
     "@klozon-ai/core": "1.0.0",
     "@lucide/astro": "^1.91.0",

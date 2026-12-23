@@ -145,8 +145,10 @@ function assertCommonContract(starter, entries) {
         assert.match(mount, /PUBLIC_KLOZON_SUPPORT_ENDPOINT/);
         assert.doesNotMatch(mount, /\/api\/v1\/(?:support\/chat|workflows\/stream)/);
         const dep = frameworkPkg.dependencies["@klozon-ai/ai-chat"];
-        assert.match(dep, /^file:\.\/vendor\//);
-        assert.ok(byName.has("package/astro/" + dep.slice(7)));
+        assert.ok(typeof dep === "string" && (/^file:\.\/vendor\//.test(dep) || /^\^?\d+\.\d+\.\d+$/.test(dep)), `${starter.id}: invalid @klozon-ai/ai-chat dependency ${dep}`);
+        if (dep.startsWith("file:./vendor/")) {
+          assert.ok(byName.has("package/astro/" + dep.slice(7)));
+        }
       }
     }
   }
