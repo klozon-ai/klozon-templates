@@ -271,7 +271,7 @@ for (const starter of registry.starters) {
       }
 
       const template = entries.find((entry) => entry.name === "package/template.yaml").content.toString("utf8");
-      assert.match(template, /engine: "=1\.3\.0"/);
+      assert.match(template, /engine: "=1\.3\.1"/);
       assert.match(template, /leadForm: true/);
     }
   });
