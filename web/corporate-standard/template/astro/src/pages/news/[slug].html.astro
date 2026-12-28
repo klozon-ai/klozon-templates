@@ -1,4 +1,5 @@
 ---
+import { missingDetail } from "../../lib/content";
 import { buildJsonLd } from "@klozon-ai/core";
 import { ArrowLeft, ArrowUpRight } from "@lucide/astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
@@ -12,7 +13,7 @@ const t = getMessages(locale);
 const siteUrl = getSiteUrl(Astro.url);
 const [siteConfig, response] = await Promise.all([
   fetchSiteConfig(locale),
-  getKlozonClient().get("news", slug, { fields: "@detail", fallback: null }),
+  getKlozonClient().get("news", slug, { fields: "@detail" }).catch(missingDetail),
 ]);
 const article = response.data ? localizeRecord(response.data, locale) : null;
 if (!article) Astro.response.status = 404;

@@ -1,10 +1,10 @@
 ---
+import { allPages } from "../lib/content";
 import ContactCta from "../components/ContactCta.astro";
 import FaqAccordion from "../components/FaqAccordion.astro";
 import MembershipGrid from "../components/MembershipGrid.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import type { Faq, MembershipPlan } from "../klozon-types";
-import { DEFAULTS, resolveCollection } from "../lib/defaults";
 import { getLocale, getMessages, localizeList, localizePath } from "../lib/i18n";
 import { fetchSiteConfig, getBrandName, getCapabilities, getKlozonClient, getSiteUrl } from "../lib/klozon";
 
@@ -14,12 +14,12 @@ const t = getMessages(locale);
 
 const [siteConfig, plansRes, faqRes] = await Promise.all([
   fetchSiteConfig(locale),
-  klz.list("membership_plan", { fields: "@detail", pageSize: 10, fallback: [] }),
-  klz.list("faq", { fields: "@detail", pageSize: 20, fallback: [] }),
+  allPages((page) => klz.list("membership_plan", { fields: "@detail", page, pageSize: 100 })),
+  allPages((page) => klz.list("faq", { fields: "@detail", page, pageSize: 100 })),
 ]);
 
-const plans = resolveCollection<MembershipPlan>(localizeList(plansRes.data, locale), DEFAULTS.plans, locale);
-const faqs = resolveCollection<Faq>(localizeList(faqRes.data, locale), DEFAULTS.faqs, locale);
+const plans = localizeList(plansRes.data, locale) as unknown as MembershipPlan[];
+const faqs = localizeList(faqRes.data, locale) as unknown as Faq[];
 const brand = getBrandName(siteConfig);
 const capabilities = getCapabilities(siteConfig);
 ---

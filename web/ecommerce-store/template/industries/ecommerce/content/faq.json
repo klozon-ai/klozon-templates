@@ -1,0 +1,14 @@
+[
+  {
+    "slug": "sample",
+    "status": "published",
+    "title": "可以直接下单吗？",
+    "answer": "价格和库存为示例，提交咨询不会扣款。",
+    "i18n": {
+      "en": {
+        "title": "Can I place a real order?",
+        "answer": "Prices and inventory are examples. Inquiries do not charge you."
+      }
+    }
+  }
+]

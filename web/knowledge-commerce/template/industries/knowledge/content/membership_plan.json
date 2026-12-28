@@ -1,0 +1,27 @@
+[
+  {
+    "slug": "monthly",
+    "status": "published",
+    "title": "月度学习计划",
+    "summary": "从一门短课开始。",
+    "price": 39,
+    "currency": "CNY",
+    "billingCycle": "monthly",
+    "features": [
+      "示例课程",
+      "练习清单"
+    ],
+    "ctaHref": "/contact",
+    "highlighted": true,
+    "i18n": {
+      "en": {
+        "title": "Monthly study plan",
+        "summary": "Begin with a short course.",
+        "features": [
+          "Sample classes",
+          "Practice lists"
+        ]
+      }
+    }
+  }
+]

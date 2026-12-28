@@ -1,12 +1,15 @@
+import type { MiddlewareHandler } from "astro";
+import { ContentUnavailable } from "./lib/content";
 import { defineMiddleware } from "astro:middleware";
 import {
+  SINGLE_LOCALE,
   getDefaultLocale,
   localizePath,
   normalizeLocale,
   stripLocalePrefix,
 } from "./lib/i18n";
 
-export const onRequest = defineMiddleware((context, next) => {
+const route = ((context, next) => {
   const { url } = context;
   const defaultLocale = getDefaultLocale();
 
@@ -17,6 +20,10 @@ export const onRequest = defineMiddleware((context, next) => {
   }
 
   const { locale: pathLocale, path: strippedPath } = stripLocalePrefix(url.pathname);
+  if (SINGLE_LOCALE && pathLocale && pathLocale !== SINGLE_LOCALE) {
+    return new Response("Not found", { status: 404 });
+  }
+  if (strippedPath.startsWith("//")) return new Response("Not found", { status: 404 });
   const queryLocale = normalizeLocale(url.searchParams.get("lang"));
 
   // Redirect ?lang= to canonical path-prefixed URL for clean SEO.
@@ -43,4 +50,16 @@ export const onRequest = defineMiddleware((context, next) => {
   context.locals.locale ??= defaultLocale;
   context.locals.basePath ??= url.pathname;
   return next();
+}) satisfies MiddlewareHandler;
+
+export const onRequest = defineMiddleware(async (context, next) => {
+  try {
+    return await route(context, next);
+  } catch (error) {
+    if (!(error instanceof ContentUnavailable)) throw error;
+    return new Response("Service Unavailable", {
+      status: 503,
+      headers: { "Cache-Control": "no-store" },
+    });
+  }
 });

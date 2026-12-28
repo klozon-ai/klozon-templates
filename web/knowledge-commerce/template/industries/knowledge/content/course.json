@@ -1,0 +1,50 @@
+[
+  {
+    "slug": "writing",
+    "status": "published",
+    "title": "把项目写清楚",
+    "summary": "练习把会议记录整理成行动清单。",
+    "body": "用一次项目会议练习提取决策、负责人和期限。",
+    "category": "写作",
+    "instructor": "陈舟",
+    "level": "beginner",
+    "duration": "40 分钟",
+    "lessonCount": 2,
+    "price": 99,
+    "currency": "CNY",
+    "featured": true,
+    "freePreview": true,
+    "chapters": [
+      {
+        "title": "梳理决策",
+        "duration": "15 分钟",
+        "free": true
+      },
+      {
+        "title": "写出下一步",
+        "duration": "25 分钟"
+      }
+    ],
+    "i18n": {
+      "en": {
+        "title": "Writing about projects",
+        "summary": "Turn meeting notes into action items.",
+        "body": "Extract decisions, owners and deadlines from a project meeting.",
+        "category": "Writing",
+        "instructor": "Zhou Chen",
+        "duration": "40 min",
+        "chapters": [
+          {
+            "title": "Decisions",
+            "duration": "15 min",
+            "free": true
+          },
+          {
+            "title": "Next steps",
+            "duration": "25 min"
+          }
+        ]
+      }
+    }
+  }
+]

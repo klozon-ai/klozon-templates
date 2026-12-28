@@ -1,0 +1,16 @@
+[
+  {
+    "slug": "handoff-note",
+    "status": "published",
+    "title": "门店负责人",
+    "quote": "示例反馈：现在交接时能一眼看清谁在跟进。",
+    "company": "示例门店",
+    "i18n": {
+      "en": {
+        "title": "Store manager",
+        "quote": "Sample feedback: We can see who owns each handoff.",
+        "company": "Example store"
+      }
+    }
+  }
+]

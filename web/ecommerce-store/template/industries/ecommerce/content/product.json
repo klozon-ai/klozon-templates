@@ -1,0 +1,70 @@
+[
+  {
+    "slug": "mug",
+    "status": "published",
+    "title": "晨光陶杯",
+    "summary": "宽杯柄方便拿取，适合日常冲泡。",
+    "body": "宽杯柄方便拿取，适合日常冲泡。\n\n规格与价格均为演示数据，请在使用前替换。",
+    "price": 68,
+    "currency": "CNY",
+    "category": "cups",
+    "sku": "DEMO-MUG",
+    "featured": true,
+    "stock": 8,
+    "variants": [
+      "米白",
+      "浅灰"
+    ],
+    "i18n": {
+      "en": {
+        "title": "Morning mug",
+        "summary": "A wide handle for an everyday brew.",
+        "body": "A wide handle for an everyday brew.\n\nSpecifications and prices are illustrative.",
+        "variants": [
+          "Ivory",
+          "Grey"
+        ]
+      }
+    }
+  },
+  {
+    "slug": "tumbler",
+    "status": "published",
+    "title": "直筒茶杯",
+    "summary": "直筒杯身，适合放在小茶盘上。",
+    "body": "直筒杯身，适合放在小茶盘上。\n\n规格与价格均为演示数据，请在使用前替换。",
+    "price": 48,
+    "currency": "CNY",
+    "category": "cups",
+    "sku": "DEMO-TUMBLER",
+    "featured": true,
+    "stock": 12,
+    "i18n": {
+      "en": {
+        "title": "Tea tumbler",
+        "summary": "A straight-sided cup for compact tea trays.",
+        "body": "A straight-sided cup for compact tea trays.\n\nSpecifications and prices are illustrative."
+      }
+    }
+  },
+  {
+    "slug": "tray",
+    "status": "published",
+    "title": "榉木托盘",
+    "summary": "边沿微微抬起，方便端起两杯茶。",
+    "body": "边沿微微抬起，方便端起两杯茶。\n\n规格与价格均为演示数据，请在使用前替换。",
+    "price": 128,
+    "currency": "CNY",
+    "category": "trays",
+    "sku": "DEMO-TRAY",
+    "featured": true,
+    "stock": 4,
+    "i18n": {
+      "en": {
+        "title": "Beech tray",
+        "summary": "A raised edge for carrying two cups.",
+        "body": "A raised edge for carrying two cups.\n\nSpecifications and prices are illustrative."
+      }
+    }
+  }
+]

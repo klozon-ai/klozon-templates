@@ -1,9 +1,10 @@
 ---
+import { contentFailure } from "../../lib/content";
 import { ArrowLeft, ShoppingBag } from "@lucide/astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ProductCard from "../../components/ProductCard.astro";
 import type { Product } from "../../klozon-types";
-import { getLocale, getMessages, localizeList, localizePath, localizeRecord } from "../../lib/i18n";
+import { categoryLabel, getLocale, getMessages, localizeList, localizePath, localizeRecord } from "../../lib/i18n";
 import { formatMoney, fetchSiteConfig, getBrandName, getCapabilities, getKlozonClient, getMediaUrl, getSiteUrl, paragraphs } from "../../lib/klozon";
 
 const { slug = "" } = Astro.params;
@@ -12,7 +13,7 @@ const locale = getLocale(Astro.locals);
 const t = getMessages(locale);
 const [siteConfig, productRes] = await Promise.all([
   fetchSiteConfig(locale),
-  klz.list("product", { fields: "@detail", filter: { slug }, pageSize: 1, fallback: [] }),
+  klz.list("product", { include: ["category"], fields: "@detail", filter: { slug }, pageSize: 1 }).catch(contentFailure),
 ]);
 
 const rawProduct = productRes.data[0];
@@ -25,8 +26,10 @@ const brand = getBrandName(siteConfig);
 const capabilities = getCapabilities(siteConfig);
 const siteUrl = getSiteUrl(Astro.url);
 
-const relatedRes = product?.category
-  ? await klz.list("product", { fields: "@card", filter: { category: product.category }, pageSize: 5, fallback: [] })
+const relation: unknown = product?.category;
+const categoryID = relation && typeof relation === "object" && "id" in relation ? relation.id : relation;
+const relatedRes = typeof categoryID === "string" && categoryID
+  ? await klz.list("product", { include: ["category"], fields: "@card", filter: { category: categoryID }, pageSize: 5 }).catch(contentFailure)
   : { data: [] };
 const relatedProducts = (localizeList(relatedRes.data, locale) as Product[])
   .filter((item) => item.slug !== product?.slug)
@@ -208,10 +211,10 @@ const jsonLd = product
                     <dd class="m-0 mt-0.5 font-mono font-medium text-ink">{product.sku}</dd>
                   </div>
                 )}
-                {product.category && (
+                {categoryLabel(product.category, locale) && (
                   <div>
                     <dt class="text-muted">{t.categoryLabel}</dt>
-                    <dd class="m-0 mt-0.5 font-medium text-ink">{product.category}</dd>
+                    <dd class="m-0 mt-0.5 font-medium text-ink">{categoryLabel(product.category, locale)}</dd>
                   </div>
                 )}
               </dl>

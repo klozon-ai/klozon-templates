@@ -1,5 +1,10 @@
-export const SUPPORTED_LOCALES = ["zh-CN", "en"] as const;
-export type Locale = (typeof SUPPORTED_LOCALES)[number];
+const TEMPLATE_LOCALES = ["zh-CN", "en"] as const;
+export type Locale = (typeof TEMPLATE_LOCALES)[number];
+
+const selected = import.meta.env.PUBLIC_SINGLE_LOCALE;
+export const SINGLE_LOCALE = TEMPLATE_LOCALES.find((locale) => locale === selected);
+if (selected && !SINGLE_LOCALE) throw new Error("Unsupported single locale");
+export const SUPPORTED_LOCALES: readonly Locale[] = SINGLE_LOCALE ? [SINGLE_LOCALE] : TEMPLATE_LOCALES;
 
 export const LOCALE_PREFIX: Record<Locale, string> = {
   "zh-CN": "zh",
@@ -9,6 +14,7 @@ export const LOCALE_PREFIX: Record<Locale, string> = {
 /** Normalize locale tags (e.g. "zh", "zh-Hans", "en-US") into supported locales. */
 export function normalizeLocale(input?: string | null): Locale | null {
   if (!input) return null;
+  if (SINGLE_LOCALE) return SINGLE_LOCALE;
   const value = input.trim().toLowerCase();
   if (value === "zh" || value.startsWith("zh-")) return "zh-CN";
   if (value === "en" || value.startsWith("en-")) return "en";
@@ -16,6 +22,7 @@ export function normalizeLocale(input?: string | null): Locale | null {
 }
 
 export function getDefaultLocale(): Locale {
+  if (SINGLE_LOCALE) return SINGLE_LOCALE;
   return (
     normalizeLocale(process.env.KLOZON_DEFAULT_LOCALE || import.meta.env.PUBLIC_DEFAULT_LOCALE) ??
     "zh-CN"
@@ -28,7 +35,7 @@ export function getLocalePrefix(locale: Locale): string {
 
 /** Strip leading /zh or /en prefix from a URL pathname. */
 export function stripLocalePrefix(pathname: string): { locale: Locale | null; path: string } {
-  for (const loc of SUPPORTED_LOCALES) {
+  for (const loc of TEMPLATE_LOCALES) {
     const prefix = `/${LOCALE_PREFIX[loc]}`;
     if (pathname === prefix || pathname.startsWith(`${prefix}/`)) {
       const rest = pathname.slice(prefix.length) || "/";

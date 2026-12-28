@@ -10,24 +10,19 @@ Official industry templates for Klozon, organized by target platform morphology:
 - `app/` — Mobile / desktop app templates (reserved)
 - `miniprogram/` — Mini-program templates (reserved)
 
-## Commands
+## Packaging
 
-```bash
-pnpm test
-node scripts/pack.ts --all
+Use the release plan version in the root package and all eight web packages. Run `node --experimental-strip-types scripts/pack.ts --all` with pnpm 10.28.2. Do not bump individual official templates. Validate the lockfiles, engine constraints, named views and the archived files before making a versioned tag available.
+
+## Single-language sites and demo data
+
+Check the CLI features and the published template version before using these flags.
+
+```sh
+klz new my-site --template corporate-standard --style minimal-light --locale zh-CN --with-examples --format json
 ```
 
-`web/<template>/package.json` is the canonical template version. Packing syncs it into `template.yaml`, framework package manifests, `template.manifest.json`, and `templates.json`. To bump and repack one template:
-
-```bash
-pnpm run pack:template -- agency-services --bump patch
-```
-
-Use `--all` to bump and repack every template:
-
-```bash
-pnpm run pack:template -- --all --bump patch
-```
+The eight web templates support `zh-CN` and `en`. Omit `--locale` for multilingual routes. The preset contains essential pages, including privacy and terms placeholders. Each industry manifest lists optional example types and their directory. Include a nonempty JSON array for each type with explicit `published` status, unique slugs, schema-valid fields and English overrides under `i18n.en`. Use target slugs for references in archives. The CLI resolves IDs during initialization. Keep private form submissions and workflow records out of these fixtures. Check sample text, prices, stock and legal placeholders before public use.
 
 ## Release readiness
 
@@ -64,17 +59,42 @@ Keep model settings on the backend. For Cloudflare Containers, deploy the curren
 ### Collaboration and chat in packaged templates
 
 Run `node scripts/pack.ts --all` at the repository root. The packer derives the
-optional `<industry>-team` variant from each base industry's contracts. For local
-testing unpack the archive and point `klz new` at its `package` directory with
-`--from-dir`. The default selection stays lean. For example, `--industry corporate-team`
+optional `<industry>-team` variant from each base industry's contracts.
+For installation on another machine, use `klz template list --format json` to
+check the published catalog and `klz new my-site --template corporate-standard --format json`
+to create a site. Packing alone does not update the published catalog.
+The default selection stays lean. For example, `--industry corporate-team`
 adds task, feedback and goal schemas and both restricted views. Keep private
 records in draft. Grant permissions separately.
 
-The packer checks the pinned ai-chat archive in artifacts/sdk and uses a local
-file dependency in each shipped Astro project. To update it, build and pack
-packages/ai-chat in klozon-sdk, verify its integrity manifest, review the digest
-in scripts/pack.ts and repack. No registry publication is required for these builds.
+Keep the SDK and ai-chat dependencies resolvable from the published packages.
+Never require another developer's filesystem or package cache.
 For support mode, enable aiSupport and set PUBLIC_KLOZON_SUPPORT_ENDPOINT to a
 same-origin proxy path that accepts message, lang and previous. Bind the workflow
 and its scoped credential on the server. Never point the widget directly at a
 bearer-protected workflow. Existing 2.1 clients use a separate site adapter.
+
+## Local HTTP regression tests
+
+After packing the reviewed templates with `node scripts/pack.ts --all`, run
+`pnpm test` and `pnpm run verify:sites`. The latter uses Python 3.10+, Node,
+pnpm and a compatible klz on PATH (or set KLZ_BIN to its absolute path).
+It creates disposable SQLite sites via a loopback catalog, runs release
+checks, and exercises the SSR output against klz serve with one row per page.
+It checks detail and pagination statuses, all sitemap URLs, complete indexes,
+upstream outages and manifest drift. Dependency installation can require
+network access. The tests never deploy a site or publish an archive.
+
+## Cross-database view checks
+
+Each packaged SQL view declares its complete output column map. Quote PostgreSQL camelCase aliases and use payload::jsonb for JSON extraction. Check every dialect with klz check and run the engine repository's scripts/test-databases.py against the reviewed catalog for all eight templates and their team variants. Do not share SQLite files with a Docker container.
+
+## CLI 1.3.0 and template alignment
+
+Use the installed `klz` from PATH for every site command, including dev, check, build, preview, MCP and Docker packaging. Keep private binaries, project launchers, developer paths and repository overrides outside the site. Verify `klz version --format json` and `klz doctor --intent build --format json`. The official base, blank and industry 1.3.0 templates require klz 1.3.0 exactly. The framework SDK packages have their own version (1.2.0). If the required release is unavailable, report it and stop. Preserve starter provenance and existing deploy settings. Treat deployment as a separate approved action.
+
+## Official 1.3.0 installation
+
+For a web workspace require Node.js 22.14+ (22.x) or 24.x, pnpm 10.28.2, and klz v1.3.0 on PATH. Verify the executable, version and operation contract before creating a site. A missing release is a blocker. Do not fall back to latest, a local template, an engine checkout, an old archive or a hand-written wrapper. Keep the official lockfile and use frozen dependency installs. Docker and database credentials are unnecessary for a default SQLite preview.
+
+The CLI resolves @klozon-ai/starter@1.3.0 for base and blank and reads the v1.3.0 templates.json catalog for industry sites. The SDK has an independent version. Use the four Skills together for cross-role work. When only one is installed, ask for the missing role before following a cross-role reference. Do not substitute a relative path outside the installed skill set.

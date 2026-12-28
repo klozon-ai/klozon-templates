@@ -1,3 +1,5 @@
+import { allPages } from "../lib/content";
+import { buildSitemapXml } from "@klozon-ai/core";
 import type { APIRoute } from "astro";
 import { getKlozonClient, getSiteUrl } from "../lib/klozon";
 import { SUPPORTED_LOCALES, localizePath } from "../lib/i18n";
@@ -5,30 +7,34 @@ import { SUPPORTED_LOCALES, localizePath } from "../lib/i18n";
 export const GET: APIRoute = async ({ url }) => {
   const klz = getKlozonClient();
   const siteUrl = getSiteUrl(url);
-  const [pagesRes, coursesRes, articlesRes] = await Promise.all([
-    klz.list("page", { fields: "@card", pageSize: 50, fallback: [] }),
-    klz.list("course", { fields: "@card", pageSize: 100, fallback: [] }),
-    klz.list("article", { fields: "@card", pageSize: 100, fallback: [] }),
+  async function list(type: "page" | "course" | "article") {
+    const { data } = await allPages((page) => klz.list(type, {
+      fields: ["slug", "updated_at"], page, pageSize: 100,
+    }));
+    return data;
+  }
+
+  const [pages, courses, articles] = await Promise.all([
+    list("page"),
+    list("course"),
+    list("article"),
   ]);
 
   const basePaths = new Set<string>(["/", "/courses", "/membership", "/articles", "/contact"]);
-  for (const p of pagesRes.data) {
+  for (const p of pages) {
     if (p.slug && p.slug !== "home") basePaths.add(`/${p.slug}`);
   }
-  for (const c of coursesRes.data) {
+  for (const c of courses) {
     if (c.slug) basePaths.add(`/courses/${c.slug}.html`);
   }
-  for (const a of articlesRes.data) {
+  for (const a of articles) {
     if (a.slug) basePaths.add(`/articles/${a.slug}.html`);
   }
 
-  const urls: string[] = [];
-  for (const path of basePaths) {
-    for (const loc of SUPPORTED_LOCALES) {
-      urls.push(`<url><loc>${siteUrl}${localizePath(path, loc)}</loc></url>`);
-    }
-  }
-
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>`;
-  return new Response(xml, { headers: { "Content-Type": "application/xml; charset=utf-8" } });
+  const entries = [...basePaths].flatMap((path) =>
+    SUPPORTED_LOCALES.map((locale) => ({ loc: localizePath(path, locale) })),
+  );
+  return new Response(buildSitemapXml(entries, siteUrl), {
+    headers: { "Content-Type": "application/xml; charset=utf-8" },
+  });
 };

@@ -1,7 +1,7 @@
 ---
 import type { Product, SiteConfig } from "../klozon-types";
 import { ArrowRight } from "@lucide/astro";
-import { getLocale, getMessages, localizePath } from "../lib/i18n";
+import { categoryLabel, getLocale, getMessages, localizePath } from "../lib/i18n";
 import { getBrandName, getMediaUrl } from "../lib/klozon";
 
 interface Props {
@@ -31,9 +31,9 @@ const href = localizePath(`/products/${product.slug}.html`, locale);
         loading="lazy"
       />
     )}
-    {product.category && (
+    {categoryLabel(product.category, locale) && (
       <span class="absolute right-0 bottom-0 left-0 bg-ink/80 px-4 py-2 font-mono text-[0.68rem] tracking-wider uppercase text-paper backdrop-blur-xs">
-        {getBrandName(siteConfig)} / {product.category}
+        {getBrandName(siteConfig)} / {categoryLabel(product.category, locale)}
       </span>
     )}
   </div>

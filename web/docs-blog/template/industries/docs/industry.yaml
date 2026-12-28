@@ -22,4 +22,5 @@ views:
   - views/recent_articles.mysql.sql
 examples:
   directory: content
+  types: [article, author, doc_page, tag]
   optional: true

@@ -1,7 +1,7 @@
 ---
 import { Plus, ShoppingBag } from "@lucide/astro";
 import type { Product } from "../klozon-types";
-import { getMessages, localizePath, type Locale } from "../lib/i18n";
+import { categoryLabel, getMessages, localizePath, type Locale } from "../lib/i18n";
 import { formatMoney, getMediaUrl } from "../lib/klozon";
 
 interface Props {
@@ -84,9 +84,9 @@ const defaultVariant = variants[0] || "";
 
   <div class="flex flex-1 flex-col p-4 sm:p-5">
     <div class="mb-1 flex items-center justify-between gap-2">
-      {product.category && (
+      {categoryLabel(product.category, locale) && (
         <span class="font-mono text-[11px] font-medium tracking-wider uppercase text-muted">
-          {product.category}
+          {categoryLabel(product.category, locale)}
         </span>
       )}
       {variants.length > 1 && (

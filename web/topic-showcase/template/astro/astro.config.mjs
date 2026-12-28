@@ -3,7 +3,16 @@ import { klozon } from "@klozon-ai/astro";
 import node from "@astrojs/node";
 import tailwindcss from "@tailwindcss/vite";
 
+// Pin SSR form checks to the configured host. Local previews can change ports.
+const origin = new URL(process.env.PUBLIC_SITE_URL || "http://127.0.0.1");
+const local = ["127.0.0.1", "localhost"].includes(origin.hostname);
+
 export default defineConfig({
+  security: {
+    allowedDomains: local
+      ? [{ hostname: "127.0.0.1" }, { hostname: "localhost" }]
+      : [{ hostname: origin.hostname, protocol: origin.protocol.slice(0, -1), port: origin.port }],
+  },
   output: "server",
   adapter: node({ mode: "standalone" }),
   i18n: {

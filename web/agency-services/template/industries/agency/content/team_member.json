@@ -1,0 +1,16 @@
+[
+  {
+    "slug": "lin",
+    "status": "published",
+    "title": "林岚（示例）",
+    "role": "项目顾问",
+    "bio": "负责门店流程梳理和试点复盘。",
+    "i18n": {
+      "en": {
+        "title": "Lan Lin (example)",
+        "role": "Project advisor",
+        "bio": "Maps store processes and reviews pilots."
+      }
+    }
+  }
+]

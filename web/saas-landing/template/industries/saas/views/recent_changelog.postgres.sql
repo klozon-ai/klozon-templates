@@ -4,6 +4,15 @@ role: public
 cacheTtl: 60s
 maxRows: 100
 timeoutMs: 3000
+output:
+  id: string
+  site: string
+  slug: string
+  title: string
+  summary: string
+  versionTag: string
+  releaseType: string
+  published_at: string
 params:
   - name: site
     type: string
@@ -20,13 +29,13 @@ SELECT
     slug,
     title,
     summary,
-    COALESCE(payload->>'versionTag', '') AS "versionTag",
-    COALESCE(payload->>'releaseType', 'feature') AS "releaseType",
+    COALESCE(payload::jsonb ->>'versionTag', '') AS "versionTag",
+    COALESCE(payload::jsonb ->>'releaseType', 'feature') AS "releaseType",
     published_at
 FROM contents
 WHERE site = :site
   AND type = 'changelog'
   AND status = 'published'
   AND deleted_at IS NULL
-ORDER BY published_at DESC, sort_order ASC
+ORDER BY published_at DESC, sort_order ASC, id ASC
 LIMIT :limit

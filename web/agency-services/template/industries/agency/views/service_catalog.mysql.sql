@@ -4,6 +4,13 @@ role: public
 cacheTtl: 60s
 maxRows: 100
 timeoutMs: 3000
+output:
+  id: string
+  site: string
+  slug: string
+  title: string
+  summary: string
+  practiceArea: string
 params:
   - name: site
     type: string
@@ -22,4 +29,4 @@ WHERE site = :site
   AND type = 'service'
   AND status = 'published'
   AND deleted_at IS NULL
-ORDER BY sort_order ASC, title ASC
+ORDER BY sort_order ASC, title ASC, id ASC

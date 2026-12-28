@@ -1,0 +1,19 @@
+[
+  {
+    "slug": "one-line",
+    "status": "published",
+    "title": "一句话写出项目进展",
+    "summary": "先说结果，再说困难。",
+    "body": "先写完成了什么，再写需要什么协助。",
+    "isFreePreview": true,
+    "author": "陈舟",
+    "i18n": {
+      "en": {
+        "title": "A one-line project update",
+        "summary": "Start with the result, then the obstacle.",
+        "body": "Describe the result before asking for support.",
+        "author": "Zhou Chen"
+      }
+    }
+  }
+]

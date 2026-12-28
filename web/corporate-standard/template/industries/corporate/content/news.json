@@ -1,0 +1,31 @@
+[
+  {
+    "slug": "room",
+    "status": "published",
+    "title": "六人会议室如何选桌子",
+    "summary": "先画出座椅，再确定桌面边界。",
+    "body": "在平面图上标出门窗和固定柜体。把椅子拉到就座位置，检查开门和走动是否顺畅。",
+    "featured": true,
+    "i18n": {
+      "en": {
+        "title": "Sizing a six-seat meeting room",
+        "summary": "Map the chairs before sizing the table.",
+        "body": "Mark doors, windows and cabinets. Pull each chair back to check circulation and door clearance."
+      }
+    }
+  },
+  {
+    "slug": "desk-size",
+    "status": "published",
+    "title": "工位需要多大桌面？",
+    "summary": "用忙碌时的桌面做参考。",
+    "body": "摆好显示器和常用文件，用纸胶带标出候选桌面的边界，再试着打开文件夹。",
+    "i18n": {
+      "en": {
+        "title": "How much desk space do you need?",
+        "summary": "Start with your busiest workday.",
+        "body": "Lay out a monitor and paperwork. Mark the proposed dimensions with tape and try opening a folder."
+      }
+    }
+  }
+]

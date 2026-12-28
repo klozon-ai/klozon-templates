@@ -67,7 +67,7 @@ const mobileNavItems = nav.map((item) => ({
     >
       {t.skipToContent}
     </a>
-    <LocaleBanner locale={locale} />
+    {SUPPORTED_LOCALES.length > 1 && <LocaleBanner locale={locale} />}
 
     <div class="border-b border-line/60 bg-ink px-4 py-2 text-center text-xs font-medium tracking-wide text-paper">
       {t.announcementText}
@@ -108,7 +108,7 @@ const mobileNavItems = nav.map((item) => ({
         </nav>
 
         <div class="flex shrink-0 items-center gap-2">
-          <LanguageSwitcher locale={locale} />
+          {SUPPORTED_LOCALES.length > 1 && <LanguageSwitcher locale={locale} />}
           {capabilities.commerce && <CartBadge locale={locale} />}
           <button
             class="menu-button hidden h-9 w-9 items-center justify-center rounded-full border border-line/90 text-ink transition-colors duration-150 hover:bg-surface"
@@ -181,7 +181,7 @@ const mobileNavItems = nav.map((item) => ({
             <a class="transition-colors hover:text-ink" href={item.href}>{item.label}</a>
           ))}
         </nav>
-        <span>Powered by Klozon.</span>
+        <span>{locale === "zh-CN" ? "由 Klozon 提供技术支持" : "Powered by Klozon."}</span>
       </div>
     </footer>
 

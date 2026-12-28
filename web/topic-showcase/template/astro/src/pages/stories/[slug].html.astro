@@ -1,4 +1,5 @@
 ---
+import { contentFailure, missingDetail } from "../../lib/content";
 import { ArrowLeft, Clock } from "@lucide/astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ContactCta from "../../components/ContactCta.astro";
@@ -14,8 +15,8 @@ const klz = getKlozonClient();
 
 const [siteConfig, storyRes, relatedRes] = await Promise.all([
   fetchSiteConfig(locale),
-  klz.get("story", slug, { fields: "@detail", fallback: null }),
-  klz.list("story", { fields: "@card", pageSize: 4, fallback: [] }),
+  klz.get("story", slug, { fields: "@detail" }).catch(missingDetail),
+  klz.list("story", { fields: "@card", pageSize: 4 }).catch(contentFailure),
 ]);
 
 const story = storyRes.data ? localizeRecord(storyRes.data as Story, locale) : null;
@@ -37,7 +38,7 @@ const related = localizeList(relatedRes.data as Story[], locale).filter((item) =
   {!story ? (
     <section class="page-hero">
       <div class="container">
-        <p class="eyebrow">404 / NOT FOUND</p>
+        <p class="eyebrow">{locale === "zh-CN" ? "404 / 页面不存在" : "404 / NOT FOUND"}</p>
         <h1>{t.storyNotFoundHeading}</h1>
         <p>{t.notFoundText}</p>
         <div class="mt-8">
@@ -108,7 +109,7 @@ const related = localizeList(relatedRes.data as Story[], locale).filter((item) =
       {related.length > 0 && (
         <section class="border-t border-line/80 bg-surface py-16 md:py-24">
           <div class="container">
-            <p class="eyebrow">CONTINUE READING</p>
+            <p class="eyebrow">{locale === "zh-CN" ? "继续阅读" : "CONTINUE READING"}</p>
             <h2 class="mt-3 mb-8 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{t.continueReading}</h2>
             <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {related.map((item, index) => <StoryCard story={item} index={index} />)}

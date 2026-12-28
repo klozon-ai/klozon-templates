@@ -1,0 +1,22 @@
+[
+  {
+    "slug": "tables",
+    "status": "published",
+    "title": "办公桌",
+    "i18n": {
+      "en": {
+        "title": "Desks"
+      }
+    }
+  },
+  {
+    "slug": "storage",
+    "status": "published",
+    "title": "收纳",
+    "i18n": {
+      "en": {
+        "title": "Storage"
+      }
+    }
+  }
+]

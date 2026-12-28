@@ -1,0 +1,65 @@
+---
+import { allPages } from "../../lib/content";
+import ArticleCard from "../../components/ArticleCard.astro";
+import ContactCta from "../../components/ContactCta.astro";
+import Pagination from "../../components/Pagination.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import type { Article } from "../../klozon-types";
+import { paginateItems, parsePage } from "../../lib/pagination";
+import { getLocale, getMessages, localizeList, localizePath } from "../../lib/i18n";
+import { fetchSiteConfig, getBrandName, getCapabilities, getKlozonClient, getSiteUrl } from "../../lib/klozon";
+
+const klz = getKlozonClient();
+const locale = getLocale(Astro.locals);
+const rawPage = Astro.params.page ?? null;
+if (rawPage === "1") {
+  return Astro.redirect(`${localizePath("/articles", locale)}${Astro.url.search}`, 301);
+}
+const requestedPage = parsePage(rawPage);
+const t = getMessages(locale);
+if (requestedPage === null) return new Response("Not Found", { status: 404 });
+const page = requestedPage;
+
+const [siteConfig, articlesRes] = await Promise.all([
+  fetchSiteConfig(locale),
+  allPages((page) => klz.list("article", { fields: "@card", page, pageSize: 100 })),
+]);
+
+const articles = localizeList(articlesRes.data, locale) as unknown as Article[];
+const paged = paginateItems(articles, page, 10);
+if (page > Math.max(1, paged.pagination.pageCount)) return new Response("Not Found", { status: 404 });
+const brand = getBrandName(siteConfig);
+const capabilities = getCapabilities(siteConfig);
+const basePath = localizePath("/articles", locale);
+---
+
+<BaseLayout
+  title={`${t.footerArticles} · ${brand}`}
+  canonical={`${getSiteUrl(Astro.url)}${localizePath(page > 1 ? `/articles/${page}` : "/articles", locale)}`}
+  siteConfig={siteConfig}
+>
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">{t.articlesEyebrow}</p>
+      <h1>{t.articlesHeading}</h1>
+    </div>
+  </section>
+
+  <section class="py-16 md:py-20">
+    <div class="container">
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+        {paged.items.map((article) => (
+          <ArticleCard article={article} locale={locale} />
+        ))}
+      </div>
+
+      <Pagination
+        pagination={paged.pagination}
+        basePath={basePath}
+        label={t.footerArticles}
+      />
+    </div>
+  </section>
+
+  {capabilities.leadForm && <ContactCta siteConfig={siteConfig} />}
+</BaseLayout>

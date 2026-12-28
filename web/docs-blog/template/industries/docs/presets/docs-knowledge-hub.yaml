@@ -27,15 +27,65 @@ footerNav:
     href: /terms
 defaultPages:
   - slug: home
-    title: Documentation & Blog
-    summary: Guides, references, and engineering articles
+    title: "从第一份项目清单开始"
+    summary: "查阅配置步骤、协作方法和团队实践。"
     template: landing
-    body: Official documentation and editorial hub.
+    body: "查阅配置步骤、协作方法和团队实践。"
+    payload:
+      seoTitle: "从第一份项目清单开始"
+      seoDescription: "查阅配置步骤、协作方法和团队实践。"
+      i18n:
+        en:
+          title: "Start with a project list"
+          summary: "Explore setup guides, collaboration tools and team practices."
+          body: "Explore setup guides, collaboration tools and team practices."
+          seoTitle: "Start with a project list"
+          seoDescription: "Explore setup guides, collaboration tools and team practices."
   - slug: contact
-    title: Submit Feedback
-    summary: Report an issue or suggest a documentation improvement
+    title: "联系我们"
+    summary: "告诉我们你的需求和希望完成的时间。"
     template: contact
-    body: Share your feedback with our editorial team.
+    body: "这是演示站点。请勿在表单中提交真实个人信息。"
+    payload:
+      seoTitle: "联系我们"
+      seoDescription: "告诉我们你的需求和希望完成的时间。"
+      i18n:
+        en:
+          title: "Contact us"
+          summary: "Tell us what you need and when."
+          body: "This is a demo. Do not submit real personal information."
+          seoTitle: "Contact us"
+          seoDescription: "Tell us what you need and when."
+  - slug: privacy
+    title: "隐私说明"
+    summary: "本页用于演示，正式发布前请替换。"
+    template: legal
+    body: "请勿提交真实个人信息。上线前请按实际用途说明数据收集范围、访问权限、保存期限及联系渠道。"
+    payload:
+      seoTitle: "隐私说明"
+      seoDescription: "本页用于演示，正式发布前请替换。"
+      i18n:
+        en:
+          title: "Privacy notice"
+          summary: "Replace this example notice before launch."
+          body: "Do not submit personal information. Before launch, document what is collected, who can access it, retention and contact details."
+          seoTitle: "Privacy notice"
+          seoDescription: "Replace this example notice before launch."
+  - slug: terms
+    title: "使用说明"
+    summary: "本页为演示说明，不代表正式条款。"
+    template: legal
+    body: "站内示例、价格和人物均供界面与流程验证使用。上线前请替换为实际业务资料。"
+    payload:
+      seoTitle: "使用说明"
+      seoDescription: "本页为演示说明，不代表正式条款。"
+      i18n:
+        en:
+          title: "Terms of use"
+          summary: "This example does not represent final terms."
+          body: "Sample products, prices and people illustrate the site workflow. Replace them with your own information before launch."
+          seoTitle: "Terms of use"
+          seoDescription: "This example does not represent final terms."
 rolePermissions:
   reader:
     - schema:read

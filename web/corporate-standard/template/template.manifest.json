@@ -1,6 +1,6 @@
 {
   "name": "corporate-standard",
-  "version": "1.1.7",
+  "version": "1.3.0",
   "description": "Official Klozon Corporate Standard template with capability-driven inquiry conversion, dynamic content pages, pagination and SEO",
   "requires": {
     "site_config": {
@@ -13,7 +13,10 @@
         "headerNav": "array",
         "footerNav": "array",
         "seoDefaultTitle": "string",
-        "seoDefaultDescription": "text"
+        "seoDefaultDescription": "text",
+        "siteType": "string",
+        "logo": "string",
+        "i18n": "json"
       }
     },
     "page": {
@@ -27,7 +30,8 @@
         "seoDescription": "text",
         "coverImage": "string",
         "sections": "array",
-        "body": "text"
+        "body": "text",
+        "i18n": "json"
       }
     },
     "product": {
@@ -44,7 +48,9 @@
         "specs": "object",
         "warranty": "string",
         "featured": "boolean",
-        "body": "text"
+        "body": "text",
+        "gallery": "array",
+        "i18n": "json"
       }
     },
     "news": {
@@ -56,7 +62,8 @@
         "author": "string",
         "category": "string",
         "coverImage": "string",
-        "body": "text"
+        "body": "text",
+        "i18n": "json"
       }
     },
     "lead": {
@@ -68,6 +75,15 @@
         "phone": "string",
         "product": "string",
         "message": "text"
+      }
+    },
+    "category": {
+      "singleton": false,
+      "fields": {
+        "slug": "string",
+        "title": "string",
+        "summary": "text",
+        "i18n": "json"
       }
     }
   }

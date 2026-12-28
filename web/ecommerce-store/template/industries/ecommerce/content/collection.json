@@ -1,0 +1,16 @@
+[
+  {
+    "slug": "morning",
+    "status": "published",
+    "title": "早茶时光",
+    "summary": "杯具与托盘的日常组合。",
+    "body": "从一只杯子开始，按照桌面空间选择配套托盘。",
+    "i18n": {
+      "en": {
+        "title": "Morning tea",
+        "summary": "Cups and trays for daily use.",
+        "body": "Choose the cup first and match the tray to your table."
+      }
+    }
+  }
+]

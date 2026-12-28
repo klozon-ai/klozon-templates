@@ -4,6 +4,23 @@ role: reader
 cacheTtl: 0s
 maxRows: 200
 timeoutMs: 3000
+output:
+  id: string
+  site: string
+  slug: string
+  title: string
+  summary: string
+  taskStatus: string
+  assignedAgent: string
+  assignedRole: string
+  priority: string
+  kind: string
+  sourceType: string
+  sourceRef: string
+  dueAt: string
+  status: string
+  created_at: string
+  updated_at: string
 params:
   - name: site
     type: string
@@ -58,5 +75,5 @@ ORDER BY
         WHEN 'normal' THEN 2
         ELSE 3
     END ASC,
-    created_at ASC
+    created_at ASC, id ASC
 LIMIT :limit

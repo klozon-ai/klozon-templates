@@ -4,6 +4,16 @@ role: public
 cacheTtl: 60s
 maxRows: 50
 timeoutMs: 3000
+output:
+  id: string
+  site: string
+  slug: string
+  title: string
+  summary: string
+  price: number
+  currency: string
+  billingCycle: string
+  highlighted: boolean
 params:
   - name: site
     type: string
@@ -25,4 +35,4 @@ WHERE site = :site
   AND type = 'membership_plan'
   AND status = 'published'
   AND deleted_at IS NULL
-ORDER BY sort_order ASC, price ASC
+ORDER BY sort_order ASC, price ASC, id ASC

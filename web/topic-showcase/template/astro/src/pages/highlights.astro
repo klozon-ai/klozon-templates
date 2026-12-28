@@ -1,4 +1,5 @@
 ---
+import { allPages } from "../lib/content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ContactCta from "../components/ContactCta.astro";
 import HighlightGrid from "../components/HighlightGrid.astro";
@@ -13,7 +14,7 @@ const siteUrl = getSiteUrl(Astro.url);
 
 const [siteConfig, highlightsRes] = await Promise.all([
   fetchSiteConfig(locale),
-  klz.list("highlight", { fields: "@detail", pageSize: 24, fallback: [] }),
+  allPages((page) => klz.list("highlight", { fields: "@detail", page, pageSize: 100 })),
 ]);
 
 const brand = getBrandName(siteConfig);
@@ -29,7 +30,7 @@ const highlights = localizeList(highlightsRes.data as Highlight[], locale);
 >
   <section class="page-hero">
     <div class="container">
-      <p class="eyebrow">TOPIC HIGHLIGHTS</p>
+      <p class="eyebrow">{locale === "zh-CN" ? "专题亮点" : "TOPIC HIGHLIGHTS"}</p>
       <h1>{t.footerHighlights}</h1>
       <p>{t.highlightsIntro}</p>
     </div>

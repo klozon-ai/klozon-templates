@@ -93,7 +93,7 @@ const mobileNavItems = nav.map((item) => ({
     >
       {t.skipToContent}
     </a>
-    <LocaleBanner locale={locale} />
+    {SUPPORTED_LOCALES.length > 1 && <LocaleBanner locale={locale} />}
 
     <header class="site-header is-wide sticky top-0 z-30 border-b border-line/80 bg-paper/88 backdrop-blur-md transition-all duration-200">
       <div class="container header-inner flex h-[72px] items-center justify-between gap-3 lg:gap-6">
@@ -130,7 +130,7 @@ const mobileNavItems = nav.map((item) => ({
         </nav>
 
         <div class="flex shrink-0 items-center gap-2">
-          <LanguageSwitcher locale={locale} />
+          {SUPPORTED_LOCALES.length > 1 && <LanguageSwitcher locale={locale} />}
           <ThemeToggle />
           {capabilities.leadForm && (
             <a
@@ -184,8 +184,6 @@ const mobileNavItems = nav.map((item) => ({
         </div>
         <div class="flex flex-col gap-2.5">
           <h2 class="m-0 mb-1 font-mono text-xs font-medium tracking-[0.1em] uppercase text-muted">{t.footerResourcesHeading}</h2>
-          <a class="w-fit text-sm text-ink/80 transition-colors hover:text-ink" href={localizePath("/docs", locale)}>{t.footerDocs}</a>
-          <a class="w-fit text-sm text-ink/80 transition-colors hover:text-ink" href={localizePath("/status", locale)}>{t.footerStatus}</a>
           <a class="w-fit text-sm text-ink/80 transition-colors hover:text-ink" href="/llms.txt">llms.txt</a>
         </div>
         <div class="flex flex-col gap-2.5">
@@ -200,7 +198,7 @@ const mobileNavItems = nav.map((item) => ({
       </div>
       <div class="container mt-14 flex flex-col items-start justify-between gap-3 border-t border-line/70 pt-6 text-xs text-muted sm:flex-row sm:items-center">
         <span>© {new Date().getFullYear()} {brandName}. {t.footerRights}</span>
-        <span>Powered by Klozon.</span>
+        <span>{locale === "zh-CN" ? "由 Klozon 提供技术支持" : "Powered by Klozon."}</span>
       </div>
     </footer>
 

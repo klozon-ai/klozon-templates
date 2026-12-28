@@ -1,4 +1,5 @@
 ---
+import { allPages } from "../../lib/content";
 import { ArrowUpRight } from "@lucide/astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ContactCta from "../../components/ContactCta.astro";
@@ -10,7 +11,7 @@ const locale = getLocale(Astro.locals);
 const t = getMessages(locale);
 const [siteConfig, res] = await Promise.all([
   fetchSiteConfig(locale),
-  getKlozonClient().list("service", { fields: "@card", pageSize: 50, fallback: [] }),
+  allPages((page) => getKlozonClient().list("service", { fields: "@card", page, pageSize: 100 })),
 ]);
 const services = localizeList(res.data, locale);
 const brand = getBrandName(siteConfig);
@@ -20,7 +21,7 @@ const capabilities = getCapabilities(siteConfig);
 <BaseLayout title={`${t.footerServices} · ${brand}`} canonical={`${getSiteUrl(Astro.url)}${localizePath("/services", locale)}`} siteConfig={siteConfig}>
   <section class="page-hero">
     <div class="container">
-      <p class="eyebrow">PRACTICES</p>
+      <p class="eyebrow">{locale === "zh-CN" ? "服务领域" : "PRACTICES"}</p>
       <h1>{t.footerServices}</h1>
     </div>
   </section>

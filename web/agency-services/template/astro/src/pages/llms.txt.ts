@@ -1,3 +1,4 @@
+import { allPages } from "../lib/content";
 import { buildLlmsTxt } from "@klozon-ai/core";
 import type { APIRoute } from "astro";
 import { getLocale, getMessages, localizeList, localizePath } from "../lib/i18n";
@@ -10,9 +11,9 @@ export const GET: APIRoute = async ({ url, locals }) => {
   const siteUrl = getSiteUrl(url);
   const [siteConfig, services, cases, team] = await Promise.all([
     fetchSiteConfig(locale),
-    klz.list("service", { fields: ["slug", "title", "summary", "i18n"], pageSize: 100, fallback: [] }),
-    klz.list("case_study", { fields: ["slug", "title", "summary", "i18n"], pageSize: 100, fallback: [] }),
-    klz.list("team_member", { fields: ["slug", "title", "role", "i18n"], pageSize: 100, fallback: [] }),
+    allPages((page) => klz.list("service", { fields: ["slug", "title", "summary", "i18n"], page, pageSize: 100 })),
+    allPages((page) => klz.list("case_study", { fields: ["slug", "title", "summary", "i18n"], page, pageSize: 100 })),
+    allPages((page) => klz.list("team_member", { fields: ["slug", "title", "role", "i18n"], page, pageSize: 100 })),
   ]);
   const localizedServices = localizeList(services.data, locale);
   const localizedCases = localizeList(cases.data, locale);

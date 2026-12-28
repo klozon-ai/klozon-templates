@@ -1,0 +1,14 @@
+[
+  {
+    "slug": "export",
+    "status": "published",
+    "title": "能否导出摘要？",
+    "answer": "示例流程支持复制摘要文本。",
+    "i18n": {
+      "en": {
+        "title": "Can I export a digest?",
+        "answer": "In this example you can copy the digest as text."
+      }
+    }
+  }
+]

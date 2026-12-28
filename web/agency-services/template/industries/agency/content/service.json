@@ -1,0 +1,38 @@
+[
+  {
+    "slug": "workshop",
+    "status": "published",
+    "title": "流程梳理工作坊",
+    "summary": "梳理一条真实订单的每个交接点。",
+    "body": "用一张流程图标记等待时间和责任人，选出最值得先试的改动。",
+    "deliverables": [
+      "流程图",
+      "试点计划"
+    ],
+    "i18n": {
+      "en": {
+        "title": "Process workshop",
+        "summary": "Trace each handoff on a real order.",
+        "body": "Map delays and owners, then choose one change to pilot.",
+        "deliverables": [
+          "Process map",
+          "Pilot plan"
+        ]
+      }
+    }
+  },
+  {
+    "slug": "review",
+    "status": "published",
+    "title": "交付复盘",
+    "summary": "定位反复返工的环节。",
+    "body": "对照计划和实际交付记录，列出下一轮的三项行动。",
+    "i18n": {
+      "en": {
+        "title": "Delivery review",
+        "summary": "Locate recurring rework.",
+        "body": "Compare plans to delivery logs and pick three actions."
+      }
+    }
+  }
+]

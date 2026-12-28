@@ -18,4 +18,5 @@ views:
   - views/top_products.mysql.sql
 examples:
   directory: content
+  types: [category, news, product]
   optional: true

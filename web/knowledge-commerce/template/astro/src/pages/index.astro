@@ -1,4 +1,5 @@
 ---
+import { contentFailure } from "../lib/content";
 import { buildJsonLd } from "@klozon-ai/core";
 import { ArrowRight, ArrowUpRight, Star } from "@lucide/astro";
 import ArticleCard from "../components/ArticleCard.astro";
@@ -8,7 +9,6 @@ import FaqAccordion from "../components/FaqAccordion.astro";
 import MembershipGrid from "../components/MembershipGrid.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import type { Article, Course, Faq, Instructor, MembershipPlan, Page, Testimonial } from "../klozon-types";
-import { DEFAULTS, resolveCollection } from "../lib/defaults";
 import { getLocale, getMessages, localizeList, localizePath, localizeRecord } from "../lib/i18n";
 import { fetchSiteConfig, getBrandName, getCapabilities, getKlozonClient, getSiteUrl } from "../lib/klozon";
 
@@ -20,25 +20,25 @@ const siteUrl = getSiteUrl(Astro.url);
 const [siteConfig, homeRes, coursesRes, plansRes, instructorsRes, articlesRes, testimonialsRes, faqRes] =
   await Promise.all([
     fetchSiteConfig(locale),
-    klz.list("page", { fields: "@detail", filter: { slug: "home" }, pageSize: 1, fallback: [] }),
-    klz.list("course", { fields: "@card", pageSize: 6, fallback: [] }),
-    klz.list("membership_plan", { fields: "@detail", pageSize: 6, fallback: [] }),
-    klz.list("instructor", { fields: "@card", pageSize: 6, fallback: [] }),
-    klz.list("article", { fields: "@card", pageSize: 4, fallback: [] }),
-    klz.list("testimonial", { fields: "@card", pageSize: 6, fallback: [] }),
-    klz.list("faq", { fields: "@detail", pageSize: 8, fallback: [] }),
+    klz.list("page", { fields: "@detail", filter: { slug: "home" }, pageSize: 1 }).catch(contentFailure),
+    klz.list("course", { fields: "@card", pageSize: 6 }).catch(contentFailure),
+    klz.list("membership_plan", { fields: "@detail", pageSize: 6 }).catch(contentFailure),
+    klz.list("instructor", { fields: "@card", pageSize: 6 }).catch(contentFailure),
+    klz.list("article", { fields: "@card", pageSize: 4 }).catch(contentFailure),
+    klz.list("testimonial", { fields: "@card", pageSize: 6 }).catch(contentFailure),
+    klz.list("faq", { fields: "@detail", pageSize: 8 }).catch(contentFailure),
   ]);
 
 const home = homeRes.data[0] ? localizeRecord(homeRes.data[0] as Page, locale) : null;
 const brand = getBrandName(siteConfig);
 const capabilities = getCapabilities(siteConfig);
 
-const courses = resolveCollection<Course>(localizeList(coursesRes.data, locale), DEFAULTS.courses, locale);
-const plans = resolveCollection<MembershipPlan>(localizeList(plansRes.data, locale), DEFAULTS.plans, locale);
-const instructors = resolveCollection<Instructor>(localizeList(instructorsRes.data, locale), DEFAULTS.instructors, locale);
-const articles = resolveCollection<Article>(localizeList(articlesRes.data, locale), DEFAULTS.articles, locale);
-const testimonials = resolveCollection<Testimonial>(localizeList(testimonialsRes.data, locale), DEFAULTS.testimonials, locale);
-const faqs = resolveCollection<Faq>(localizeList(faqRes.data, locale), DEFAULTS.faqs, locale);
+const courses = localizeList(coursesRes.data, locale) as unknown as Course[];
+const plans = localizeList(plansRes.data, locale) as unknown as MembershipPlan[];
+const instructors = localizeList(instructorsRes.data, locale) as unknown as Instructor[];
+const articles = localizeList(articlesRes.data, locale) as unknown as Article[];
+const testimonials = localizeList(testimonialsRes.data, locale) as unknown as Testimonial[];
+const faqs = localizeList(faqRes.data, locale) as unknown as Faq[];
 
 const heroTitle = home?.title || t.heroDefaultTitle;
 const heroSummary = home?.summary || siteConfig.seoDefaultDescription || t.heroDefaultSummary;

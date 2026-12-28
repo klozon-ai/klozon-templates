@@ -1,0 +1,18 @@
+[
+  {
+    "slug": "weekly",
+    "status": "published",
+    "title": "每周摘要支持按项目分组",
+    "summary": "把不同项目的进展分开阅读。",
+    "body": "在摘要设置里选择按项目分组，即可分别查看进展。",
+    "versionTag": "1.1",
+    "releaseType": "feature",
+    "i18n": {
+      "en": {
+        "title": "Group weekly digests by project",
+        "summary": "Read each project separately.",
+        "body": "Choose Group by project in digest settings."
+      }
+    }
+  }
+]

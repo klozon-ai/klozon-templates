@@ -1,0 +1,36 @@
+[
+  {
+    "slug": "quickstart",
+    "status": "published",
+    "title": "第一份项目清单",
+    "summary": "从一个可完成的小任务开始。",
+    "body": "新建清单，输入第一项任务，再设置截止时间和负责人。",
+    "section": "入门",
+    "order": 1,
+    "i18n": {
+      "en": {
+        "title": "Your first project list",
+        "summary": "Start with a small task.",
+        "body": "Create a list, enter the first task and assign an owner and a due date.",
+        "section": "Basics"
+      }
+    }
+  },
+  {
+    "slug": "share",
+    "status": "published",
+    "title": "与同事共享",
+    "summary": "按需要授予访问权限。",
+    "body": "打开共享面板。仅需阅读进度的同事可以使用只读权限。",
+    "section": "协作",
+    "order": 2,
+    "i18n": {
+      "en": {
+        "title": "Share with colleagues",
+        "summary": "Choose access for each teammate.",
+        "body": "Open the sharing panel and give observers read access.",
+        "section": "Teams"
+      }
+    }
+  }
+]

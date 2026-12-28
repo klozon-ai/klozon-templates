@@ -33,6 +33,7 @@ test("template bump synchronizes metadata from the root package version", () => 
       "  astro:",
       "    version: 1.2.3",
       "    directory: astro",
+      '    engine: "=1.2.3"',
       "manifest: template.manifest.json",
       "",
     ].join("\n"),
@@ -49,6 +50,7 @@ test("template bump synchronizes metadata from the root package version", () => 
     assert.equal(JSON.parse(readFileSync(packagePath, "utf8")).version, "1.2.4");
     assert.equal(JSON.parse(readFileSync(manifestPath, "utf8")).version, "1.2.4");
     assert.equal(JSON.parse(readFileSync(frameworkPackagePath, "utf8")).version, "1.2.4");
+    assert.match(readFileSync(templatePath, "utf8"), /engine: "=1\.2\.4"/);
     assert.match(readFileSync(templatePath, "utf8"), /^version: 1\.2\.4$/m);
     assert.match(readFileSync(templatePath, "utf8"), /^\s+version: 1\.2\.4$/m);
   } finally {
@@ -63,6 +65,35 @@ test("version bumps require an explicit template or --all", () => {
   assert.throws(() => parseCliArgs(["--bump", "patch"], "/tmp"), /requires a starter-id or explicit --all/);
   assert.throws(() => parseCliArgs(["sample", "--bump", "next"], "/tmp"), /must be patch, minor, or major/);
 });
+
+function assertRenderingContract(starter, byName, manifest) {
+  const read = path => byName.get("package/astro/" + path).content.toString();
+  const guide = read("README.md");
+  assert.match(guide, /klz dev/);
+  assert.match(guide, /klz template check --manifest template\/template\.manifest\.json/);
+  assert.doesNotMatch(guide, /pnpm dev|KLOZON_SITE=default|--manifest \.\.\//);
+  for (const [, path] of guide.matchAll(/`(src\/pages\/[^\x60]+)`/g)) {
+    assert.ok(byName.has("package/astro/" + path), starter.id + ": " + path);
+  }
+  for (const [, route] of guide.matchAll(/`(\/[^/\x60]+\/\[slug\][^\x60]*)`/g)) {
+    assert.ok(byName.has("package/astro/src/pages" + route + ".astro"), route);
+  }
+  for (const [type, contract] of Object.entries(manifest.requires)) {
+    if (!["lead", "order_inquiry"].includes(type)) {
+      assert.equal(contract.fields.i18n, "json", starter.id + "/" + type);
+    }
+  }
+  for (const [name, file] of byName) {
+    if (!name.startsWith("package/astro/src/") || !/\.(astro|ts)$/.test(name)) continue;
+    const source = file.content.toString();
+    for (const [, type] of source.matchAll(/(?:klz|getKlozonClient\(\))\.(?:list|get|singleton)\("([a-z_]+)"/g)) {
+      assert.ok(manifest.requires[type], name + " reads " + type);
+    }
+    for (const [, target] of source.matchAll(/include:\s*\["([a-z_]+)"\]/g)) {
+      assert.ok(manifest.requires[target]?.fields.title, name + " includes " + target);
+    }
+  }
+}
 
 function assertCommonContract(starter, entries) {
   for (const entry of entries) {
@@ -82,6 +113,48 @@ function assertCommonContract(starter, entries) {
   }
 
   const byName = new Map(entries.map((entry) => [entry.name, entry]));
+  const metadata = byName.get("package/template.yaml").content.toString();
+  assert.match(metadata, /singleLocales: \[zh-CN, en\]/);
+  assert.match(byName.get("package/astro/src/lib/i18n.ts").content.toString(), /PUBLIC_SINGLE_LOCALE/);
+  for (const industry of entries.filter((e) => e.name.endsWith("/industry.yaml"))) {
+    const text = industry.content.toString();
+    const dir = industry.name.slice(0, -"industry.yaml".length);
+    const viewFiles = [...text.matchAll(/^  - (views\/[^\n]+\.sqlite\.sql)$/gm)];
+    assert.ok(viewFiles.length, industry.name);
+    for (const [, sqlite] of viewFiles) {
+      const expected = byName.get(dir + sqlite).content.toString().split("--- */")[0];
+      assert.match(expected, /^output:$/m);
+      for (const driver of ["sqlite", "mysql", "postgres"]) {
+        const file = sqlite.replace(".sqlite.", "." + driver + ".");
+        assert.ok(text.includes("  - " + file + "\n"), file);
+        const sql = byName.get(dir + file).content.toString();
+        assert.equal(sql.split("--- */")[0], expected, file);
+        if (driver === "postgres") assert.doesNotMatch(sql, /\bpayload\s*->/, file);
+        if (/\bAS (featured|highlighted)\b/.test(sql)) {
+          assert.match(expected, /^  (featured|highlighted): boolean$/m, file);
+        }
+      }
+    }
+    const types = text.match(/^  types: \[([^\]]+)\]/m)?.[1].split(", ");
+    assert.ok(types?.length, industry.name);
+    const schemas = [...text.matchAll(/^-?\s*- schemas\/(\w+)\.yaml$/gm)].map((m) => m[1]);
+    const business = schemas.filter((t) => !["site_config", "page", "lead", "order_inquiry", "task", "goal", "feedback"].includes(t));
+    assert.deepEqual(types, business.sort(), industry.name);
+    for (const type of types) {
+      const records = JSON.parse(byName.get(dir + "content/" + type + ".json").content.toString());
+      assert.ok(records.length > 0, type);
+      assert.equal(new Set(records.map((r) => r.slug)).size, records.length);
+      for (const row of records) {
+        assert.ok(row.slug && row.status === "published" && row.i18n?.en, type);
+      }
+    }
+    const preset = text.match(/^preset: (.+)$/m)[1];
+    const seed = byName.get(dir + "presets/" + preset + ".yaml").content.toString();
+    for (const slug of ["home", "contact", "privacy", "terms"]) {
+      assert.ok(seed.includes("  - slug: " + slug + "\n"), preset + "/" + slug);
+    }
+  }
+
   const team = entries.find(e => e.name.endsWith("-team/industry.yaml"));
   assert.ok(team, starter.id);
   const root = team.name.slice(0, -"industry.yaml".length);
@@ -141,6 +214,14 @@ function assertCommonContract(starter, entries) {
       const frameworkPkg = JSON.parse(byName.get(frameworkPkgPath).content.toString("utf8"));
       assert.equal(frameworkPkg.version, starter.version);
       if (framework === "astro") {
+        assertRenderingContract(starter, byName, rootManifest);
+        assert.ok(byName.has("package/astro/src/pages/sitemap.xml.ts"), starter.id);
+        assert.ok(template.includes(`sdk: "${starter.sdk}"`), starter.id);
+        const workspace = byName.get("package/astro/pnpm-workspace.yaml").content.toString();
+        for (const name of ["@klozon-ai/astro", "@klozon-ai/core"]) {
+          assert.equal(frameworkPkg.dependencies[name], starter.sdk, starter.id);
+          assert.ok(workspace.includes(`'${name}@${starter.sdk}'`), starter.id);
+        }
         const mount = byName.get("package/astro/src/components/AiChatMount.astro").content.toString();
         assert.match(mount, /PUBLIC_KLOZON_SUPPORT_ENDPOINT/);
         assert.doesNotMatch(mount, /\/api\/v1\/(?:support\/chat|workflows\/stream)/);
@@ -175,6 +256,7 @@ for (const starter of registry.starters) {
         "package/astro/package.json",
         "package/astro/astro.config.mjs",
         "package/astro/src/styles/global.css",
+        "package/astro/pnpm-lock.yaml",
         "package/astro/src/styles/tokens.css",
         "package/industries/corporate/industry.yaml",
         "package/industries/corporate/schemas/site_config.yaml",
@@ -189,8 +271,7 @@ for (const starter of registry.starters) {
       }
 
       const template = entries.find((entry) => entry.name === "package/template.yaml").content.toString("utf8");
-      assert.match(template, /engine: ">=1\.0\.0 <2\.0\.0"/);
-      assert.match(template, /sdk: "1\.0\.0"/);
+      assert.match(template, /engine: "=1\.3\.0"/);
       assert.match(template, /leadForm: true/);
     }
   });

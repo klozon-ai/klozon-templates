@@ -1,0 +1,16 @@
+[
+  {
+    "slug": "practice",
+    "status": "published",
+    "authorName": "示例学员",
+    "quote": "示例反馈：现在每条行动都有明确的负责人。",
+    "rating": 5,
+    "featured": true,
+    "i18n": {
+      "en": {
+        "authorName": "Sample learner",
+        "quote": "Sample feedback: My action items now have owners."
+      }
+    }
+  }
+]

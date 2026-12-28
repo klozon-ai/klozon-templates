@@ -22,4 +22,5 @@ views:
   - views/recent_changelog.mysql.sql
 examples:
   directory: content
+  types: [changelog, faq, feature, pricing_plan]
   optional: true

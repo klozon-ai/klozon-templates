@@ -23,4 +23,5 @@ views:
   - views/low_stock_products.mysql.sql
 examples:
   directory: content
+  types: [category, collection, faq, product]
   optional: true

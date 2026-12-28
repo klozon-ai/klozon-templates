@@ -1,6 +1,6 @@
 {
   "name": "agency-services",
-  "version": "1.0.8",
+  "version": "1.3.0",
   "description": "Official Klozon B2B Consulting, Agency & Legal Services template with services, case studies, team directory, testimonials, lead intake and SEO",
   "requires": {
     "site_config": {
@@ -13,7 +13,10 @@
         "headerNav": "array",
         "footerNav": "array",
         "seoDefaultTitle": "string",
-        "seoDefaultDescription": "text"
+        "seoDefaultDescription": "text",
+        "siteType": "string",
+        "logo": "string",
+        "i18n": "json"
       }
     },
     "page": {
@@ -27,7 +30,8 @@
         "seoDescription": "text",
         "coverImage": "string",
         "sections": "array",
-        "body": "text"
+        "body": "text",
+        "i18n": "json"
       }
     },
     "service": {
@@ -39,7 +43,8 @@
         "practiceArea": "string",
         "deliverables": "array",
         "coverImage": "string",
-        "body": "text"
+        "body": "text",
+        "i18n": "json"
       }
     },
     "case_study": {
@@ -53,7 +58,8 @@
         "metrics": "array",
         "coverImage": "string",
         "featured": "boolean",
-        "body": "text"
+        "body": "text",
+        "i18n": "json"
       }
     },
     "team_member": {
@@ -64,7 +70,8 @@
         "role": "string",
         "practiceArea": "string",
         "avatar": "string",
-        "bio": "text"
+        "bio": "text",
+        "i18n": "json"
       }
     },
     "testimonial": {
@@ -74,7 +81,8 @@
         "title": "string",
         "quote": "text",
         "company": "string",
-        "role": "string"
+        "role": "string",
+        "i18n": "json"
       }
     },
     "lead": {

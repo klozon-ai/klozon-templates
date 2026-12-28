@@ -1,4 +1,5 @@
 ---
+import { allPages } from "../lib/content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ContactCta from "../components/ContactCta.astro";
 import type { TeamMember } from "../klozon-types";
@@ -9,7 +10,7 @@ const locale = getLocale(Astro.locals);
 const t = getMessages(locale);
 const [siteConfig, res] = await Promise.all([
   fetchSiteConfig(locale),
-  getKlozonClient().list("team_member", { fields: "@detail", pageSize: 50, fallback: [] }),
+  allPages((page) => getKlozonClient().list("team_member", { fields: "@detail", page, pageSize: 100 })),
 ]);
 const members = localizeList(res.data, locale);
 const brand = getBrandName(siteConfig);
@@ -19,7 +20,7 @@ const capabilities = getCapabilities(siteConfig);
 <BaseLayout title={`${t.footerTeam} · ${brand}`} canonical={`${getSiteUrl(Astro.url)}${localizePath("/team", locale)}`} siteConfig={siteConfig}>
   <section class="page-hero">
     <div class="container">
-      <p class="eyebrow">PEOPLE</p>
+      <p class="eyebrow">{locale === "zh-CN" ? "团队" : "PEOPLE"}</p>
       <h1>{t.footerTeam}</h1>
     </div>
   </section>

@@ -1,5 +1,10 @@
-export const SUPPORTED_LOCALES = ["zh-CN", "en"] as const;
-export type Locale = (typeof SUPPORTED_LOCALES)[number];
+const TEMPLATE_LOCALES = ["zh-CN", "en"] as const;
+export type Locale = (typeof TEMPLATE_LOCALES)[number];
+
+const selected = import.meta.env.PUBLIC_SINGLE_LOCALE;
+export const SINGLE_LOCALE = TEMPLATE_LOCALES.find((locale) => locale === selected);
+if (selected && !SINGLE_LOCALE) throw new Error("Unsupported single locale");
+export const SUPPORTED_LOCALES: readonly Locale[] = SINGLE_LOCALE ? [SINGLE_LOCALE] : TEMPLATE_LOCALES;
 
 export const LOCALE_PREFIX: Record<Locale, string> = {
   "zh-CN": "zh",
@@ -9,6 +14,7 @@ export const LOCALE_PREFIX: Record<Locale, string> = {
 /** Normalize locale tags (e.g. "zh", "zh-Hans", "en-US") into supported locales. */
 export function normalizeLocale(input?: string | null): Locale | null {
   if (!input) return null;
+  if (SINGLE_LOCALE) return SINGLE_LOCALE;
   const value = input.trim().toLowerCase();
   if (value === "zh" || value.startsWith("zh-")) return "zh-CN";
   if (value === "en" || value.startsWith("en-")) return "en";
@@ -16,6 +22,7 @@ export function normalizeLocale(input?: string | null): Locale | null {
 }
 
 export function getDefaultLocale(): Locale {
+  if (SINGLE_LOCALE) return SINGLE_LOCALE;
   return (
     normalizeLocale(process.env.KLOZON_DEFAULT_LOCALE || import.meta.env.PUBLIC_DEFAULT_LOCALE) ??
     "zh-CN"
@@ -28,7 +35,7 @@ export function getLocalePrefix(locale: Locale): string {
 
 /** Strip leading /zh or /en prefix from a URL pathname. */
 export function stripLocalePrefix(pathname: string): { locale: Locale | null; path: string } {
-  for (const loc of SUPPORTED_LOCALES) {
+  for (const loc of TEMPLATE_LOCALES) {
     const prefix = `/${LOCALE_PREFIX[loc]}`;
     if (pathname === prefix || pathname.startsWith(`${prefix}/`)) {
       const rest = pathname.slice(prefix.length) || "/";
@@ -163,7 +170,7 @@ const MESSAGES = {
     bannerText: "English version is available for this site.",
     bannerAction: "Switch to English",
     bannerDismissAria: "关闭语言提示",
-    heroEyebrow: "KNOWLEDGE ACADEMY · 实战知识库",
+    heroEyebrow: "实战知识库",
     heroDefaultTitle: "把一线实战经验，沉淀为可复用的系统课程",
     heroDefaultSummary: "面向技术人与产品构建者的知识付费学院：深度专栏、实战训练营与年度会员，助你跳过试错成本。",
     heroPrimaryCta: "浏览全部课程",
@@ -173,7 +180,7 @@ const MESSAGES = {
       { value: "24 门", label: "系统实战课" },
       { value: "98.6%", label: "完课好评率" },
     ],
-    featuredCoursesEyebrow: "CURATED COURSES",
+    featuredCoursesEyebrow: "精选课程",
     featuredCoursesHeading: "精选系统课程",
     viewAllCourses: "查看全部课程",
     allCategories: "全部方向",
@@ -189,9 +196,9 @@ const MESSAGES = {
     courseJoinCta: "购买单课或开通会员",
     courseConsultCta: "咨询课程顾问 / 团队采购",
     backToCourses: "返回课程目录",
-    instructorsEyebrow: "MENTORS",
+    instructorsEyebrow: "讲师",
     instructorsHeading: "一线实战主理人",
-    membershipEyebrow: "MEMBERSHIP",
+    membershipEyebrow: "会员方案",
     membershipHeading: "加入会员，畅学全站体系课程",
     membershipSummary: "单课按需购买，或开通年度会员一次解锁全部课程、源码仓库与专属答疑社群。",
     billingMonthly: "月",
@@ -199,12 +206,12 @@ const MESSAGES = {
     billingLifetime: "终身",
     customQuote: "企业定制报价",
     inquireNow: "立即加入",
-    articlesEyebrow: "FREE PREVIEW",
+    articlesEyebrow: "免费试读",
     articlesHeading: "免费试读与干货专栏",
     viewAllArticles: "阅读更多干货",
     backToArticles: "返回专栏列表",
     freeReadBadge: "免费试读",
-    testimonialsEyebrow: "LEARNER STORIES",
+    testimonialsEyebrow: "学员故事",
     testimonialsHeading: "来自付费学员的真实反馈",
     faqHeading: "常见问题解答",
     footerProductHeading: "知识产品",

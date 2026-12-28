@@ -4,6 +4,18 @@ role: auditor
 cacheTtl: 0s
 maxRows: 200
 timeoutMs: 3000
+output:
+  id: string
+  agent_name: string
+  token_prefix: string
+  command: string
+  permission: string
+  site: string
+  entity_type: string
+  target: string
+  status: string
+  reason: string
+  created_at: string
 params:
   - name: site
     type: string
@@ -33,5 +45,5 @@ SELECT
 FROM audit_logs
 WHERE (:site = '' OR site = :site OR site = '')
   AND (:agentName = '' OR agent_name = :agentName)
-ORDER BY created_at DESC
+ORDER BY created_at DESC, id ASC
 LIMIT :limit

@@ -4,6 +4,23 @@ role: reader
 cacheTtl: 0s
 maxRows: 200
 timeoutMs: 3000
+output:
+  id: string
+  site: string
+  slug: string
+  title: string
+  summary: string
+  taskStatus: string
+  assignedAgent: string
+  assignedRole: string
+  priority: string
+  kind: string
+  sourceType: string
+  sourceRef: string
+  dueAt: string
+  status: string
+  created_at: string
+  updated_at: string
 params:
   - name: site
     type: string
@@ -32,14 +49,14 @@ SELECT
     slug,
     title,
     summary,
-    COALESCE(payload::jsonb ->> 'taskStatus', '') AS taskStatus,
-    COALESCE(payload::jsonb ->> 'assignedAgent', '') AS assignedAgent,
-    COALESCE(payload::jsonb ->> 'assignedRole', '') AS assignedRole,
+    COALESCE(payload::jsonb ->> 'taskStatus', '') AS "taskStatus",
+    COALESCE(payload::jsonb ->> 'assignedAgent', '') AS "assignedAgent",
+    COALESCE(payload::jsonb ->> 'assignedRole', '') AS "assignedRole",
     COALESCE(payload::jsonb ->> 'priority', 'normal') AS priority,
     COALESCE(payload::jsonb ->> 'kind', '') AS kind,
-    COALESCE(payload::jsonb ->> 'sourceType', '') AS sourceType,
-    COALESCE(payload::jsonb ->> 'sourceRef', '') AS sourceRef,
-    COALESCE(payload::jsonb ->> 'dueAt', '') AS dueAt,
+    COALESCE(payload::jsonb ->> 'sourceType', '') AS "sourceType",
+    COALESCE(payload::jsonb ->> 'sourceRef', '') AS "sourceRef",
+    COALESCE(payload::jsonb ->> 'dueAt', '') AS "dueAt",
     status,
     created_at,
     updated_at
@@ -58,5 +75,5 @@ ORDER BY
         WHEN 'normal' THEN 2
         ELSE 3
     END ASC,
-    created_at ASC
+    created_at ASC, id ASC
 LIMIT :limit

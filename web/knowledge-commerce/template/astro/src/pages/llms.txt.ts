@@ -1,3 +1,4 @@
+import { allPages } from "../lib/content";
 import type { APIRoute } from "astro";
 import type { Course, MembershipPlan } from "../klozon-types";
 import { getDefaultLocale, localizeList } from "../lib/i18n";
@@ -9,8 +10,8 @@ export const GET: APIRoute = async ({ url }) => {
   const siteUrl = getSiteUrl(url);
   const [siteConfig, coursesRes, plansRes] = await Promise.all([
     fetchSiteConfig(locale),
-    klz.list("course", { fields: "@card", pageSize: 20, fallback: [] }),
-    klz.list("membership_plan", { fields: "@card", pageSize: 10, fallback: [] }),
+    allPages((page) => klz.list("course", { fields: "@card", page, pageSize: 100 })),
+    allPages((page) => klz.list("membership_plan", { fields: "@card", page, pageSize: 100 })),
   ]);
 
   const courses = localizeList(coursesRes.data as unknown as Course[], locale);

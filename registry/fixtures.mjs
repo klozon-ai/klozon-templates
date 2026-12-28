@@ -113,7 +113,7 @@ export function loadStarterRegistry() {
       return {
         id,
         version: pkg.version,
-        source: `https://raw.githubusercontent.com/klozon-ai/klozon-templates/main/artifacts/web/${id}-${pkg.version}.tgz`,
+        source: `https://raw.githubusercontent.com/klozon-ai/klozon-templates/v1.3.0/artifacts/web/${id}-${pkg.version}.tgz`,
         integrity: integrityFor(id),
         frameworks: ["astro"],
         styles: ["editorial-light"],
@@ -155,8 +155,8 @@ export function generateRegistryFixtures(outputDirectory, starterTarball) {
     "incompatible.tgz": replaceTarText(
       valid,
       "package/template.yaml",
-      'engine: ">=1.0.0 <2.0.0"',
-      'engine: ">=9.0.0 <9.1.0"',
+      'engine: "=1.3.0"',
+      'engine: "=9.0.0"',
     ),
   };
 

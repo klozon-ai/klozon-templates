@@ -1,9 +1,9 @@
 ---
+import { contentFailure } from "../lib/content";
 import { ArrowUpRight, Plus } from "@lucide/astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import type { Changelog, Faq, PricingPlan } from "../klozon-types";
 import { getLocale, getMessages, localizeList, localizePath, localizeRecord } from "../lib/i18n";
-import { getShowcaseDefaults } from "../lib/defaults";
 import { fetchSiteConfig, getBrandName, getCapabilities, getKlozonClient, getSiteUrl } from "../lib/klozon";
 
 const klz = getKlozonClient();
@@ -11,25 +11,18 @@ const locale = getLocale(Astro.locals);
 const t = getMessages(locale);
 const [siteConfig, homeRes, featuresRes, plansRes, changelogRes, faqRes] = await Promise.all([
   fetchSiteConfig(locale),
-  klz.list("page", { fields: "@detail", filter: { slug: "home" }, pageSize: 1, fallback: [] }),
-  klz.list("feature", { fields: "@card", pageSize: 6, fallback: [] }),
-  klz.list("pricing_plan", { fields: "@detail", pageSize: 4, fallback: [] }),
-  klz.list("changelog", { fields: "@card", pageSize: 3, fallback: [] }),
-  klz.list("faq", { fields: "@detail", pageSize: 6, fallback: [] }),
+  klz.list("page", { fields: "@detail", filter: { slug: "home" }, pageSize: 1 }).catch(contentFailure),
+  klz.list("feature", { fields: "@card", pageSize: 6 }).catch(contentFailure),
+  klz.list("pricing_plan", { fields: "@detail", pageSize: 4 }).catch(contentFailure),
+  klz.list("changelog", { fields: "@card", pageSize: 3 }).catch(contentFailure),
+  klz.list("faq", { fields: "@detail", pageSize: 6 }).catch(contentFailure),
 ]);
 
 const home = homeRes.data[0] ? localizeRecord(homeRes.data[0], locale) : null;
-const defaults = getShowcaseDefaults(locale);
-const rawFeatures = localizeList(featuresRes.data, locale);
-const rawPlans = localizeList(plansRes.data, locale);
-const rawChangelogs = localizeList(changelogRes.data, locale);
-const rawFaqs = localizeList(faqRes.data, locale);
-
-const features = rawFeatures.length > 0 ? rawFeatures : defaults.features;
-const plans = rawPlans.length > 0 ? rawPlans : defaults.plans;
-const hasLiveChangelogs = rawChangelogs.length > 0;
-const changelogs = hasLiveChangelogs ? rawChangelogs : defaults.changelogs;
-const faqs = rawFaqs.length > 0 ? rawFaqs : defaults.faqs;
+const features = localizeList(featuresRes.data, locale);
+const plans = localizeList(plansRes.data, locale);
+const changelogs = localizeList(changelogRes.data, locale);
+const faqs = localizeList(faqRes.data, locale);
 
 const brand = getBrandName(siteConfig);
 const capabilities = getCapabilities(siteConfig);
@@ -54,7 +47,7 @@ const hero = isZh
       secondary: "Book a Demo",
     };
 
-const logos = ["Vercel", "Stripe", "Linear", "Supabase", "Raycast", "Resend", "Tailwind", "Turso"];
+const logos = features.map((item) => item.title);
 
 const sections = {
   integrate: isZh
@@ -78,25 +71,24 @@ const sections = {
 };
 
 const codeSample = [
-  'import { Klozon } from "@klozon-ai/core";',
+  'import { createKlozonClient } from "@klozon-ai/core";',
   "",
-  'const klozon = new Klozon({ site: "default" });',
-  "",
-  'const page = await klozon.publish("page", {',
-  '  slug: "launch",',
-  `  title: "${isZh ? "为开发者打造" : "Built for developers"}",`,
-  "});",
+  'const client = createKlozonClient({',
+  '  baseUrl: process.env.KLOZON_BASE_URL!,',
+  '  site: process.env.KLOZON_SITE,',
+  '});',
+  'const { data } = await client.get("page", "home");',
 ].join("\n");
 
 const metrics = [
-  { label: isZh ? "正常运行时间" : "Uptime", value: "99.99%" },
-  { label: isZh ? "API 延迟 (p95)" : "API latency (p95)", value: "38ms" },
-  { label: isZh ? "边缘节点" : "Edge regions", value: "24" },
+  { label: isZh ? "示例任务" : "Sample tasks", value: "12" },
+  { label: isZh ? "示例项目" : "Sample projects", value: "03" },
+  { label: isZh ? "示例成员" : "Sample members", value: "06" },
 ];
 
 const testimonial = isZh
-  ? { quote: "Klozon 把我们从拼装内部工具中解放出来。内容、权限与发布流水线开箱即用，团队当天就上线了。", name: "林一帆", role: "联合创始人，Northwind Labs" }
-  : { quote: "Klozon freed us from stitching together internal tools. Content, permissions, and pipelines worked out of the box — we shipped the same day.", name: "Yifan Lin", role: "Co-founder, Northwind Labs" };
+  ? { quote: "周会前，我先按项目看摘要，再和同事一起梳理尚未解决的问题。", name: "示例用户", role: "项目负责人" }
+  : { quote: "I review the project digest before meeting the team to discuss open issues.", name: "Example user", role: "Project lead" };
 
 const dxPoints = isZh
   ? [
@@ -140,7 +132,7 @@ const dxPoints = isZh
       {latestRelease?.versionTag && (
         <a
           class="hero-release"
-          href={localizePath(hasLiveChangelogs ? `/changelog/${latestRelease.slug}.html` : "/changelog", locale)}
+          href={localizePath(`/changelog/${latestRelease.slug}.html`, locale)}
         >
           <span class="hero-release-dot" aria-hidden="true"></span>
           {latestRelease.versionTag} — {latestRelease.title}
@@ -152,7 +144,7 @@ const dxPoints = isZh
   <!-- Logo cloud -->
   <section class="logos">
     <div class="container">
-      <p class="logos-label">{t.trustedBy}</p>
+      <p class="logos-label">{t.footerFeatures}</p>
       <div class="logos-row">
         {logos.map((logo) => <span class="logo-item">{logo}</span>)}
       </div>
@@ -169,7 +161,7 @@ const dxPoints = isZh
       <div class="code-window">
         <div class="code-window-bar">
           <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-          <span class="code-window-title">publish.ts</span>
+          <span class="code-window-title">read.ts</span>
         </div>
         <pre class="code-window-body"><code set:text={codeSample} /></pre>
       </div>
@@ -262,13 +254,13 @@ const dxPoints = isZh
         </div>
         <div class="theme-duo">
           <div class="theme-pane theme-pane-dark">
-            <span class="theme-pane-label">Dark</span>
+            <span class="theme-pane-label">{locale === "zh-CN" ? "深色" : "Dark"}</span>
             <p class="theme-pane-brand">Klozon</p>
             <div class="theme-pane-line"></div>
             <div class="theme-pane-line theme-pane-line-short"></div>
           </div>
           <div class="theme-pane theme-pane-light">
-            <span class="theme-pane-label">Light</span>
+            <span class="theme-pane-label">{locale === "zh-CN" ? "浅色" : "Light"}</span>
             <p class="theme-pane-brand">Klozon</p>
             <div class="theme-pane-line"></div>
             <div class="theme-pane-line theme-pane-line-short"></div>
@@ -354,7 +346,7 @@ const dxPoints = isZh
           {changelogs.map((entry: Changelog) => (
             <a
               class="changelog-row"
-              href={localizePath(hasLiveChangelogs ? `/changelog/${entry.slug}.html` : "/changelog", locale)}
+              href={localizePath(`/changelog/${entry.slug}.html`, locale)}
             >
               <div class="changelog-row-main">
                 <div class="changelog-row-tags">

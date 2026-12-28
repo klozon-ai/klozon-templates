@@ -1,4 +1,5 @@
 ---
+import { allPages } from "../lib/content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ContactCta from "../components/ContactCta.astro";
 import type { Feature } from "../klozon-types";
@@ -9,7 +10,7 @@ const locale = getLocale(Astro.locals);
 const t = getMessages(locale);
 const [siteConfig, featuresRes] = await Promise.all([
   fetchSiteConfig(locale),
-  getKlozonClient().list("feature", { fields: "@detail", pageSize: 50, fallback: [] }),
+  allPages((page) => getKlozonClient().list("feature", { fields: "@detail", page, pageSize: 100 })),
 ]);
 const features = localizeList(featuresRes.data, locale);
 const brand = getBrandName(siteConfig);
@@ -19,7 +20,7 @@ const capabilities = getCapabilities(siteConfig);
 <BaseLayout title={`${t.footerFeatures} · ${brand}`} canonical={`${getSiteUrl(Astro.url)}${localizePath("/features", locale)}`} siteConfig={siteConfig}>
   <section class="page-hero">
     <div class="container">
-      <p class="eyebrow">CAPABILITIES</p>
+      <p class="eyebrow">{locale === "zh-CN" ? "核心能力" : "CAPABILITIES"}</p>
       <h1>{t.footerFeatures}</h1>
       {siteConfig.seoDefaultDescription && <p>{siteConfig.seoDefaultDescription}</p>}
     </div>

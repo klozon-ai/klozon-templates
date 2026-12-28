@@ -1,0 +1,14 @@
+[
+  {
+    "slug": "tools",
+    "status": "published",
+    "title": "需要准备什么？",
+    "answer": "一本小笔记本和一支铅笔即可。",
+    "i18n": {
+      "en": {
+        "title": "What should I bring?",
+        "answer": "Bring a notebook and a pencil."
+      }
+    }
+  }
+]

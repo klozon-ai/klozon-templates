@@ -68,7 +68,7 @@ const mobileNavItems = nav.map((item) => ({
     >
       {t.skipToContent}
     </a>
-    <LocaleBanner locale={locale} />
+    {SUPPORTED_LOCALES.length > 1 && <LocaleBanner locale={locale} />}
 
     <header
       class:list={[
@@ -112,7 +112,7 @@ const mobileNavItems = nav.map((item) => ({
         </nav>
 
         <div class="flex shrink-0 items-center gap-2">
-          <LanguageSwitcher locale={locale} />
+          {SUPPORTED_LOCALES.length > 1 && <LanguageSwitcher locale={locale} />}
           {capabilities.leadForm && (
             <a
               class="header-cta group inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-accent px-4 text-[13.5px] font-medium text-accent-text shadow-xs transition-all duration-200 hover:bg-accent-hover hover:shadow-sm"
@@ -180,7 +180,7 @@ const mobileNavItems = nav.map((item) => ({
             <a class="transition-colors hover:text-ink" href={item.href}>{item.label}</a>
           ))}
         </nav>
-        <span>Powered by Klozon.</span>
+        <span>{locale === "zh-CN" ? "由 Klozon 提供技术支持" : "Powered by Klozon."}</span>
       </div>
     </footer>
 

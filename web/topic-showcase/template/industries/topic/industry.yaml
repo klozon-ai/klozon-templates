@@ -21,4 +21,5 @@ views:
   - views/topic_highlights.mysql.sql
 examples:
   directory: content
+  types: [faq, highlight, story]
   optional: true

@@ -1,0 +1,14 @@
+[
+  {
+    "slug": "preview",
+    "status": "published",
+    "title": "哪里可以试读？",
+    "answer": "课程目录中标有试读的章节可以预览。",
+    "i18n": {
+      "en": {
+        "title": "Can I try a lesson?",
+        "answer": "Look for preview chapters in the syllabus."
+      }
+    }
+  }
+]

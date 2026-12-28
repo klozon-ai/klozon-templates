@@ -7,10 +7,10 @@
 | 路由 | 源码文件 | 渲染逻辑与依赖 Schema |
 | --- | --- | --- |
 | `/` | `src/pages/index.astro` | 首页：读取 `page/home` 的 `sections`（支持 `hero`、`capabilities`、`story` 三类区块），并展示 `product`、`news` 前 3 条与底部咨询 CTA |
-| `/products` | `src/pages/products/index.astro` | 产品列表页，读取 `product`（含分页） |
-| `/products/[slug]` | `src/pages/products/[slug].astro` | 产品详情页，读取 `product` |
-| `/news` | `src/pages/news/index.astro` | 新闻/动态列表页，读取 `news`（含分页） |
-| `/news/[slug]` | `src/pages/news/[slug].astro` | 新闻/动态详情页，读取 `news` |
+| `/products` | `src/pages/products/[...page].astro` | 产品列表页，读取 `product`（含分页） |
+| `/products/[slug].html` | `src/pages/products/[slug].html.astro` | 产品详情页，读取 `product` |
+| `/news` | `src/pages/news/[...page].astro` | 新闻/动态列表页，读取 `news`（含分页） |
+| `/news/[slug].html` | `src/pages/news/[slug].html.astro` | 新闻/动态详情页，读取 `news` |
 | `/[slug]` | `src/pages/[slug].astro` | 通用动态页，读取 `page`；`page.template === "contact"` 渲染询盘表单，`legal` 与默认模板渲染正文布局 |
 | `/api/inquiry` | `src/pages/api/inquiry.ts` | 询盘表单提交接口，转发至 Klozon `lead`（支持无 JS 提交与蜜罐字段，受 `site_config.capabilities` 控制） |
 | `/sitemap.xml` | `src/pages/sitemap.xml.ts` | 站点地图输出 |
@@ -27,10 +27,18 @@
 
 ## 开发与校验
 
-```bash
-KLOZON_SITE=default pnpm dev
+以下命令适用于 klz new 创建的完整站点。请在包含 klozon.yaml 的根目录执行以下命令。klz dev 会注入站点、语言和 API 地址。请使用它输出的本地预览地址，检查完成后停止开发服务。仅前端项目请按 .env.example 连接已授权的 API，使用 klz dev 和 klz build。模型校验在后端工作区完成。
+
+```sh
+klz doctor --intent build --format json
+klz dev
 ```
 
-常用环境变量：`KLOZON_BASE_URL`（默认 `http://127.0.0.1:8080`）、`KLOZON_SITE`（默认 `default`）、`KLOZON_MEDIA_BASE_URL`、`PUBLIC_SITE_URL`。
+修改模板后，在同一目录校验清单并执行构建检查。
 
-模板字段契约以 `template.manifest.json` 为准，修改模板后可运行 `klz template check --manifest ../template.manifest.json --format json` 校验。
+```sh
+klz template check --manifest template/template.manifest.json --format json
+klz check --profile release --format json
+```
+
+清单应声明实际读取的类型、字段、关联目标和本地化字段。前端、SSR 与打包脚本只通过 Klozon SDK 或 klz serve 访问数据。验证 sitemap.xml 和 llms.txt 能跨页读取完整目录，详情缺失和越界页返回 404，API 故障返回不可缓存的 5xx。检查通过不会发布站点。

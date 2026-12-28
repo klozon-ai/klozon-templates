@@ -10,7 +10,7 @@ Klozon 官方开发者风格 Astro 服务端渲染模板。深色优先设计、
 | `/features` | `src/pages/features.astro` | 功能特性页，读取 `feature` |
 | `/pricing` | `src/pages/pricing.astro` | 定价方案页，读取 `pricing_plan` 与 `faq` |
 | `/changelog` | `src/pages/changelog/index.astro` | 更新日志列表页，读取 `changelog_entry` |
-| `/changelog/[slug]` | `src/pages/changelog/[slug].astro` | 更新日志详情页，读取 `changelog_entry` |
+| `/changelog/[slug].html` | `src/pages/changelog/[slug].html.astro` | 更新日志详情页，读取 `changelog_entry` |
 | `/[slug]` | `src/pages/[slug].astro` | 通用动态页，读取 `page`；`page.template === "contact"` 渲染留资表单，`legal` 与默认模板渲染正文布局 |
 | `/api/inquiry` | `src/pages/api/inquiry.ts` | 留资/Waitlist 表单提交接口，转发至 Klozon `lead`（受 `site_config.capabilities.leadForm` 控制） |
 | `/sitemap.xml` | `src/pages/sitemap.xml.ts` | 站点地图输出 |
@@ -27,10 +27,18 @@ Klozon 官方开发者风格 Astro 服务端渲染模板。深色优先设计、
 
 ## 开发与校验
 
-```bash
-KLOZON_SITE=default pnpm dev
+以下命令适用于 klz new 创建的完整站点。请在包含 klozon.yaml 的根目录执行以下命令。klz dev 会注入站点、语言和 API 地址。请使用它输出的本地预览地址，检查完成后停止开发服务。仅前端项目请按 .env.example 连接已授权的 API，使用 klz dev 和 klz build。模型校验在后端工作区完成。
+
+```sh
+klz doctor --intent build --format json
+klz dev
 ```
 
-常用环境变量：`KLOZON_BASE_URL`（默认 `http://127.0.0.1:8080`）、`KLOZON_SITE`（默认 `default`）、`KLOZON_MEDIA_BASE_URL`、`PUBLIC_SITE_URL`。
+修改模板后，在同一目录校验清单并执行构建检查。
 
-模板字段契约以 `template.manifest.json` 为准，修改模板后可运行 `klz template check --manifest ../template.manifest.json --format json` 校验。
+```sh
+klz template check --manifest template/template.manifest.json --format json
+klz check --profile release --format json
+```
+
+清单应声明实际读取的类型、字段、关联目标和本地化字段。前端、SSR 与打包脚本只通过 Klozon SDK 或 klz serve 访问数据。验证 sitemap.xml 和 llms.txt 能跨页读取完整目录，详情缺失和越界页返回 404，API 故障返回不可缓存的 5xx。检查通过不会发布站点。

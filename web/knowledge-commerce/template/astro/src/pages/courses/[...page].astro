@@ -1,0 +1,100 @@
+---
+import { allPages } from "../../lib/content";
+import CourseCard from "../../components/CourseCard.astro";
+import ContactCta from "../../components/ContactCta.astro";
+import Pagination from "../../components/Pagination.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import type { Course } from "../../klozon-types";
+import { paginateItems, parsePage } from "../../lib/pagination";
+import { getLocale, getMessages, localizeList, localizePath } from "../../lib/i18n";
+import { fetchSiteConfig, getBrandName, getCapabilities, getKlozonClient, getSiteUrl } from "../../lib/klozon";
+
+const klz = getKlozonClient();
+const locale = getLocale(Astro.locals);
+const rawPage = Astro.params.page ?? null;
+if (rawPage === "1") {
+  return Astro.redirect(`${localizePath("/courses", locale)}${Astro.url.search}`, 301);
+}
+const requestedPage = parsePage(rawPage);
+const t = getMessages(locale);
+
+const activeCategory = Astro.url.searchParams.get("category")?.trim() || "";
+if (requestedPage === null) return new Response("Not Found", { status: 404 });
+const page = requestedPage;
+
+const [siteConfig, coursesRes] = await Promise.all([
+  fetchSiteConfig(locale),
+  allPages((page) => klz.list("course", { fields: "@card", page, pageSize: 100 })),
+]);
+
+const allCourses = localizeList(coursesRes.data, locale) as unknown as Course[];
+const categories = [...new Set(allCourses.map((c) => c.category).filter((c): c is string => Boolean(c)))];
+const filtered = activeCategory ? allCourses.filter((c) => c.category === activeCategory) : allCourses;
+const paged = paginateItems(filtered, page, 9);
+if (page > Math.max(1, paged.pagination.pageCount)) return new Response("Not Found", { status: 404 });
+
+const brand = getBrandName(siteConfig);
+const capabilities = getCapabilities(siteConfig);
+const baseCoursesPath = localizePath("/courses", locale);
+---
+
+<BaseLayout
+  title={`${t.footerCourses} · ${brand}`}
+  canonical={`${getSiteUrl(Astro.url)}${localizePath(page > 1 ? `/courses/${page}` : "/courses", locale)}`}
+  siteConfig={siteConfig}
+>
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">{locale === "zh-CN" ? "课程" : "COURSES"}</p>
+      <h1>{t.footerCourses}</h1>
+      <p>{t.heroDefaultSummary}</p>
+    </div>
+  </section>
+
+  <section class="py-14 md:py-20">
+    <div class="container">
+      {categories.length > 0 && (
+        <div class="mb-10 flex flex-wrap items-center gap-2">
+          <a
+            href={baseCoursesPath}
+            class:list={[
+              "rounded-full border px-4 py-1.5 text-sm font-medium transition-colors",
+              !activeCategory
+                ? "border-accent bg-accent text-accent-text"
+                : "border-line/85 bg-card text-muted hover:border-line-strong hover:text-ink",
+            ]}
+          >
+            {t.allCategories}
+          </a>
+          {categories.map((cat) => (
+            <a
+              href={`${baseCoursesPath}?category=${encodeURIComponent(cat)}`}
+              class:list={[
+                "rounded-full border px-4 py-1.5 text-sm font-medium transition-colors",
+                activeCategory === cat
+                  ? "border-accent bg-accent text-accent-text"
+                  : "border-line/85 bg-card text-muted hover:border-line-strong hover:text-ink",
+              ]}
+            >
+              {cat}
+            </a>
+          ))}
+        </div>
+      )}
+
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {paged.items.map((course) => (
+          <CourseCard course={course} locale={locale} />
+        ))}
+      </div>
+
+      <Pagination
+        pagination={paged.pagination}
+        basePath={activeCategory ? `${baseCoursesPath}?category=${encodeURIComponent(activeCategory)}` : baseCoursesPath}
+        label={t.footerCourses}
+      />
+    </div>
+  </section>
+
+  {capabilities.leadForm && <ContactCta siteConfig={siteConfig} />}
+</BaseLayout>

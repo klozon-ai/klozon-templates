@@ -33,20 +33,80 @@ footerNav:
     href: /terms
 defaultPages:
   - slug: home
-    title: 探索下一代数字体验的年度专题
-    summary: 围绕设计、工程与智能体验的深度策划，用精选报道、关键数据与一线案例勾勒行业新图景。
-    template: topic-home
-    body: 本专题精选多维度深度内容与实践亮点，帮助团队快速把握关键趋势与落地路径。
+    title: "沿河一公里"
+    summary: "从同一处河湾出发，观察水位、鸟鸣和树影的变化。"
+    template: landing
+    body: "从同一处河湾出发，观察水位、鸟鸣和树影的变化。"
+    payload:
+      seoTitle: "沿河一公里"
+      seoDescription: "从同一处河湾出发，观察水位、鸟鸣和树影的变化。"
+      i18n:
+        en:
+          title: "A kilometre by the river"
+          summary: "Follow the same stretch of river through changes in water level, birdsong and light."
+          body: "Follow the same stretch of river through changes in water level, birdsong and light."
+          seoTitle: "A kilometre by the river"
+          seoDescription: "Follow the same stretch of river through changes in water level, birdsong and light."
   - slug: about
-    title: 关于本专题
-    summary: 了解专题策划背景、编辑视角与内容更新节奏。
-    template: about
-    body: 我们持续追踪一线创新实践，将分散的案例、观点与数据整理为结构化专题，供读者系统阅读。
+    title: "关于我们"
+    summary: "从同一处河湾出发，观察水位、鸟鸣和树影的变化。"
+    template: standard
+    body: "本页使用虚构的行业示例。请在上线前补充团队背景、服务范围和联系方式。"
+    payload:
+      seoTitle: "关于我们"
+      seoDescription: "从同一处河湾出发，观察水位、鸟鸣和树影的变化。"
+      i18n:
+        en:
+          title: "About us"
+          summary: "Follow the same stretch of river through changes in water level, birdsong and light."
+          body: "This page uses fictional examples. Add your team background, services and contact details before launch."
+          seoTitle: "About us"
+          seoDescription: "Follow the same stretch of river through changes in water level, birdsong and light."
   - slug: contact
-    title: 专题合作与投稿
-    summary: 欢迎提交案例线索、合作意向或订阅后续专题更新。
+    title: "联系我们"
+    summary: "告诉我们你的需求和希望完成的时间。"
     template: contact
-    body: 请留下您的联系方式与想法，我们的编辑团队会尽快与您沟通。
+    body: "这是演示站点。请勿在表单中提交真实个人信息。"
+    payload:
+      seoTitle: "联系我们"
+      seoDescription: "告诉我们你的需求和希望完成的时间。"
+      i18n:
+        en:
+          title: "Contact us"
+          summary: "Tell us what you need and when."
+          body: "This is a demo. Do not submit real personal information."
+          seoTitle: "Contact us"
+          seoDescription: "Tell us what you need and when."
+  - slug: privacy
+    title: "隐私说明"
+    summary: "本页用于演示，正式发布前请替换。"
+    template: legal
+    body: "请勿提交真实个人信息。上线前请按实际用途说明数据收集范围、访问权限、保存期限及联系渠道。"
+    payload:
+      seoTitle: "隐私说明"
+      seoDescription: "本页用于演示，正式发布前请替换。"
+      i18n:
+        en:
+          title: "Privacy notice"
+          summary: "Replace this example notice before launch."
+          body: "Do not submit personal information. Before launch, document what is collected, who can access it, retention and contact details."
+          seoTitle: "Privacy notice"
+          seoDescription: "Replace this example notice before launch."
+  - slug: terms
+    title: "使用说明"
+    summary: "本页为演示说明，不代表正式条款。"
+    template: legal
+    body: "站内示例、价格和人物均供界面与流程验证使用。上线前请替换为实际业务资料。"
+    payload:
+      seoTitle: "使用说明"
+      seoDescription: "本页为演示说明，不代表正式条款。"
+      i18n:
+        en:
+          title: "Terms of use"
+          summary: "This example does not represent final terms."
+          body: "Sample products, prices and people illustrate the site workflow. Replace them with your own information before launch."
+          seoTitle: "Terms of use"
+          seoDescription: "This example does not represent final terms."
 rolePermissions:
   reader:
     - schema:read

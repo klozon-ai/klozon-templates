@@ -4,6 +4,15 @@ role: public
 cacheTtl: 60s
 maxRows: 100
 timeoutMs: 3000
+output:
+  id: string
+  site: string
+  slug: string
+  title: string
+  summary: string
+  author: string
+  readingTime: string
+  published_at: string
 params:
   - name: site
     type: string
@@ -20,13 +29,13 @@ SELECT
     slug,
     title,
     summary,
-    COALESCE(payload->>'author', '') AS author,
-    COALESCE(payload->>'readingTime', '') AS "readingTime",
+    COALESCE(payload::jsonb ->>'author', '') AS author,
+    COALESCE(payload::jsonb ->>'readingTime', '') AS "readingTime",
     published_at
 FROM contents
 WHERE site = :site
   AND type = 'article'
   AND status = 'published'
   AND deleted_at IS NULL
-ORDER BY published_at DESC, sort_order ASC
+ORDER BY published_at DESC, sort_order ASC, id ASC
 LIMIT :limit

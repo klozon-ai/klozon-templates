@@ -1,4 +1,5 @@
 ---
+import { contentFailure } from "../../lib/content";
 import { ArrowLeft, Check } from "@lucide/astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ContactCta from "../../components/ContactCta.astro";
@@ -11,7 +12,7 @@ const locale = getLocale(Astro.locals);
 const t = getMessages(locale);
 const [siteConfig, res] = await Promise.all([
   fetchSiteConfig(locale),
-  getKlozonClient().list("service", { fields: "@detail", filter: { slug }, pageSize: 1, fallback: [] }),
+  getKlozonClient().list("service", { fields: "@detail", filter: { slug }, pageSize: 1 }).catch(contentFailure),
 ]);
 const item = res.data[0] ? localizeRecord(res.data[0], locale) : null;
 if (!item) return new Response("Not Found", { status: 404 });

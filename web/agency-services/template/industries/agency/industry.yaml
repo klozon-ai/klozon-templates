@@ -22,4 +22,5 @@ views:
   - views/service_catalog.mysql.sql
 examples:
   directory: content
+  types: [case_study, service, team_member, testimonial]
   optional: true

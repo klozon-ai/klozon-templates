@@ -1,0 +1,26 @@
+[
+  {
+    "slug": "handoff",
+    "status": "published",
+    "title": "交接记录应该写什么？",
+    "summary": "记录决策、责任人和下一步。",
+    "body": "写清上次结论，再写仍待确认的问题，最后标出下一次检查时间。",
+    "author": "编辑组",
+    "tags": [
+      "协作"
+    ],
+    "readingTime": "2 分钟",
+    "i18n": {
+      "en": {
+        "title": "What belongs in a handoff?",
+        "summary": "Record the decision, owner and next step.",
+        "body": "Start with the last decision, add open questions and schedule the next check.",
+        "author": "Editorial team",
+        "tags": [
+          "Teams"
+        ],
+        "readingTime": "2 min"
+      }
+    }
+  }
+]

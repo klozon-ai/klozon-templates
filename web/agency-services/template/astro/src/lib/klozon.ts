@@ -1,3 +1,4 @@
+import { ContentUnavailable, previewConfig } from "./content";
 import { createAstroKlozonClient } from "@klozon-ai/astro";
 import type { SiteConfig } from "../klozon-types";
 import { getDefaultLocale, localizeRecord, type Locale } from "./i18n";
@@ -23,47 +24,6 @@ export interface NavItem {
   href: string;
 }
 
-const DEFAULT_SITE_CONFIG_BY_LOCALE: Record<Locale, SiteConfig> = {
-  "zh-CN": {
-    slug: "site-config",
-    title: "Advisory & Services",
-    brandName: "Klozon Advisory",
-    siteType: "agency-advisory",
-    capabilities: { ...CAPABILITY_DEFAULTS },
-    headerNav: [
-      { id: "nav_home", label: "首页", href: "/" },
-      { id: "nav_services", label: "专业服务", href: "/services" },
-      { id: "nav_cases", label: "客户案例", href: "/cases" },
-      { id: "nav_team", label: "顾问团队", href: "/team" },
-      { id: "nav_contact", label: "预约咨询", href: "/contact" },
-    ],
-    footerNav: [],
-    seoDefaultTitle: "Advisory & Services",
-    seoDefaultDescription: "由 Klozon 驱动的 B2B 咨询、律所与专业服务官网。",
-  },
-  en: {
-    slug: "site-config",
-    title: "Advisory & Services",
-    brandName: "Klozon Advisory",
-    siteType: "agency-advisory",
-    capabilities: { ...CAPABILITY_DEFAULTS },
-    headerNav: [
-      { id: "nav_home", label: "Home", href: "/" },
-      { id: "nav_services", label: "Services", href: "/services" },
-      { id: "nav_cases", label: "Case Studies", href: "/cases" },
-      { id: "nav_team", label: "Team", href: "/team" },
-      { id: "nav_contact", label: "Contact", href: "/contact" },
-    ],
-    footerNav: [],
-    seoDefaultTitle: "Advisory & Services",
-    seoDefaultDescription: "B2B advisory, legal, and professional services website powered by Klozon.",
-  },
-};
-
-export function getDefaultSiteConfig(locale: Locale = getDefaultLocale()): SiteConfig {
-  return DEFAULT_SITE_CONFIG_BY_LOCALE[locale] ?? DEFAULT_SITE_CONFIG_BY_LOCALE["zh-CN"];
-}
-
 export function getKlozonClient() {
   const baseUrl =
     process.env.KLOZON_BASE_URL || import.meta.env.PUBLIC_KLOZON_BASE_URL || "http://127.0.0.1:8080";
@@ -74,7 +34,6 @@ export function getKlozonClient() {
       process.env.KLOZON_MEDIA_BASE_URL ||
       import.meta.env.PUBLIC_KLOZON_MEDIA_BASE_URL ||
       `${baseUrl.replace(/\/+$/, "")}/media`,
-    onError: (error, context) => console.error(`[klozon] ${context.url}`, error),
   });
 }
 
@@ -83,12 +42,11 @@ export function getSiteUrl(requestUrl: URL): string {
 }
 
 export async function fetchSiteConfig(locale: Locale = getDefaultLocale()): Promise<SiteConfig> {
-  const fallback = getDefaultSiteConfig(locale);
   const response = await getKlozonClient().singleton("site_config", {
     fields: "@detail",
-    fallback,
-  });
-  return localizeRecord(response.data ?? fallback, locale);
+  }).catch(previewConfig);
+  if (!response.data) throw new ContentUnavailable("Missing site configuration");
+  return localizeRecord(response.data, locale);
 }
 
 export function getBrandName(siteConfig: SiteConfig): string {

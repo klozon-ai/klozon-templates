@@ -1,0 +1,30 @@
+[
+  {
+    "slug": "map",
+    "status": "published",
+    "title": "步行观察地图",
+    "summary": "把河岸分成三段，每段留一个观察点。",
+    "metric": "03",
+    "sortOrder": 1,
+    "i18n": {
+      "en": {
+        "title": "Walking map",
+        "summary": "Choose one observation point for each stretch of river."
+      }
+    }
+  },
+  {
+    "slug": "season",
+    "status": "published",
+    "title": "四季记录",
+    "summary": "按季节整理相同地点的笔记。",
+    "metric": "04",
+    "sortOrder": 2,
+    "i18n": {
+      "en": {
+        "title": "Seasonal records",
+        "summary": "Compare observations by season."
+      }
+    }
+  }
+]

@@ -24,6 +24,7 @@ interface FrameworkMeta {
   directory?: string;
   engine?: string;
   sdk?: string;
+  singleLocales?: string[];
 }
 
 interface ParsedTemplateYaml {
@@ -73,8 +74,9 @@ interface CliOptions {
 }
 
 const PLATFORMS: Platform[] = ["web", "app", "miniprogram"];
+const release = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 const DEFAULT_SOURCE_BASE =
-  "https://raw.githubusercontent.com/klozon-ai/klozon-templates/main/artifacts";
+  `https://raw.githubusercontent.com/klozon-ai/klozon-templates/v${release}/artifacts`;
 
 function stripQuotes(value: string): string {
   const trimmed = value.trim();
@@ -172,6 +174,9 @@ function parseTemplateYaml(content: string): ParsedTemplateYaml {
           const fw = result.frameworks[currentFramework];
           if (key === "version" || key === "directory" || key === "engine" || key === "sdk") {
             fw[key] = val;
+          } else if (key === "singleLocales") {
+            if (!val.startsWith("[") || !val.endsWith("]")) throw new Error("Expected inline singleLocales list");
+            fw.singleLocales = val.slice(1, -1).split(",").map((s) => stripQuotes(s.trim()));
           }
         }
       }
@@ -249,6 +254,9 @@ function updateTemplateYamlVersion(content: string, version: string): string {
       return line;
     }
 
+    if (inFrameworks && indent >= 4 && /^engine\s*:/.test(trimmed)) {
+      return line.slice(0, indent) + 'engine: "=' + version + '"';
+    }
     if (inFrameworks && indent >= 4 && /^version\s*:/.test(trimmed)) {
       frameworkVersions += 1;
       return `${line.slice(0, indent)}version: ${version}`;
@@ -390,6 +398,14 @@ function packOne(rootDir: string, platform: Platform, starterId: string, bump: V
     throw new Error(`starter package not found: ${pkgJsonPath}`);
   }
 
+  if (platform === "web") {
+    const declared = JSON.parse(readFileSync(pkgJsonPath, "utf8")).version;
+    if (bump || declared !== release) throw new Error("Official web packages require the coordinated klz version " + release);
+    const web = join(resolveTemplateDir(pkgDir), "astro");
+    const app = JSON.parse(readFileSync(join(web, "package.json"), "utf8"));
+    if (app.packageManager !== "pnpm@10.28.2" || !existsSync(join(web, "pnpm-lock.yaml")))
+      throw new Error("Missing pinned pnpm or lockfile for " + starterId);
+  }
   const version = syncTemplateVersions(pkgDir, bump);
   const pkg = JSON.parse(readFileSync(pkgJsonPath, "utf8")) as {
     version: string;
@@ -457,6 +473,9 @@ function packOne(rootDir: string, platform: Platform, starterId: string, bump: V
       throw new Error(`template.yaml missing at package root: ${tarballName}`);
     }
 
+    if (platform === "web" && !entries.includes("package/astro/pnpm-lock.yaml")) {
+      throw new Error("Packaged web template is missing its lockfile: " + starterId);
+    }
     const target = join(outDir, `${starterId}-${version}.tgz`);
     renameSync(tarballPath, target);
     console.log(`artifact:  ${target}`);
@@ -540,7 +559,7 @@ function loadExistingSourceOverrides(outPath: string, sourceBase: string): Map<s
       const list = existing[platform];
       if (!Array.isArray(list)) continue;
       for (const item of list) {
-        if (item?.name && item?.source && !item.source.startsWith(sourceBase)) {
+        if (item?.name && item?.source && !item.source.startsWith("https://raw.githubusercontent.com/klozon-ai/klozon-templates/") && !item.source.startsWith(sourceBase)) {
           overrides.set(item.name, item.source);
         }
       }
@@ -633,6 +652,7 @@ function main(): void {
   const rootDir = resolve(scriptDir, "..");
   const options = parseCliArgs(process.argv.slice(2), rootDir);
 
+  if (options.bump && options.platform === "web") throw new Error("Version official templates together via the klz release plan");
   if (!options.manifestOnly) {
     packTargets(rootDir, options);
   }
@@ -643,6 +663,10 @@ function main(): void {
   }
 
   const web = scanPlatform(rootDir, "web", options.sourceBase, sourceOverrides);
+  if (web.length !== 8 || web.some(entry => !entry.integrity || entry.version !== release ||
+      Object.values(entry.frameworks).some(f => f.version !== entry.version || f.engine !== "="+entry.version))) {
+    throw new Error("All official web templates must target one exact klz version. Pack them together.");
+  }
   const app = scanPlatform(rootDir, "app", options.sourceBase, sourceOverrides);
   const miniprogram = scanPlatform(rootDir, "miniprogram", options.sourceBase, sourceOverrides);
   const all = [...web, ...app, ...miniprogram];

@@ -1,0 +1,17 @@
+[
+  {
+    "slug": "chen",
+    "status": "published",
+    "name": "陈舟",
+    "title": "示例讲师",
+    "bio": "关注项目写作和工作交接。",
+    "featured": true,
+    "i18n": {
+      "en": {
+        "name": "Zhou Chen",
+        "title": "Sample instructor",
+        "bio": "Teaches project writing and handoffs."
+      }
+    }
+  }
+]

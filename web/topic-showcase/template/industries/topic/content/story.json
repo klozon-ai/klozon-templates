@@ -1,0 +1,23 @@
+[
+  {
+    "slug": "riverside",
+    "status": "published",
+    "title": "沿河观察笔记",
+    "summary": "用同一张长椅记录季节变化。",
+    "body": "选定一处河湾，每周记录树影、水位和鸟鸣。把同一时刻的记录放在一起比较。",
+    "author": "观察小组",
+    "category": "田野笔记",
+    "readTime": "3 分钟",
+    "featured": true,
+    "i18n": {
+      "en": {
+        "title": "Notes from the riverbank",
+        "summary": "Watch the seasons from the same bench.",
+        "body": "Choose a bend in the river and note shadows, water levels and bird calls at the same time each week.",
+        "author": "Field team",
+        "category": "Field notes",
+        "readTime": "3 min"
+      }
+    }
+  }
+]

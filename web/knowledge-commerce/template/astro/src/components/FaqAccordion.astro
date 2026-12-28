@@ -1,4 +1,6 @@
 ---
+import { getLocale } from "../lib/i18n";
+const locale = getLocale(Astro.locals);
 import { Plus } from "@lucide/astro";
 import type { Faq } from "../klozon-types";
 
@@ -13,7 +15,7 @@ const { faqs, heading } = Astro.props;
 {faqs.length > 0 && (
   <section class="py-16 md:py-20">
     <div class="container max-w-4xl">
-      <p class="eyebrow">FAQ</p>
+      <p class="eyebrow">{locale === "zh-CN" ? "常见问题" : "FAQ"}</p>
       <h2 class="mt-3 mb-8 text-3xl font-semibold tracking-tight text-ink">{heading}</h2>
       <div class="divide-y divide-line/80 border-y border-line/80">
         {faqs.map((item) => (

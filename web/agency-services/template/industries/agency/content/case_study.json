@@ -1,0 +1,27 @@
+[
+  {
+    "slug": "handoff",
+    "status": "published",
+    "title": "示例案例：门店补货交接",
+    "summary": "让采购和门店看同一张清单。",
+    "body": "将两份表单合并，按缺货时间排列，并写明负责人。",
+    "client": "示例门店",
+    "industry": "零售",
+    "metrics": [
+      "每周复盘一次"
+    ],
+    "featured": true,
+    "i18n": {
+      "en": {
+        "title": "Sample case: shop replenishment",
+        "summary": "One list for buyers and shop staff.",
+        "body": "Combine the two forms, sort by stockout time and assign an owner.",
+        "client": "Example store",
+        "industry": "Retail",
+        "metrics": [
+          "Weekly review"
+        ]
+      }
+    }
+  }
+]

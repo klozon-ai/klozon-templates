@@ -1,4 +1,5 @@
 ---
+import { allPages } from "../lib/content";
 import { ArrowUpRight, Check, Plus } from "@lucide/astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ContactCta from "../components/ContactCta.astro";
@@ -11,8 +12,8 @@ const locale = getLocale(Astro.locals);
 const t = getMessages(locale);
 const [siteConfig, plansRes, faqRes] = await Promise.all([
   fetchSiteConfig(locale),
-  klz.list("pricing_plan", { fields: "@detail", pageSize: 10, fallback: [] }),
-  klz.list("faq", { fields: "@detail", pageSize: 20, fallback: [] }),
+  allPages((page) => klz.list("pricing_plan", { fields: "@detail", page, pageSize: 100 })),
+  allPages((page) => klz.list("faq", { fields: "@detail", page, pageSize: 100 })),
 ]);
 const plans = localizeList(plansRes.data, locale);
 const faqs = localizeList(faqRes.data, locale);
@@ -23,7 +24,7 @@ const capabilities = getCapabilities(siteConfig);
 <BaseLayout title={`${t.footerPricing} · ${brand}`} canonical={`${getSiteUrl(Astro.url)}${localizePath("/pricing", locale)}`} siteConfig={siteConfig}>
   <section class="page-hero">
     <div class="container">
-      <p class="eyebrow">PRICING</p>
+      <p class="eyebrow">{locale === "zh-CN" ? "价格方案" : "PRICING"}</p>
       <h1>{t.footerPricing}</h1>
       <p>{t.transparentPricing}</p>
     </div>
@@ -74,7 +75,7 @@ const capabilities = getCapabilities(siteConfig);
 
       {faqs.length > 0 && (
         <section class="mt-20 max-w-4xl">
-          <p class="eyebrow">FAQ</p>
+          <p class="eyebrow">{locale === "zh-CN" ? "常见问题" : "FAQ"}</p>
           <h2 class="mt-3 mb-8 text-3xl font-semibold tracking-tight text-ink">{t.faqHeading}</h2>
           <div class="divide-y divide-line/80 border-y border-line/80">
             {faqs.map((item: Faq) => (

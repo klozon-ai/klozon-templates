@@ -57,7 +57,7 @@ const displayIndex = String(index + 1).padStart(2, "0");
 
   <div class:list={["flex flex-1 flex-col", featured ? "justify-center p-6 sm:p-8 lg:p-10" : "p-6"]}>
     <div class="mb-3 flex items-center justify-between gap-2 font-mono text-[0.72rem] tracking-wider text-muted">
-      <span>CHAPTER {displayIndex}</span>
+      <span>{locale === "zh-CN" ? "章节" : "CHAPTER"} {displayIndex}</span>
       {story.readTime && (
         <span class="inline-flex items-center gap-1">
           <Clock size={12} stroke-width={1.75} aria-hidden="true" />

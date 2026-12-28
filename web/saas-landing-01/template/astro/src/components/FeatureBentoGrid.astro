@@ -1,4 +1,6 @@
 ---
+import { getLocale } from "../lib/i18n";
+const locale = getLocale(Astro.locals);
 import { Cpu, Layers, ShieldCheck, Sparkles, Terminal, Zap } from "@lucide/astro";
 import type { Feature } from "../klozon-types";
 
@@ -75,7 +77,7 @@ function getSlot(index: number, total: number): BentoSlot {
               class="bento-dot-grid hidden shrink-0 rounded-xl border border-line/70 bg-paper/80 p-4 lg:flex lg:w-56 lg:flex-col lg:gap-2.5"
             >
               <div class="flex items-center justify-between font-mono text-[0.68rem] uppercase tracking-wider text-muted">
-                <span>MODULE {orderLabel}</span>
+                <span>{locale === "zh-CN" ? "模块" : "MODULE"} {orderLabel}</span>
                 <span class="inline-flex h-2 w-2 rounded-full bg-success" />
               </div>
               <div class="space-y-2">
@@ -93,11 +95,11 @@ function getSlot(index: number, total: number): BentoSlot {
             >
               <div class="flex items-center gap-1.5 border-b border-line/60 pb-2 text-[0.65rem] uppercase tracking-wider">
                 <span class="h-1.5 w-1.5 rounded-full bg-accent" />
-                <span>{item.category || "PIPELINE"}</span>
+                <span>{item.category || (locale === "zh-CN" ? "流程" : "PIPELINE")}</span>
               </div>
               <div class="flex items-center justify-between text-ink/85">
                 <span>status</span>
-                <span class="rounded bg-accent-soft px-1.5 py-0.5 text-[0.65rem] text-accent-strong">READY</span>
+                <span class="rounded bg-accent-soft px-1.5 py-0.5 text-[0.65rem] text-accent-strong">{locale === "zh-CN" ? "已就绪" : "READY"}</span>
               </div>
               <div class="flex items-center justify-between">
                 <span>node</span>
@@ -112,7 +114,7 @@ function getSlot(index: number, total: number): BentoSlot {
           {item.highlight && (
             <span class="inline-flex items-center gap-1.5 text-accent-strong">
               <span class="h-1.5 w-1.5 rounded-full bg-accent" />
-              CORE
+              {locale === "zh-CN" ? "核心" : "CORE"}
             </span>
           )}
         </div>

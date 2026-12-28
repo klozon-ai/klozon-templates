@@ -26,7 +26,7 @@ const siteUrl = getSiteUrl(Astro.url);
 >
   <section class="border-b border-line/80 py-14 md:py-16">
     <div class="container">
-      <p class="eyebrow">CHECKOUT</p>
+      <p class="eyebrow">{locale === "zh-CN" ? "结算" : "CHECKOUT"}</p>
       <h1 class="mt-3 mb-0 text-3xl font-semibold tracking-tight text-ink sm:text-5xl">{t.cartTitle}</h1>
     </div>
   </section>

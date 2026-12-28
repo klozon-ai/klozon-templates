@@ -35,25 +35,95 @@ footerNav:
     href: /terms
 defaultPages:
   - slug: home
-    title: Curated Essentials for Everyday Living
-    summary: Discover thoughtfully crafted goods, transparent pricing, and fast direct delivery.
+    title: "给日常留一点从容"
+    summary: "从茶杯到托盘，为每天的第一杯茶选择合适的器物。"
     template: landing
-    body: Official storefront home page.
+    body: "从茶杯到托盘，为每天的第一杯茶选择合适的器物。"
+    payload:
+      seoTitle: "给日常留一点从容"
+      seoDescription: "从茶杯到托盘，为每天的第一杯茶选择合适的器物。"
+      i18n:
+        en:
+          title: "Small rituals for every day"
+          summary: "Choose a cup and tray for the first brew of the day."
+          body: "Choose a cup and tray for the first brew of the day."
+          seoTitle: "Small rituals for every day"
+          seoDescription: "Choose a cup and tray for the first brew of the day."
   - slug: about
-    title: About Our Store
-    summary: Crafted with intention, backed by direct service and transparent quality standards.
+    title: "关于我们"
+    summary: "从茶杯到托盘，为每天的第一杯茶选择合适的器物。"
     template: standard
-    body: We partner directly with makers and suppliers to bring durable, everyday essentials to your doorstep.
+    body: "本页使用虚构的行业示例。请在上线前补充团队背景、服务范围和联系方式。"
+    payload:
+      seoTitle: "关于我们"
+      seoDescription: "从茶杯到托盘，为每天的第一杯茶选择合适的器物。"
+      i18n:
+        en:
+          title: "About us"
+          summary: "Choose a cup and tray for the first brew of the day."
+          body: "This page uses fictional examples. Add your team background, services and contact details before launch."
+          seoTitle: "About us"
+          seoDescription: "Choose a cup and tray for the first brew of the day."
   - slug: shipping
-    title: Shipping & Returns
-    summary: Clear dispatch timelines, tracked delivery, and hassle-free 30-day returns.
+    title: "配送与退换"
+    summary: "这里展示配送流程和退换货说明。"
     template: standard
-    body: Orders are processed within 1-2 business days. Unused items in original packaging can be returned within 30 days.
+    body: "此为演示内容。请在开售前补充实际配送地区、时效和退换条件。"
+    payload:
+      seoTitle: "配送与退换"
+      seoDescription: "这里展示配送流程和退换货说明。"
+      i18n:
+        en:
+          title: "Shipping and returns"
+          summary: "Review the shipping and returns process."
+          body: "This is a demo. Add your actual destinations, delivery times and return conditions before taking orders."
+          seoTitle: "Shipping and returns"
+          seoDescription: "Review the shipping and returns process."
   - slug: contact
-    title: Customer Support
-    summary: Questions about an order, sizing, or wholesale inquiries? Reach our team anytime.
+    title: "联系我们"
+    summary: "告诉我们你的需求和希望完成的时间。"
     template: contact
-    body: Share your question or order details and our support team will respond promptly.
+    body: "这是演示站点。请勿在表单中提交真实个人信息。"
+    payload:
+      seoTitle: "联系我们"
+      seoDescription: "告诉我们你的需求和希望完成的时间。"
+      i18n:
+        en:
+          title: "Contact us"
+          summary: "Tell us what you need and when."
+          body: "This is a demo. Do not submit real personal information."
+          seoTitle: "Contact us"
+          seoDescription: "Tell us what you need and when."
+  - slug: privacy
+    title: "隐私说明"
+    summary: "本页用于演示，正式发布前请替换。"
+    template: legal
+    body: "请勿提交真实个人信息。上线前请按实际用途说明数据收集范围、访问权限、保存期限及联系渠道。"
+    payload:
+      seoTitle: "隐私说明"
+      seoDescription: "本页用于演示，正式发布前请替换。"
+      i18n:
+        en:
+          title: "Privacy notice"
+          summary: "Replace this example notice before launch."
+          body: "Do not submit personal information. Before launch, document what is collected, who can access it, retention and contact details."
+          seoTitle: "Privacy notice"
+          seoDescription: "Replace this example notice before launch."
+  - slug: terms
+    title: "使用说明"
+    summary: "本页为演示说明，不代表正式条款。"
+    template: legal
+    body: "站内示例、价格和人物均供界面与流程验证使用。上线前请替换为实际业务资料。"
+    payload:
+      seoTitle: "使用说明"
+      seoDescription: "本页为演示说明，不代表正式条款。"
+      i18n:
+        en:
+          title: "Terms of use"
+          summary: "This example does not represent final terms."
+          body: "Sample products, prices and people illustrate the site workflow. Replace them with your own information before launch."
+          seoTitle: "Terms of use"
+          seoDescription: "This example does not represent final terms."
 rolePermissions:
   reader:
     - schema:read

@@ -24,4 +24,5 @@ views:
   - views/membership_tiers.mysql.sql
 examples:
   directory: content
+  types: [article, course, faq, instructor, membership_plan, testimonial]
   optional: true

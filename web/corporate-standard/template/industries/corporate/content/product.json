@@ -1,0 +1,77 @@
+[
+  {
+    "slug": "desk",
+    "status": "published",
+    "title": "临窗工作桌",
+    "summary": "桌面后沿留出走线空间，适合外接屏和笔记本并排使用。",
+    "body": "桌面后沿留出走线空间，适合外接屏和笔记本并排使用。\n\n规格与价格均为演示数据，请在使用前替换。",
+    "price": 1280,
+    "currency": "CNY",
+    "category": "tables",
+    "sku": "DEMO-DESK",
+    "featured": true,
+    "specs": {
+      "桌面": "140 × 70 厘米"
+    },
+    "i18n": {
+      "en": {
+        "title": "Window desk",
+        "summary": "A cable channel leaves room for a monitor and laptop.",
+        "body": "A cable channel leaves room for a monitor and laptop.\n\nSpecifications and prices are illustrative.",
+        "specs": {
+          "Top": "140 × 70 cm"
+        }
+      }
+    }
+  },
+  {
+    "slug": "table",
+    "status": "published",
+    "title": "六人会议桌",
+    "summary": "中央设置穿线口，两侧各放三把椅子。",
+    "body": "中央设置穿线口，两侧各放三把椅子。\n\n规格与价格均为演示数据，请在使用前替换。",
+    "price": 2680,
+    "currency": "CNY",
+    "category": "tables",
+    "sku": "DEMO-TABLE",
+    "featured": true,
+    "specs": {
+      "桌面": "200 × 90 厘米"
+    },
+    "i18n": {
+      "en": {
+        "title": "Six-seat meeting table",
+        "summary": "Three seats on each side with cable access in the middle.",
+        "body": "Three seats on each side with cable access in the middle.\n\nSpecifications and prices are illustrative.",
+        "specs": {
+          "Top": "200 × 90 cm"
+        }
+      }
+    }
+  },
+  {
+    "slug": "cabinet",
+    "status": "published",
+    "title": "移动三屉柜",
+    "summary": "分层收纳文件和办公用品，桌下空间留给双腿。",
+    "body": "分层收纳文件和办公用品，桌下空间留给双腿。\n\n规格与价格均为演示数据，请在使用前替换。",
+    "price": 680,
+    "currency": "CNY",
+    "category": "storage",
+    "sku": "DEMO-CABINET",
+    "featured": true,
+    "specs": {
+      "高度": "58 厘米"
+    },
+    "i18n": {
+      "en": {
+        "title": "Rolling file cabinet",
+        "summary": "Separate paperwork from stationery and keep knee space clear.",
+        "body": "Separate paperwork from stationery and keep knee space clear.\n\nSpecifications and prices are illustrative.",
+        "specs": {
+          "Height": "58 cm"
+        }
+      }
+    }
+  }
+]

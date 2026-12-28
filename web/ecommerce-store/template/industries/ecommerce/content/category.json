@@ -1,0 +1,22 @@
+[
+  {
+    "slug": "cups",
+    "status": "published",
+    "title": "杯具",
+    "i18n": {
+      "en": {
+        "title": "Cups"
+      }
+    }
+  },
+  {
+    "slug": "trays",
+    "status": "published",
+    "title": "托盘",
+    "i18n": {
+      "en": {
+        "title": "Trays"
+      }
+    }
+  }
+]

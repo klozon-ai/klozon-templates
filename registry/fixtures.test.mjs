@@ -35,7 +35,7 @@ test("shared deterministic fixtures cover curated and Other sources", (context) 
   assert.ok(readTarEntries(readFileSync(join(first, "symlink.tgz"))).some((entry) => entry.type === "2"));
   const incompatible = readTarEntries(readFileSync(join(first, "incompatible.tgz")))
     .find((entry) => entry.name === "package/template.yaml");
-  assert.match(incompatible.content.toString("utf8"), /engine: ">=9\.0\.0 <9\.1\.0"/);
+  assert.match(incompatible.content.toString("utf8"), /engine: "=9\.0\.0"/);
 
   const featured = parseStarterRegistry(readFileSync(join(first, "starters.json")));
   assert.equal(featured.starters[0].integrity, manifest.validIntegrity);

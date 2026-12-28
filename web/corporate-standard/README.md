@@ -16,11 +16,9 @@ From the templates repository root run
 node scripts/pack.ts corporate-standard
 ```
 
-For a generated frontend, work inside `astro/` and configure `KLOZON_BASE_URL`,
-`KLOZON_SITE`, and optionally `KLOZON_MEDIA_BASE_URL` and `PUBLIC_SITE_URL`.
-Normal dependency installation and `pnpm dev`, `pnpm typecheck`, or `pnpm build`
-do not require the starter registry. See [`astro/README.md`](astro/README.md) for
-routes, section/template conventions, and frontend directory layout.
+From the generated site root run `klz doctor --intent build` and `klz dev`.
+Run `klz template check --manifest template/template.manifest.json` and
+`klz check --profile release` after changes. See [the Astro guide](template/astro/README.md).
 
 `template.yaml` requires `leadForm`. The `aiSupport` capability is optional.
 These declarations only drive compatibility checks and UI rendering; they never

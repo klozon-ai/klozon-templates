@@ -30,20 +30,86 @@ footerNav:
     href: /terms
 defaultPages:
   - slug: home
-    title: Home
-    summary: Welcome to our official website
+    title: "为团队留出好用的办公空间"
+    summary: "从单人工位到六人会议室，按空间和工作习惯选择办公家具。"
     template: landing
-    body: Official corporate showcase home page.
+    body: "从单人工位到六人会议室，按空间和工作习惯选择办公家具。"
+    payload:
+      seoTitle: "为团队留出好用的办公空间"
+      seoDescription: "从单人工位到六人会议室，按空间和工作习惯选择办公家具。"
+      sections:
+        - {"type": "hero", "eyebrow": "办公空间规划", "heading": "为团队留出好用的办公空间", "text": "从单人工位到六人会议室，按空间和工作习惯选择办公家具。", "primaryAction": {"label": "查看产品", "href": "/products"}, "secondaryAction": {"label": "联系我们", "href": "/contact"}}
+        - {"type": "capabilities", "eyebrow": "规划建议", "heading": "先想清楚，空间要怎么用", "items": [{"title": "专注工作", "text": "屏幕旁留出空间，用于翻阅文件和记录。", "href": "/products"}, {"title": "小组讨论", "text": "拉开座椅，检查门口和过道是否通畅。", "href": "/products"}, {"title": "随手收纳", "text": "将常用文件放在伸手可及的抽屉中。", "href": "/products"}]}
+      i18n:
+        en:
+          title: "Workspaces built around your team"
+          summary: "Choose furniture to fit your space, from one workstation to a six-seat meeting room."
+          body: "Choose furniture to fit your space, from one workstation to a six-seat meeting room."
+          seoTitle: "Workspaces built around your team"
+          seoDescription: "Choose furniture to fit your space, from one workstation to a six-seat meeting room."
+          sections:
+            - {"type": "hero", "eyebrow": "Workspace planning", "heading": "Workspaces built around your team", "text": "Choose furniture to fit your space, from one workstation to a six-seat meeting room.", "primaryAction": {"label": "Explore products", "href": "/products"}, "secondaryAction": {"label": "Contact us", "href": "/contact"}}
+            - {"type": "capabilities", "eyebrow": "Planning notes", "heading": "What does the room need to do?", "items": [{"title": "Focus", "text": "Leave room for paperwork next to the screen.", "href": "/products"}, {"title": "Meet", "text": "Check how much space chairs need when pulled back.", "href": "/products"}, {"title": "Store", "text": "Keep everyday files within easy reach.", "href": "/products"}]}
   - slug: about
-    title: About Us
-    summary: Company overview and mission
+    title: "关于我们"
+    summary: "从单人工位到六人会议室，按空间和工作习惯选择办公家具。"
     template: standard
-    body: Learn more about our company and capabilities.
+    body: "本页使用虚构的行业示例。请在上线前补充团队背景、服务范围和联系方式。"
+    payload:
+      seoTitle: "关于我们"
+      seoDescription: "从单人工位到六人会议室，按空间和工作习惯选择办公家具。"
+      i18n:
+        en:
+          title: "About us"
+          summary: "Choose furniture to fit your space, from one workstation to a six-seat meeting room."
+          body: "This page uses fictional examples. Add your team background, services and contact details before launch."
+          seoTitle: "About us"
+          seoDescription: "Choose furniture to fit your space, from one workstation to a six-seat meeting room."
   - slug: contact
-    title: Contact Us
-    summary: Request a quote or get in touch
+    title: "联系我们"
+    summary: "告诉我们你的需求和希望完成的时间。"
     template: contact
-    body: Reach out to our team via the inquiry form.
+    body: "这是演示站点。请勿在表单中提交真实个人信息。"
+    payload:
+      seoTitle: "联系我们"
+      seoDescription: "告诉我们你的需求和希望完成的时间。"
+      i18n:
+        en:
+          title: "Contact us"
+          summary: "Tell us what you need and when."
+          body: "This is a demo. Do not submit real personal information."
+          seoTitle: "Contact us"
+          seoDescription: "Tell us what you need and when."
+  - slug: privacy
+    title: "隐私说明"
+    summary: "本页用于演示，正式发布前请替换。"
+    template: legal
+    body: "请勿提交真实个人信息。上线前请按实际用途说明数据收集范围、访问权限、保存期限及联系渠道。"
+    payload:
+      seoTitle: "隐私说明"
+      seoDescription: "本页用于演示，正式发布前请替换。"
+      i18n:
+        en:
+          title: "Privacy notice"
+          summary: "Replace this example notice before launch."
+          body: "Do not submit personal information. Before launch, document what is collected, who can access it, retention and contact details."
+          seoTitle: "Privacy notice"
+          seoDescription: "Replace this example notice before launch."
+  - slug: terms
+    title: "使用说明"
+    summary: "本页为演示说明，不代表正式条款。"
+    template: legal
+    body: "站内示例、价格和人物均供界面与流程验证使用。上线前请替换为实际业务资料。"
+    payload:
+      seoTitle: "使用说明"
+      seoDescription: "本页为演示说明，不代表正式条款。"
+      i18n:
+        en:
+          title: "Terms of use"
+          summary: "This example does not represent final terms."
+          body: "Sample products, prices and people illustrate the site workflow. Replace them with your own information before launch."
+          seoTitle: "Terms of use"
+          seoDescription: "This example does not represent final terms."
 rolePermissions:
   reader:
     - schema:read

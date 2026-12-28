@@ -1,0 +1,49 @@
+[
+  {
+    "slug": "personal",
+    "status": "published",
+    "title": "个人版",
+    "summary": "个人项目清单。",
+    "price": 0,
+    "currency": "CNY",
+    "billingCycle": "monthly",
+    "features": [
+      "个人看板"
+    ],
+    "ctaHref": "/contact",
+    "i18n": {
+      "en": {
+        "title": "Personal",
+        "summary": "For individual projects.",
+        "features": [
+          "Personal board"
+        ]
+      }
+    }
+  },
+  {
+    "slug": "studio",
+    "status": "published",
+    "title": "小组版",
+    "summary": "适合小型项目组。",
+    "price": 49,
+    "currency": "CNY",
+    "billingCycle": "monthly",
+    "features": [
+      "共享看板",
+      "每周摘要"
+    ],
+    "ctaHref": "/contact",
+    "highlighted": true,
+    "i18n": {
+      "en": {
+        "title": "Studio",
+        "summary": "For small teams.",
+        "features": [
+          "Shared boards",
+          "Weekly digest"
+        ]
+      }
+    }
+  }
+]

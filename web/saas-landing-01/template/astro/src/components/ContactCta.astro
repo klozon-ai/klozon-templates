@@ -22,7 +22,7 @@ const t = getMessages(locale);
       <div class="bento-card bento-dot-grid bento-glow border-line-strong/45 p-8 sm:p-12 md:p-14">
         <div class="grid grid-cols-1 items-end gap-10 md:grid-cols-[1.3fr_1fr] md:gap-16">
           <div>
-            <p class="eyebrow">START A CONVERSATION</p>
+            <p class="eyebrow">{locale === "zh-CN" ? "开始沟通" : "START A CONVERSATION"}</p>
             <h2 class="mt-5 mb-0 text-3xl font-semibold tracking-tight leading-[1.12] text-ink sm:text-4xl lg:text-5xl">
               {t.ctaTitleLines[0]}<br />{t.ctaTitleLines[1]}
             </h2>
@@ -44,7 +44,7 @@ const t = getMessages(locale);
         </div>
         <div class="mt-12 flex flex-col items-start justify-between gap-4 border-t border-line/70 pt-6 sm:flex-row sm:items-end">
           <Brand siteConfig={siteConfig} />
-          <span class="font-mono text-[0.68rem] tracking-[0.16em] uppercase text-muted">BUILT WITH KLOZON</span>
+          <span class="font-mono text-[0.68rem] tracking-[0.16em] uppercase text-muted">{locale === "zh-CN" ? "由 Klozon 提供技术支持" : "BUILT WITH KLOZON"}</span>
         </div>
       </div>
     </div>

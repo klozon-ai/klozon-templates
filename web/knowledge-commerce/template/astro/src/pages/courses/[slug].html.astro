@@ -1,10 +1,10 @@
 ---
+import { contentFailure } from "../../lib/content";
 import { ArrowLeft, ArrowUpRight, BookOpen, CirclePlay, Clock, Lock } from "@lucide/astro";
 import ContactCta from "../../components/ContactCta.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import type { Course } from "../../klozon-types";
-import { DEFAULTS, resolveCollection } from "../../lib/defaults";
-import { getLocale, getMessages, localizeList, localizePath, localizeRecord } from "../../lib/i18n";
+import { getLocale, getMessages, localizePath, localizeRecord } from "../../lib/i18n";
 import { fetchSiteConfig, formatPrice, getBrandName, getCapabilities, getKlozonClient, getSiteUrl, paragraphs } from "../../lib/klozon";
 
 const { slug } = Astro.params;
@@ -14,14 +14,13 @@ const t = getMessages(locale);
 
 const [siteConfig, courseRes] = await Promise.all([
   fetchSiteConfig(locale),
-  klz.list("course", { fields: "@detail", filter: { slug: slug ?? "" }, pageSize: 1, fallback: [] }),
+  klz.list("course", { fields: "@detail", filter: { slug: slug ?? "" }, pageSize: 1 }).catch(contentFailure),
 ]);
 
-const fallbackMatch = resolveCollection<Course>(localizeList([], locale), DEFAULTS.courses, locale).find((c) => c.slug === slug);
-const course: Course | undefined = courseRes.data[0] ? localizeRecord(courseRes.data[0] as unknown as Course, locale) : fallbackMatch;
+const course: Course | undefined = courseRes.data[0] ? localizeRecord(courseRes.data[0] as unknown as Course, locale) : undefined;
 
 if (!course) {
-  return Astro.redirect(localizePath("/courses", locale));
+  return new Response("Not Found", { status: 404 });
 }
 
 const brand = getBrandName(siteConfig);

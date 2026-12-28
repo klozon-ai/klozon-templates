@@ -4,6 +4,18 @@ role: public
 cacheTtl: 60s
 maxRows: 100
 timeoutMs: 3000
+output:
+  id: string
+  site: string
+  slug: string
+  title: string
+  summary: string
+  price: number
+  currency: string
+  stock: number
+  category: string
+  coverImage: string
+  published_at: string
 params:
   - name: site
     type: string
@@ -32,5 +44,5 @@ WHERE site = :site
   AND status = 'published'
   AND deleted_at IS NULL
   AND JSON_EXTRACT(payload, '$.featured') = true
-ORDER BY sort_order ASC, published_at DESC
+ORDER BY sort_order ASC, published_at DESC, id ASC
 LIMIT :limit

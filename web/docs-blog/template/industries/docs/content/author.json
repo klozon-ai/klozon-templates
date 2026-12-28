@@ -1,0 +1,16 @@
+[
+  {
+    "slug": "editor",
+    "status": "published",
+    "title": "编辑组",
+    "role": "文档维护",
+    "bio": "维护操作示例与更新记录。",
+    "i18n": {
+      "en": {
+        "title": "Editorial team",
+        "role": "Documentation",
+        "bio": "Maintains guides and release notes."
+      }
+    }
+  }
+]

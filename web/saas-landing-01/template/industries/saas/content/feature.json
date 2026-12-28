@@ -1,0 +1,39 @@
+[
+  {
+    "slug": "board",
+    "status": "published",
+    "title": "任务看板",
+    "summary": "按待办、进行中和已完成整理任务。",
+    "highlight": true,
+    "i18n": {
+      "en": {
+        "title": "Task board",
+        "summary": "Group work by planned, in progress and done."
+      }
+    }
+  },
+  {
+    "slug": "digest",
+    "status": "published",
+    "title": "每周摘要",
+    "summary": "汇总本周的完成事项。",
+    "i18n": {
+      "en": {
+        "title": "Weekly digest",
+        "summary": "Summarize completed work each week."
+      }
+    }
+  },
+  {
+    "slug": "access",
+    "status": "published",
+    "title": "成员权限",
+    "summary": "为观察者保留只读访问。",
+    "i18n": {
+      "en": {
+        "title": "Member roles",
+        "summary": "Give observers read-only access."
+      }
+    }
+  }
+]
