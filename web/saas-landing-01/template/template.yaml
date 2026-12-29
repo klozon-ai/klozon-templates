@@ -1,15 +1,15 @@
 schemaVersion: 1
 name: saas-landing-01
-version: 1.3.3
+version: 1.3.4
 title: Klozon Dev
 industries:
   - saas
   - saas-team
 frameworks:
   astro:
-    version: 1.3.3
+    version: 1.3.4
     directory: astro
-    engine: "=1.3.3"
+    engine: "=1.3.4"
     sdk: "1.2.1"
     singleLocales: [zh-CN, en]
 styles:
