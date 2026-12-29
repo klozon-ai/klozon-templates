@@ -1,15 +1,15 @@
 schemaVersion: 1
 name: saas-landing
-version: 1.3.2
+version: 1.3.3
 title: SaaS Landing
 industries:
   - saas
   - saas-team
 frameworks:
   astro:
-    version: 1.3.2
+    version: 1.3.3
     directory: astro
-    engine: "=1.3.2"
+    engine: "=1.3.3"
     sdk: "1.2.1"
     singleLocales: [zh-CN, en]
 styles:
