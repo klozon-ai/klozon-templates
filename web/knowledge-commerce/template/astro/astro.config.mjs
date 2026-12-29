@@ -23,6 +23,10 @@ export default defineConfig({
     },
   },
   vite: {
+    // astro check and build must never replace live development dependencies.
+    cacheDir: "node_modules/.vite-" + ({
+      dev: "dev", typecheck: "check", build: "build", preview: "preview",
+    }[process.env.KLOZON_FRONTEND_PHASE || process.env.npm_lifecycle_event] || "standalone"),
     ssr: {
       noExternal: ["@klozon-ai/core", "@klozon-ai/astro"],
     },

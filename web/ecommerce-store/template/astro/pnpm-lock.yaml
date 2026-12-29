@@ -12,14 +12,14 @@ importers:
         specifier: ^9.0.0
         version: 9.5.5(astro@5.18.2(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0)(rollup@4.71.1)(typescript@5.9.3)(yaml@2.9.1))
       '@klozon-ai/ai-chat':
-        specifier: 1.1.1
-        version: 1.1.1
+        specifier: 1.1.2
+        version: 1.1.2
       '@klozon-ai/astro':
-        specifier: 1.2.0
-        version: 1.2.0
+        specifier: 1.2.1
+        version: 1.2.1
       '@klozon-ai/core':
-        specifier: 1.2.0
-        version: 1.2.0
+        specifier: 1.2.1
+        version: 1.2.1
       '@lucide/astro':
         specifier: ^1.91.0
         version: 1.94.0(astro@5.18.2(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0)(rollup@4.71.1)(typescript@5.9.3)(yaml@2.9.1))
@@ -653,16 +653,16 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@klozon-ai/ai-chat@1.1.1':
-    resolution: {integrity: sha512-LjGqLHYrQL6fTzMvYm4Cpcru50Lc/P+fXTUTj2iW142Aob/NyfdhvKup1njWu3HKSw1Qka9mnlL20VE4f5FCSA==}
+  '@klozon-ai/ai-chat@1.1.2':
+    resolution: {integrity: sha512-cB9dOgmtAvLJMToxoeqIrtBI1JX71Bzh2/6Wh4jozjF9FK3yLf4q+3VyqgU1mrBvUfdLrmdyaFZC+i9LlKEwfQ==}
     engines: {node: '>=20.0.0'}
 
-  '@klozon-ai/astro@1.2.0':
-    resolution: {integrity: sha512-iBFUp8XL8YK1tgFW423Law1LEioCMWOGdKfNnRCJ1lo8qUSorgmoM7kHYqT9M+HtFL2TVRIrsFNinmSxQ+0UsQ==}
+  '@klozon-ai/astro@1.2.1':
+    resolution: {integrity: sha512-rvXjP5r3Xnol4zqPTLpGxLkOMBvTifLgs/idlKm4IecUKCjcZvc2PKVL5pfedm3OBLOnOJbMWSD9RB7CDNLtLg==}
     engines: {node: '>=20.19.0'}
 
-  '@klozon-ai/core@1.2.0':
-    resolution: {integrity: sha512-n4srte8yBM3eo8dvLrxvp2WxS1xq4NT1I7y5ZPOwc+psWqHOHOp4Il8Dq73IkVMlMqQa8Uk8/xnkvzvuxxnmFQ==}
+  '@klozon-ai/core@1.2.1':
+    resolution: {integrity: sha512-MYL5k0o9fhpu+vXFxl25nkmlOzxV5aKKG7mVjvS7UMQzKu5k6+m0WK9KeERHKNPNDEK65YVsZs63Cu0y7l3U7A==}
     engines: {node: '>=20.0.0'}
 
   '@lucide/astro@1.94.0':
@@ -3098,13 +3098,13 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@klozon-ai/ai-chat@1.1.1': {}
+  '@klozon-ai/ai-chat@1.1.2': {}
 
-  '@klozon-ai/astro@1.2.0':
+  '@klozon-ai/astro@1.2.1':
     dependencies:
-      '@klozon-ai/core': 1.2.0
+      '@klozon-ai/core': 1.2.1
 
-  '@klozon-ai/core@1.2.0': {}
+  '@klozon-ai/core@1.2.1': {}
 
   '@lucide/astro@1.94.0(astro@5.18.2(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0)(rollup@4.71.1)(typescript@5.9.3)(yaml@2.9.1))':
     dependencies:

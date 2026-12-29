@@ -3,5 +3,5 @@ allowBuilds:
   sharp: true
 
 minimumReleaseAgeExclude:
-  - '@klozon-ai/core@1.2.0'
-  - '@klozon-ai/astro@1.2.0'
+  - '@klozon-ai/core@1.2.1'
+  - '@klozon-ai/astro@1.2.1'
