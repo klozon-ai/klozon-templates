@@ -1,6 +1,6 @@
 {
   "name": "@klozon-ai/topic-showcase-astro",
-  "version": "1.3.4",
+  "version": "1.3.5",
   "private": true,
   "type": "module",
   "scripts": {
